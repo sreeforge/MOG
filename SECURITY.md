@@ -1,0 +1,17 @@
+# Security and privacy
+
+This preview is an offline simulator for invented inputs. There are no supported production releases. Do not connect it to live equipment or use its output for operational decisions.
+
+Please [report vulnerabilities privately on GitHub](https://github.com/sreeforge/MOG/security/advisories/new). Include the revision, impact and smallest synthetic reproducer. Never attach credentials, household data or infrastructure details. If private intake is unavailable, keep sensitive details private until a verified alternate channel is available.
+
+## Threats that guide future work
+
+| Risk | Required evidence before enabling peer work |
+|---|---|
+| An unauthorized neighbor submits work | Verify both peers with mutual TLS, then independently check a revocable, locally issued grant. Test incorrect identities and withdrawal. |
+| Someone records traffic for future decryption | Evaluate standardized hybrid TLS key establishment. Confirm the negotiated group and reject downgrades. Validate certificate authentication separately. |
+| A peer retries, disappears or returns a false result | Show durable accounting, conflict detection, independent verification and safe recovery after restart. |
+| A study reveals household activity | Keep raw measurements local, minimize disclosures and test what a recipient can infer. |
+| A community service goes down | Preserve useful local work without an external account, coordinator or reachable peer. |
+
+These are design requirements. The simulator has no peer listener, transport security, real identity or durable authorization layer. Its repeatability digest is not an authentication mechanism.

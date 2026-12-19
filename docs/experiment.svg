@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="400" viewBox="0 0 1080 400" role="img" aria-labelledby="title desc">
+  <title id="title">Twelve jobs, three homes</title>
+  <desc id="desc">Each block represents one completed job. Home A alone needs twelve ticks. Sharing needs six ticks. When B disconnects after the first tick, A completes nine jobs and B finishes three locally in nine ticks overall.</desc>
+  <defs>
+    <pattern id="a" width="46" height="46" patternUnits="userSpaceOnUse"><rect width="40" height="40" rx="6" fill="#68e4ce"/></pattern>
+    <pattern id="b" width="46" height="46" patternUnits="userSpaceOnUse"><rect width="40" height="40" rx="6" fill="#94b8ff"/><path d="M6 27L27 6M13 34L34 13" stroke="#365997" stroke-width="3"/></pattern>
+    <pattern id="c" width="46" height="46" patternUnits="userSpaceOnUse"><rect width="40" height="40" rx="6" fill="#ffc775"/><circle cx="20" cy="20" r="6" fill="#82521a"/></pattern>
+  </defs>
+  <rect width="1080" height="400" rx="22" fill="#10233b"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f7fbff">
+    <text x="38" y="54" font-size="31" font-weight="bold">12 jobs · 3 homes</text>
+    <g font-size="19">
+      <rect x="552" y="46" width="40" height="40" fill="url(#a)" transform="translate(0 -23)"/>
+      <text x="604" y="53">Home A</text>
+      <rect x="736" y="46" width="40" height="40" transform="translate(0 -23)" fill="url(#b)"/>
+      <text x="788" y="53">Home B</text>
+      <rect x="920" y="46" width="40" height="40" transform="translate(0 -23)" fill="url(#c)"/>
+      <text x="972" y="53">Home C</text>
+    </g>
+    <path d="M38 92H1042 M38 322H1042" stroke="#3c536d"/>
+    <g font-size="21">
+      <text x="38" y="145">A works alone</text>
+      <text x="38" y="214">All homes share</text>
+      <text x="38" y="283">B disconnects at tick 1</text>
+    </g>
+    <g transform="translate(0 0)">
+      <g transform="translate(322 118)"><rect width="552" height="40" fill="url(#a)"/></g>
+      <g transform="translate(322 187)"><rect width="276" height="40" fill="url(#a)"/><rect x="276" width="184" height="40" fill="url(#b)"/><rect x="460" width="92" height="40" fill="url(#c)"/></g>
+      <g transform="translate(322 256)"><rect width="414" height="40" fill="url(#a)"/><rect x="414" width="138" height="40" fill="url(#b)"/></g>
+    </g>
+    <g font-size="25" font-weight="bold" text-anchor="end">
+      <text x="1042" y="146">12 ticks</text><text x="1042" y="215">6 ticks</text><text x="1042" y="284">9 ticks</text>
+    </g>
+    <text x="38" y="367" font-size="19" fill="#c0d5eb">One block per completed job</text>
+    <text x="1042" y="367" font-size="19" text-anchor="end" fill="#c0d5eb">120 modeled joules in each run</text>
+  </g>
+</svg>
