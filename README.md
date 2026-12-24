@@ -6,7 +6,7 @@ Local-first · Self-hosted · Built for cooperation
 
 ---
 
-MOG is an open-source project exploring how communities can understand and coordinate energy resources on their own terms. The goal is a self-hosted microgrid platform that can start small and grow with the community—from a single container to a Kubernetes-native enterprise deployment.
+MOG aims to give communities, utilities and power-software teams one open, self-hosted platform for the whole grid. The vision is to bring generation, storage, demand and the networks connecting them into a shared workspace — from local microgrids to enterprise-scale deployments.
 
 **Public status: research preview.** The current code is an offline, synthetic household-scheduling experiment. It is not a deployed microgrid, a production grid controller, or an enterprise-ready platform. The architecture and integrations below describe the direction of the project, not capabilities available in this release.
 
@@ -38,11 +38,6 @@ These are goals. The current public preview does not provide these deployment mo
 ## What is here today
 
 The preview models three synthetic households with local budgets and a simple scheduling rule. It compares local execution with voluntary sharing, reports unfinished work and energy accounting, and can simulate a disconnect. A separate synthetic recovery exercise checks recomputed results against a serial baseline. The examples are for research and learning, not real-world dispatch.
-
-**One small experiment.** In the bundled three-household simulation, voluntary sharing completes the workload in **6 simulated seconds** rather than **12**, while modeled energy remains **120 J** in both cases. These synthetic results illustrate the example, not real-world grid performance.
-
-![Twelve jobs across three homes: sharing halves simulated completion time; after B disconnects, A finishes nine jobs and B finishes three.](docs/experiment.svg)
-
 
 ## Run the preview
 
