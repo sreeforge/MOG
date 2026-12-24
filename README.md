@@ -39,6 +39,11 @@ These are goals. The current public preview does not provide these deployment mo
 
 The preview models three synthetic households with local budgets and a simple scheduling rule. It compares local execution with voluntary sharing, reports unfinished work and energy accounting, and can simulate a disconnect. A separate synthetic recovery exercise checks recomputed results against a serial baseline. The examples are for research and learning, not real-world dispatch.
 
+**One small experiment.** In the bundled three-household simulation, voluntary sharing completes the workload in **6 simulated seconds** rather than **12**, while modeled energy remains **120 J** in both cases. These synthetic results illustrate the example, not real-world grid performance.
+
+![Twelve jobs across three homes: sharing halves simulated completion time; after B disconnects, A finishes nine jobs and B finishes three.](docs/experiment.svg)
+
+
 ## Run the preview
 
 Use Python 3.10 or later. From the repository directory:
