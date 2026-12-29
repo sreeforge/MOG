@@ -8,7 +8,7 @@ Local-first · Self-hosted · Built for cooperation
 
 MOG aims to give communities, utilities and power-software teams one open, self-hosted platform for the whole grid. The vision is to bring generation, storage, demand and the networks connecting them into a shared workspace — from local microgrids to enterprise-scale deployments.
 
-**Public status: research preview.** The current code is an offline, synthetic household-scheduling experiment. It is not a deployed microgrid, a production grid controller, or an enterprise-ready platform. The architecture and integrations below describe the direction of the project, not capabilities available in this release.
+**Public status: research preview.** The code includes offline experiments in household scheduling and single-link contingency screening. It is not a deployed microgrid, a production grid controller, or an enterprise-ready platform. The architecture and integrations below describe the direction of the project, not capabilities available in this release.
 
 [The vision](#the-vision) · [Run the preview](#run-the-preview) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
@@ -24,7 +24,7 @@ MOG's long-term vision looks beyond today's generation mix, including a future w
 
 **Communities and utilities** → **MOG platform** → **Open tools · interface · deployment**
 
-The packaging target is a simple OCI image, with Kubernetes-native objects for larger installations. Lightweight open-source tools such as SQLite are candidates to evaluate, not dependencies of this preview.
+The target is a standalone OCI component for individual studies and Kubernetes for enterprise installations. The [batch preview](docs/batch.md) generates a build recipe and a suspended Kubernetes plan for review. Lightweight open-source tools such as SQLite are candidates to evaluate, not dependencies of this preview.
 
 | Direction | What MOG is working toward |
 | --- | --- |
@@ -38,6 +38,17 @@ These are goals. The current public preview does not provide these deployment mo
 ## What is here today
 
 The preview models three synthetic households with local budgets and a simple scheduling rule. It compares local execution with voluntary sharing, reports unfinished work and energy accounting, and can simulate a disconnect. A separate synthetic recovery exercise checks recomputed results against a serial baseline. The examples are for research and learning, not real-world dispatch.
+
+## Screen a synthetic feeder
+
+Compare an intact network with four independent single-link omissions. The [study guide](docs/batch.md) explains the power balance, audit records and deployment limits. Run this from the repository root using Python 3.10 or later.
+
+```sh
+python3 -I -B -S batch/worker.py day
+python3 -I -B -S batch/worker.py dusk | python3 -I -B -S batch/worker.py verify dusk
+```
+
+The second example replays the reported result locally. A match only confirms consistency with this fixture. No field readings, power flow, agent, server or cluster are involved.
 
 ## Run the preview
 
