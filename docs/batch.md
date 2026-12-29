@@ -49,3 +49,33 @@ python3 -I -B -S batch/profile.py audit-fragment
 - **Audit integration.** The fragment only proposes metadata rules scoped to the study namespace. An administrator would review rule order and wider coverage in the existing API server or managed provider configuration. Never replace a cluster policy with the fragment. Record workload changes, subjects, API denials, node and container events separately. Correlate them through trusted collector metadata including workload and container identity. Account for sensitive request URIs and log access.
 
 The template provides no cluster installation, compliance certification, tenant boundary or real-grid authority. Keep the study separate from operational technology and any optional inference workload.
+
+## Build and check a local archive
+
+The [archive tool](../batch/offline_image.py) works with an already approved, uncompressed OCI layout tar, a single Linux platform manifest and gzip layers. Resolve the platform manifest digest independently. The image index digest, config digest and platform manifest digest identify different objects. Only supply a trusted base with Python 3.10 or newer at /usr/local/bin/python3. The tool checks sizes and digests, including uncompressed layer digests. It does not validate the base filesystem, interpreter, supplier, vulnerabilities or licenses. Treat archives as trusted build inputs. The packer holds multiple copies in memory and limits input and output tar files to 256 MiB each.
+
+From a trusted source checkout, set BASE to that tar's path and PIN to its platform manifest digest including the sha256 prefix. Use an empty private directory outside the checkout for OUT. No commands below pull images, run containers, use credentials or submit resources.
+
+~~~sh
+python3 -I -B -S batch/offline_image.py build "$BASE" "$PIN" "$OUT/screen.tar"
+python3 -I -B -S batch/offline_image.py verify "$BASE" "$PIN" "$OUT/screen.tar"
+python3 -B -S -m batch.qualification stage "$BASE" "$PIN" "$OUT/screen.tar" "$OUT/plans"
+python3 -B -S -m batch.qualification check "$BASE" "$PIN" "$OUT/screen.tar" "$OUT/plans"
+~~~
+
+Build creates a new file and adds only the worker and license to the supplied layers. Verify requires the exact locally rebuilt bytes. Rebuild with the same source, Python and compression library. To compare an export saved by an independently approved runtime, use the roundtrip subcommand with the exported tar in place of the original output. It tolerates tar framing, standard directory entries and equivalent outer index serialization. It requires the same set of regular files and byte-identical content objects.
+
+The [qualification checker](../batch/qualification.py) stages both suspended plans in a new directory, each bound to the verified Linux platform digest and architecture. The local image tag is a convenience for archive import. The node runtime must separately resolve the exact localhost/mog-screen digest without a pull. The node store is independent of the host image store. An offline match says nothing about scheduling, execution or enforcement.
+
+## Compare saved Pod evidence
+
+For an already authorized isolated lab, retain a single completed Pod JSON object and the original worker stream separately. Supply independent Job and Pod UIDs from the run record. Keep raw evidence and any credentials outside the project.
+
+~~~sh
+python3 -B -S -m batch.qualification compare-pod "$BASE" "$PIN" "$OUT/screen.tar" "$OUT/plans" \
+  --case day --job-uid "$JOB_UID" --pod-uid "$POD_UID" --pod "$POD_JSON" --stream "$STREAM"
+~~~
+
+The checker compares selected Pod fields with the expected single-container profile, Job ownership, digest identity, zero restarts and a successful containerd termination. It checks the two worker event times against the UTC start and finish seconds, including the full final second, and replays the case. Missing or incompatible records, nonstandard defaults, other runtime ID forms and changed fields can withhold the comparison with exit 2. A suspended plan is the expected input before execution. This tool never resumes a Job or verifies the actual Job lifecycle.
+
+A match can be fabricated or replayed. Overlapping runs, untrusted clocks and mixed evidence require independently authenticated collection. The checker never sets runtime_qualified to true. Verify the collector, effective isolation, access denials, network enforcement, admission, resource pressure, failure recovery and cleanup separately.

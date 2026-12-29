@@ -1,0 +1,41 @@
+# Architecture and decision boundaries
+
+![Local browser and disconnected paths with proposed enterprise additions](architecture.svg)
+
+## Follow a request
+
+1. **Interface.** The browser starts a same-origin session. The local lab assigns one demo identity to every caller. A hosted deployment would need to authenticate both the user and device. Another client such as voice could propose the same typed input after confirming units and scope.
+2. **Access.** The local browser calls the Python application directly. On a hosted path, send both manual and assisted requests through a single authenticated API gateway. The application always checks the acting identity, initiator, tenant, role, session, request budget and write requirements. The server supplies the model and limits which assumptions can change.
+3. **Study.** The application validates the versioned template, resolves synthetic inputs, and computes a transfer bound on CPU. No agent, accelerator or message bus participates. The [standalone command](transfer.md) runs this pure computation without the web persistence layer.
+4. **Evidence.** The web path writes one study, audit event and outbox entry in one SQLite transaction. A storage failure withholds the response. The API recomputes a saved result before returning the report or a CSV series. The browser shows the input snapshot, assumptions and calculation limits.
+5. **Review.** A report is a planning artifact. No API endpoint authorizes field action. A human can run a fresh study independently of any proposed result. There is no electronic approval workflow in this version.
+
+The [OpenAPI document](openapi.json) covers the HTTP interface. Keep the calculation independent of the browser, the gateway and the deployment substrate. Start with one versioned application whose modules have explicit contracts. Split off computation when runtime isolation, a native dependency or load justifies another service. A distributed transaction across small services would currently add failure modes without improving this study.
+
+## Enterprise target
+
+These are design choices for future qualification. There is no production stack in the bundle.
+
+| Boundary | Initial choice and reason | Required evidence |
+|---|---|---|
+| Client and edge | HTTPS origin, identity provider, server-side session and Gateway API with Envoy Gateway. Keep route ownership distinct from authorization of a study. | MFA policy, issuer, audience, token expiry and logout, stripped spoofed headers, denial logs, resource quotas and safe retry behavior |
+| Application | Stateless API Deployment after moving sessions, rate limits and study transactions to shared storage. Carry subject and request correlation separately. | Multiple replicas, cross-tenant denial, in-flight drain and duplicate requests across upgrades |
+| Study compute | Bounded Jobs, digest-pinned images, dedicated identities and restricted pods. Keep a CPU path available. | Admission, image resolution, effective isolation, time and memory bounds, duplicate execution and recovery |
+| Persistent data | PostgreSQL for multi-writer transactions, an object store for large immutable artifacts, encrypted backups and an independently protected audit destination. | Tenant policies under non-owner roles, restore drills, retention and hash verification, migration compatibility and loss tests |
+| Messaging | Keep the database outbox authoritative. Add a deduplicating relay, then Kafka for retained partitioned streams only if replay volume warrants it. | Crash before and after delivery, duplicate events, order per key, backpressure, lag alerts and recovery |
+| Service identity | Consider a mesh for workload mTLS and service authorization after separating workloads. Application authorization and browser sessions remain explicit. | Trusted workloads, key rotation, direct-path denial, measured overhead and operability when dependencies fail |
+| Energy interfaces | A CSV for one matching FlexMeasures sensor is the first interchange candidate. Electrical and forecast adapters have independent qualification gates. | Native imports, replay against known references, matching dimensions and timestamps, unsupported-state rejection |
+
+### Delegated decisions
+
+The optional target is a NemoClaw deployment using an OpenClaw harness in an isolated OpenShell environment. Keep the sandbox gateway separate from the application gateway. Only the latter admits requests for studies. No agent receives database access, cluster credentials, direct equipment access or the ability to change its own grant. The manual browser path remains independent of inference.
+
+The current application can test a proposal role with an independently supplied analyst identity. No sandbox, model, signed delegation or decision engine runs. Require verified, expiring, audience-bound delegation with a restricted purpose and independent review before connecting an assistant. Use a Deployment for a stateless adapter. Stateful components need supported persistence, fencing and verified recovery. For optional accelerators, assess a device class and per-pod claims with a supported DRA driver. Test unavailable devices, eviction, slow binding, recovery and CPU continuity before enabling that path.
+
+### Kubernetes API and lifecycle
+
+The offline packer emits a draft namespaced TransferProfile definition, one profile per reviewed scenario and separate suspended Job plans. This is small, infrequently changed configuration. The draft uses a reserved example group. No controller watches the objects. The compiler checks the entire local draft, binds the selected template and injects the verified platform digest. A profile cannot choose an image, shell command, credentials or volumes.
+
+Keep physical assets, terminal connectivity, high-rate observations and transactional decisions in domain storage. A future controller could reconcile profile readiness and report observed generation and conditions. A controller must never translate a profile update into equipment operation. Keep physical server identity and accelerator scheduling separate from electrical topology.
+
+Build once per reviewed platform. Record the source revision, base digest, licenses, dependency inventory and artifact hashes before signing in a separate release process. Transfer the verified bundle through an approved offline channel. For a cluster, preload and verify the exact image, validate admission and policy, then test in an isolated namespace. Hold the last compatible image and tested data restore. Shift traffic only after smoke tests and rollback rehearsal. A route change cannot revert a destructive data migration. No signing, delivery automation or cluster changes occur here.

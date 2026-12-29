@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="842" viewBox="0 0 1240 842" role="img" aria-labelledby="title desc">
+<title id="title">MOG · One study, two ways in</title>
+<desc id="desc">Today a browser calls the local application or a CLI calls the same CPU model. A proposed gateway will accept human requests and delegated proposals. The API checks session, role and scope. The application commits a report, audit and event to SQLite together before replying. Enterprise storage, agent and cluster execution are future work.</desc>
+<defs>
+  <marker id="live" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#05746a"/></marker>
+  <marker id="future" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#755aa2"/></marker>
+  <style>
+    text{font-family:system-ui,sans-serif;fill:#183443;font-size:16px}
+    .strong{font-size:21px;font-weight:660;letter-spacing:-.35px}
+    .small{font-size:13px;font-weight:670;letter-spacing:1.4px}
+    .now{fill:#00675e}.next{fill:#67488f}.white{fill:#fff}.quiet{fill:#4e6270}
+    .card{fill:white;stroke:#b8d5d0;stroke-width:1.5}
+    .plan{fill:#f9f7ff;stroke:#927ab2;stroke-width:1.5;stroke-dasharray:6 5}
+    .line{stroke:#05746a;stroke-width:2.25;fill:none;marker-end:url(#live)}
+    .draft{stroke:#755aa2;stroke-width:2;stroke-dasharray:6 5;fill:none;marker-end:url(#future)}
+  </style>
+</defs>
+<rect width="1240" height="842" rx="22" fill="#f0f6f5"/>
+<path d="M22 0H1218Q1240 0 1240 22V116H0V22Q0 0 22 0" fill="#112f3a"/>
+<text x="42" y="49" class="white" style="font-size:31px;font-weight:700;letter-spacing:-.8px">MOG  /  Study architecture</text>
+<text x="44" y="84" style="fill:#bcded9">Synthetic planning only  ·  CPU execution  ·  No operational commands</text>
+<path d="M795 46h44" stroke="#67e3c2" stroke-width="3"/>
+<text x="854" y="52" class="white">Implemented locally</text>
+<path d="M795 79h44" stroke="#dac5ff" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="854" y="85" class="white">Proposed enterprise path</text>
+<text x="42" y="156" class="small now">01   /   REQUEST</text>
+<text x="450" y="156" class="small now">02   /   STUDY SERVICE</text>
+<text x="855" y="156" class="small now">03   /   EVIDENCE</text>
+<rect x="42" y="179" width="324" height="116" rx="12" class="card"/>
+<text x="64" y="214" class="strong">Browser on a laptop</text>
+<text x="64" y="246">Choose a scenario and reserve</text>
+<text x="64" y="272" class="quiet">Local session · same origin</text>
+<rect x="450" y="179" width="324" height="116" rx="12" class="card"/>
+<text x="472" y="214" class="strong">Study API  /  v1</text>
+<text x="472" y="246">Session, tenant, role and quota</text>
+<text x="472" y="272" class="quiet">Check request and revision</text>
+<rect x="855" y="179" width="343" height="116" rx="12" class="card"/>
+<text x="877" y="214" class="strong">Saved report</text>
+<text x="877" y="246">Return after commit · replay on read</text>
+<text x="877" y="272" class="quiet">JSON and one-hour CSV series</text>
+<path class="line" d="M366 233H448"/>
+<path class="line" d="M613 295V366"/>
+<rect x="450" y="368" width="324" height="138" rx="12" fill="#00675e"/>
+<text x="472" y="402" class="strong white">Transfer calculation</text>
+<text x="472" y="435" class="white">Net supply and battery reserve</text>
+<text x="472" y="461" class="white">Transmission and feeder limits</text>
+<text x="472" y="487" class="white">Maximum flow · minimum cut</text>
+<rect x="855" y="368" width="343" height="138" rx="12" class="card"/>
+<text x="877" y="402" class="strong">SQLite transaction</text>
+<text x="877" y="435">Inputs, result and fingerprints</text>
+<text x="877" y="461">Audit entry and pending event</text>
+<text x="877" y="487" class="quiet">Failure rolls back the write</text>
+<path class="line" d="M774 437H853"/>
+<path class="line" d="M1026 368V297"/>
+<path class="line" d="M1104 179V132H272V177"/>
+<text x="784" y="421" class="small now">WEB</text>
+<rect x="42" y="368" width="324" height="138" rx="12" class="plan"/>
+<text x="64" y="402" class="strong next">Enterprise gateway</text>
+<text x="64" y="435">Identity provider · TLS · quotas</text>
+<text x="64" y="461">Manual or delegated request</text>
+<text x="64" y="487" class="quiet">Same API and study policy</text>
+<path class="draft" d="M204 295V366"/>
+<path class="draft" d="M366 414H410V271H448"/>
+<rect x="42" y="567" width="324" height="111" rx="12" class="plan"/>
+<text x="64" y="601" class="strong next">Optional assistant</text>
+<text x="64" y="632">NemoClaw · OpenShell</text>
+<text x="64" y="657" class="quiet">Bounded proposals only</text>
+<path class="draft" d="M204 567V508"/>
+<rect x="450" y="567" width="324" height="111" rx="12" class="card"/>
+<text x="472" y="601" class="strong">Disconnected CLI</text>
+<text x="472" y="632">Same model · JSON to stdout</text>
+<text x="472" y="657" class="quiet">No database or agent required</text>
+<path class="line" d="M613 567V508"/>
+<rect x="855" y="567" width="343" height="111" rx="12" class="plan"/>
+<text x="877" y="601" class="strong next">Enterprise data plane</text>
+<text x="877" y="632">PostgreSQL · object archive</text>
+<text x="877" y="657" class="quiet">Outbox relay · optional broker</text>
+<path class="draft" d="M1026 506V565"/>
+<rect x="42" y="719" width="1156" height="91" rx="12" class="plan"/>
+<text x="64" y="753" class="strong next">Kubernetes target</text>
+<text x="64" y="785">Gateway API  →  API Deployment  →  bounded Jobs     /     DRA for optional inference     /     LF Energy adapters need native tests</text>
+</svg>

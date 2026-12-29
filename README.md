@@ -8,36 +8,37 @@ Local-first · Self-hosted · Built for cooperation
 
 MOG aims to give communities, utilities and power-software teams one open, self-hosted platform for the whole grid. The vision is to bring generation, storage, demand and the networks connecting them into a shared workspace — from local microgrids to enterprise-scale deployments.
 
-**Public status: research preview.** The code includes offline experiments in household scheduling and single-link contingency screening. It is not a deployed microgrid, a production grid controller, or an enterprise-ready platform. The architecture and integrations below describe the direction of the project, not capabilities available in this release.
+**Synthetic planning preview.** MOG now runs a transfer study through a browser or a standalone CPU command. It has no equipment interface, operational authority or field validation.
 
-[The vision](#the-vision) · [Run the preview](#run-the-preview) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
+[Study guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [API contract](docs/openapi.json) · [Roadmap](ROADMAP.md)
+
+## Can the network carry the available power?
+
+The Harbor example has 46,000 kW available and 32,000 kW of demand. Under its assumed transfer limits, at most 30,000 kW can reach the loads. The study separates the minimum gap due to insufficient supply from the additional gap due to transfer constraints.
+
+From a trusted checkout with Python 3.10 or newer, run a study with no server or installed packages.
+
+~~~sh
+python3 -B -S -m capacity study constrained
+python3 -B -S -m capacity study low-supply --reserve-kwh 6000
+~~~
+
+For a single-user browser lab on a trusted machine with SQLite support, choose a new database in an owner-only local folder outside the checkout.
+
+~~~sh
+mkdir -m 700 "$HOME/mog-transfer-lab"
+python3 -B -S -m capacity web --database "$HOME/mog-transfer-lab/lab.sqlite3"
+~~~
+
+Open http://127.0.0.1:8741/ on the same machine. Reuse the database path to reopen saved studies. End the session in the browser and press Ctrl+C in the terminal to stop the lab. Any local process can act as the demo user. Never expose or forward this development listener. The [guide](docs/transfer.md) explains the limitations.
 
 ## The vision
 
-Energy infrastructure should be understandable, adaptable and locally owned. MOG aims to bring an open platform to communities and utilities without requiring a cloud service to be the center of every decision.
+Generation, storage, transmission, distribution and demand belong in one study workspace. Today the transfer model represents nuclear and gas generation only as assumed net availability. It knows no equipment dynamics. The API and offline command share one calculation. The browser adds session handling, a local ledger and downloadable results.
 
-Think of MOG as a game engine for the power grid: one adaptable platform for whole-microgrid workflows, bringing models, open energy tools and a modern interface together. LF Energy projects are part of the intended ecosystem, not a claimed integration in this preview.
+![Request flow with local and proposed paths](docs/architecture.svg)
 
-MOG's long-term vision looks beyond today's generation mix, including a future where portable nuclear microreactors and fusion are commonplace alongside other resources. This preview does not model, connect to, or control these sources.
-
-**Target architecture** · conceptual, not yet implemented as shown
-
-**Communities and utilities** → **MOG platform** → **Open tools · interface · deployment**
-
-The target is a standalone OCI component for individual studies and Kubernetes for enterprise installations. The [batch preview](docs/batch.md) generates a build recipe and a suspended Kubernetes plan for review. Lightweight open-source tools such as SQLite are candidates to evaluate, not dependencies of this preview.
-
-| Direction | What MOG is working toward |
-| --- | --- |
-| **Local-first** | Keep communities close to their data, choices and infrastructure. |
-| **Self-hosted** | Support a small single-container installation and a larger Kubernetes-native deployment using native objects where appropriate. |
-| **Open ecosystem** | Explore interoperability with LF Energy projects and other open energy tools. |
-| **Optional assistance** | Explore bounded OpenClaw orchestration as an aid to people, not a substitute for accountable control. |
-
-These are goals. The current public preview does not provide these deployment modes, integrations or live-grid operation.
-
-## What is here today
-
-The preview models three synthetic households with local budgets and a simple scheduling rule. It compares local execution with voluntary sharing, reports unfinished work and energy accounting, and can simulate a disconnect. A separate synthetic recovery exercise checks recomputed results against a serial baseline. The examples are for research and learning, not real-world dispatch.
+For enterprise use the target is a Kubernetes installation with authenticated access and independent OCI workloads. Optional agent proposals must pass through the same policy checks as manual studies. LF Energy adapters require native verification. The [architecture guide](docs/architecture.md) distinguishes the implemented paths from these goals.
 
 ## Screen a synthetic feeder
 
@@ -60,7 +61,7 @@ python3 mog.py --disconnect 0 1 0 --trace
 python3 -m unittest discover -s tests -v
 ```
 
-The first command compares local execution with voluntary sharing. The second simulates a disconnect after one simulated second. These are bounded, offline runs; no server, account, package installation or network connection is required.
+The first command compares local execution with voluntary sharing. The second simulates a disconnect after one simulated second. These bounded household runs require no server, account, package installation or network connection.
 
 ## Build with us
 

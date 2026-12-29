@@ -1,0 +1,611 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MOG synthetic transfer study",
+    "version": "1.0.0",
+    "description": "HTTPS hosting contract. The host authenticates the subject before every API request. Local loopback mode uses the mog-lab cookie and a fixed synthetic identity."
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/v1/session": {
+      "post": {
+        "operationId": "openSession",
+        "summary": "Rotate the session for the authenticated subject",
+        "responses": {
+          "201": {
+            "description": "Session and cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Withheld. See the study guide for status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/v1/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "Revoke this session",
+        "responses": {
+          "200": {
+            "description": "Closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Closed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Withheld. See the study guide for status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/v1/studies": {
+      "get": {
+        "operationId": "listStudies",
+        "summary": "List up to 20 recent tenant studies",
+        "responses": {
+          "200": {
+            "description": "Recent studies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Withheld. See the study guide for status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveStudy",
+        "summary": "Run the CPU study and save its receipt",
+        "responses": {
+          "200": {
+            "description": "Idempotent replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Withheld. See the study guide for status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{16,80}$"
+            },
+            "required": true
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/v1/studies/{id}": {
+      "get": {
+        "operationId": "getStudy",
+        "summary": "Check the saved study and replay the calculation",
+        "responses": {
+          "200": {
+            "description": "Replayed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Withheld. See the study guide for status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/v1/studies/{id}/{series}.csv": {
+      "get": {
+        "operationId": "getSeries",
+        "summary": "Download one synthetic hour of average kW",
+        "responses": {
+          "200": {
+            "description": "CSV for a matching sensor",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Withheld. See the study guide for status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "required": true
+          },
+          {
+            "name": "series",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "demand_kw",
+                "deliverable_upper_kw",
+                "shortfall_lower_kw"
+              ]
+            },
+            "required": true
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-mog"
+      }
+    },
+    "schemas": {
+      "Empty": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "Request": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "constrained",
+              "low-supply",
+              "headroom"
+            ]
+          },
+          "template_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "district_kw": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "reserve_kwh": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6000
+          }
+        },
+        "required": [
+          "scenario",
+          "template_sha256",
+          "district_kw",
+          "reserve_kwh"
+        ],
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "csrf": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "analyst",
+              "reader",
+              "advisor"
+            ]
+          },
+          "local": {
+            "type": "boolean"
+          },
+          "mode": {
+            "const": "synthetic"
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Request"
+            }
+          }
+        },
+        "required": [
+          "csrf",
+          "role",
+          "local",
+          "mode",
+          "scenarios"
+        ],
+        "additionalProperties": false
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "demand_kw": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available_kw": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deliverable_upper_kw": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shortfall_lower_kw": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "supply_gap_kw": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transfer_gap_kw": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "battery_limit_kw": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minimum_cut": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "capacity_kw": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "capacity_kw"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "demand_kw",
+          "available_kw",
+          "deliverable_upper_kw",
+          "shortfall_lower_kw",
+          "supply_gap_kw",
+          "transfer_gap_kw",
+          "battery_limit_kw",
+          "minimum_cut"
+        ],
+        "additionalProperties": false
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "const": "synthetic"
+          },
+          "revision": {
+            "const": "mog.transfer/v1"
+          },
+          "request": {
+            "$ref": "#/components/schemas/Request"
+          },
+          "snapshot": {
+            "type": "object",
+            "description": "Resolved one-hour model. See the study guide."
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "result_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "operational_authority": {
+            "const": false
+          },
+          "native_import_verified": {
+            "const": false
+          },
+          "telemetry": {
+            "const": false
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "revision",
+          "request",
+          "snapshot",
+          "snapshot_sha256",
+          "result",
+          "result_sha256",
+          "operational_authority",
+          "native_import_verified",
+          "telemetry",
+          "limits"
+        ],
+        "additionalProperties": false
+      },
+      "Study": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "created_unix": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "proposal"
+            ]
+          },
+          "report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "report": {
+            "$ref": "#/components/schemas/Report"
+          }
+        },
+        "required": [
+          "id",
+          "created_unix",
+          "origin",
+          "report_sha256",
+          "report"
+        ],
+        "additionalProperties": false
+      },
+      "Recent": {
+        "type": "object",
+        "properties": {
+          "studies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$"
+                },
+                "created_unix": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "created_unix"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "studies"
+        ],
+        "additionalProperties": false
+      },
+      "Closed": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "closed"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

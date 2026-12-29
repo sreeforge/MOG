@@ -4,6 +4,12 @@ This preview is an offline simulator for invented inputs. There are no supported
 
 Please [report vulnerabilities privately on GitHub](https://github.com/sreeforge/MOG/security/advisories/new). Include the revision, impact and smallest synthetic reproducer. Never attach credentials, household data or infrastructure details. If private intake is unavailable, keep sensitive details private until a verified alternate channel is available.
 
+## Browser lab boundary
+
+The optional browser command provides a plaintext loopback development listener with one synthetic identity. Every local user or process that can reach it can obtain that identity. Run only on a trusted single-user machine with an owner-only database directory. Keep the database, journals, cookies and exports outside the repository. Avoid shared directories, published ports, proxies, tunnels and real site input. Use the CLI instead on machines where this boundary is unsuitable.
+
+The hosted WSGI interface depends on an independently trusted host assigning the authenticated subject. Never copy client-supplied identity headers into trusted context. No production identity provider, delegation verifier, protected audit collector, TLS termination or compliance certification is included. See the [architecture boundaries](docs/architecture.md).
+
 ## Threats that guide future work
 
 | Risk | Required evidence before enabling peer work |

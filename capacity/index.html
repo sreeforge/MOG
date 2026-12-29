@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOG · Transfer study</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div><strong>MOG</strong> <span>Study workspace</span></div>
+<button id="logout" hidden>End session</button></header>
+<main>
+<div class="label">Synthetic data · No telemetry or control</div>
+<h1>Grid transfer study</h1>
+<p>How much demand could this network carry in one hour? Compare supply limits with the capacity of the lines.</p>
+<p id="notice" role="status">Opening session…</p>
+<button id="start" hidden>Open session</button>
+<div id="workspace" hidden>
+<section>
+<h2>Study inputs</h2>
+<form id="inputs">
+<label>Harbor scenario<select id="case">
+<option value="constrained">Constrained network</option>
+<option value="low-supply">Low supply</option>
+<option value="headroom">Extra headroom</option>
+</select></label>
+<label>District demand (kW)<input id="district" type="number" required min="0" max="100000" step="1"></label>
+<label>Battery reserve (kWh)<input id="reserve" type="number" required min="0" max="6000" step="1"></label>
+<button class="run" type="submit">Run study</button>
+</form>
+<p class="hint">15 Jan 2030 · 17:00–18:00 UTC · Battery opens at 6,000 kWh · Junction demand stays at 7,000 kW</p>
+</section>
+<section id="output" hidden aria-labelledby="summary">
+<h2 id="summary" tabindex="-1">Saved study</h2>
+<div id="numbers"></div>
+<p id="explain"></p>
+<p id="cut"></p>
+<p class="hint">Lossless, one-way transfer limits and ideal discharge. A zero gap does not establish electrical feasibility. No power flow, plant dynamics or native tool run.</p>
+<details><summary>Inputs, assumptions and evidence</summary>
+<pre id="record"></pre></details>
+<details><summary>Download planning series</summary>
+<p>One CSV per series. The UTC timestamp starts a one-hour interval. Use a separate kW sensor for each. FlexMeasures import is unverified.</p>
+<div id="downloads"></div>
+</details>
+</section>
+<section><h2>Recent studies</h2><div id="history"></div></section>
+</div>
+<noscript>Enable JavaScript to use this screen or run the offline command-line study.</noscript>
+</main>
+</body></html>
