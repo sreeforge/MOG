@@ -18,7 +18,7 @@ The [hosted PostgreSQL adapter](postgres.md) places membership, sessions, quotas
 
 A [separate electrical worker](electrical.md) checks a fully specified two-bus case. No topology or impedance is inferred from the transport example. The [runtime evidence checker](runtime-check.md) tracks functional correspondence and the separate launcher controls. The restricted worker can enforce a filter after startup without changing how the host starts other processes.
 
-The [file exchange](exchange.md) reads two Hyphae APIS formats and exposes the existing electrical input and transfer CSV exporters. Hyphae snapshots preserve their own units and scope. They never change a study template or grant permission to share power.
+The [file exchange](exchange.md) reads Hyphae APIS snapshots and complete simulator runs. It also exports electrical inputs and study CSVs. Separate [native checks](native-exchange.md) compare simulator output and replay the CSVs through FlexMeasures. Each runs in its own disposable guest. Imported snapshots never change a study template or grant permission to share power.
 
 ## Enterprise target
 

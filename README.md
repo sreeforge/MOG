@@ -14,15 +14,16 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 ## LF Energy file exchange
 
-Read a saved [Hyphae APIS](docs/exchange.md) battery inventory or emulator sample. MOG separates stored energy in Wh from instantaneous demand and solar power in W. These examples run offline with the Python standard library.
+Read a saved [Hyphae APIS](docs/exchange.md) battery inventory, one emulator sample or a complete sequence of timed samples. MOG checks that each unit is present at each step before calculating energy. Try the examples offline with the Python standard library.
 
 ~~~sh
 python3 -B -S -m exchange hyphae-web < examples/hyphae-web.json
 python3 -B -S -m exchange hyphae-emulator < examples/hyphae-emulator.json
+python3 -B -S -m exchange hyphae-series < examples/hyphae-series.json
 python3 -B -S -m exchange list
 ~~~
 
-The [format guide](docs/exchange.md) also covers Power Grid Model inputs and single-series CSV export for FlexMeasures. Each adapter has its own scope and tests.
+In [native Linux ARM64 checks](docs/native-exchange.md), MOG matched eight steps of the Hyphae APIS emulator and read back all nine synthetic study CSVs through FlexMeasures after a PostgreSQL restart. The [format guide](docs/exchange.md) covers the supported inputs and exports.
 
 ## Electrical analysis and runtime checks
 

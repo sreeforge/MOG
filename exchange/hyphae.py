@@ -1,5 +1,5 @@
-"""Read two saved Hyphae APIS formats. No service discovery or equipment interface."""
-from datetime import datetime
+"""Read saved Hyphae APIS data. No service discovery or equipment interface."""
+from datetime import datetime, timedelta
 import math
 import re
 
@@ -7,6 +7,7 @@ from capacity.study import digest, require
 
 MAX_UNITS = 256
 MAX_READING = 2**31 - 1
+MAX_STEPS = 288
 
 
 def identifier(value):
@@ -59,6 +60,13 @@ def web(data):
                   remaining_wh=sum(row["remaining_wh"] for row in rows))
 
 
+def local_time(label):
+    require(type(label) is str and re.fullmatch(r"[0-9]{4}/[0-9]{2}/[0-9]{2}-"
+                                                r"[0-9]{2}:[0-9]{2}:[0-9]{2}", label),
+            "invalid-local-time")
+    return datetime.strptime(label, "%Y/%m/%d-%H:%M:%S")
+
+
 def emulator(data):
     """Project one apis-emulator sample. Its local time has no UTC offset."""
     rows = []
@@ -67,10 +75,7 @@ def emulator(data):
         # apis-web may keep a legacy emu subtree alongside scoped battery data.
         require("apis" not in row and "battery" not in row, "wrong-profile")
         label = row.get("time")
-        require(type(label) is str and re.fullmatch(r"[0-9]{4}/[0-9]{2}/[0-9]{2}-"
-                                                    r"[0-9]{2}:[0-9]{2}:[0-9]{2}", label),
-                "invalid-local-time")
-        datetime.strptime(label, "%Y/%m/%d-%H:%M:%S")
+        local_time(label)
         times.add(label)
         require(len(times) == 1, "mixed-local-time")
         emu = row.get("emu")
@@ -83,3 +88,39 @@ def emulator(data):
     pv = math.fsum(row["pv_w"] for row in rows)
     return report("hyphae.apis-emulator/v1", rows, local_time=times.pop(), utc_offset=None,
                   demand_w=demand, pv_w=pv, demand_minus_pv_w=demand - pv)
+
+
+def series(data):
+    """Integrate fixed simulator steps. The emulator labels each step at its end."""
+    require(type(data) is dict and set(data) == {"start_local", "end_local", "step_seconds",
+                                                "samples"}, "invalid-series-fields")
+    seconds, samples = data["step_seconds"], data["samples"]
+    require(type(seconds) is int and 1 <= seconds <= 3600, "invalid-step")
+    require(type(samples) is list and 1 <= len(samples) <= MAX_STEPS, "invalid-sample-count")
+    start, end = local_time(data["start_local"]), local_time(data["end_local"])
+    step = timedelta(seconds=seconds)
+    require(end - start == len(samples) * step, "incomplete-series")
+
+    snapshots = []
+    for i, sample in enumerate(samples, 1):
+        snap = emulator(sample)["snapshot"]
+        require(local_time(snap["local_time"]) == start + i * step, "nonconsecutive-step")
+        # The single-snapshot reader checks each unit's identity and sorts by ID.
+        require(sample.keys() == samples[0].keys(), "changed-unit-set")
+        snapshots.append(snap)
+
+    rows = []
+    for i, last in enumerate(snapshots[-1]["units"]):
+        readings = [s["units"][i] for s in snapshots]
+        rows.append({"id": last["id"], "final_rsoc_percent": last["rsoc_percent"],
+                     "demand_wh": math.fsum(r["demand_w"] for r in readings) * seconds / 3600,
+                     "pv_wh": math.fsum(r["pv_w"] for r in readings) * seconds / 3600})
+    summary = {"start_local": data["start_local"], "end_local": data["end_local"],
+               "step_seconds": seconds, "sample_count": len(samples), "utc_offset": None,
+               "unit_count": len(rows), "units": rows, "snapshots_sha256": digest(snapshots),
+               "demand_wh": math.fsum(r["demand_wh"] for r in rows),
+               "pv_wh": math.fsum(r["pv_wh"] for r in rows)}
+    return {"revision": "mog.emulator-series/v1", "mode": "synthetic",
+            "series": summary, "series_sha256": digest(summary),
+            "freshness": "unknown", "native_import_verified": False,
+            "operational_authority": False, "telemetry": False}

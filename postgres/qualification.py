@@ -257,11 +257,11 @@ def exercise(connect, restart):
             "old_schema_refused": True, "unix_socket_only": True, "libpq": psycopg.pq.version()}
 
 
-def preflight():
+def preflight(driver_version=DRIVER):
     require(sys.platform == "linux" and os.geteuid() != 0, "non-root-linux-required")
     require(not any(name.startswith("PG") for name in os.environ), "ambient-postgres-settings")
     try:
-        require(importlib.metadata.version("psycopg") == DRIVER, "driver-version")
+        require(importlib.metadata.version("psycopg") == driver_version, "driver-version")
         import psycopg
     except ImportError as exc:
         raise Withheld("driver-unavailable") from exc
@@ -275,7 +275,12 @@ def preflight():
 
 
 def run():
-    driver = preflight()
+    return disposable(exercise, DRIVER)
+
+
+def disposable(checks, driver_version):
+    """Run a fixed integration suite against a new server and check teardown."""
+    driver = preflight(driver_version)
     # Keep all server state and the lab's empty passfile in the private workspace.
     with tempfile.TemporaryDirectory(prefix="mog-db-", dir="/tmp") as work:
         # Never consult host credentials. An empty regular file also avoids
@@ -314,7 +319,7 @@ def run():
 
         try:
             start()
-            result = exercise(connect, restart)
+            result = checks(connect, restart)
             require((data / "postmaster.pid").is_file(), "unexpected-shutdown")
         finally:
             if (data / "postmaster.pid").exists():
@@ -324,7 +329,7 @@ def run():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--run-disposable-lab", action="store_true")
     opts = parser.parse_args()
     try:

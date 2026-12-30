@@ -6,11 +6,12 @@ Use the [adapter catalog](../exchange/__init__.py) to choose a format explicitly
 python3 -B -S -m exchange list
 python3 -B -S -m exchange hyphae-web < examples/hyphae-web.json
 python3 -B -S -m exchange hyphae-emulator < examples/hyphae-emulator.json
+python3 -B -S -m exchange hyphae-series < examples/hyphae-series.json
 ~~~
 
 ## Hyphae APIS
 
-Use invented identifiers and simulated readings only. The two readers cover distinct formats from [Hyphae](https://github.com/hyphae). Each expects a JSON object keyed by unit ID, with the same ID inside `oesunit.id`. Each returns a `mog.storage-snapshot/v1` report with rows sorted by ID, unit count and minimum and maximum relative state of charge. The fingerprint covers the normalized snapshot. It cannot establish when, where or by whom the input was produced.
+Use invented identifiers and simulated readings only. The two snapshot readers cover distinct formats from [Hyphae](https://github.com/hyphae). Each expects a JSON object keyed by unit ID, with the same ID inside `oesunit.id`. Each returns a `mog.storage-snapshot/v1` report with rows sorted by ID, unit count and minimum and maximum relative state of charge. The series reader combines timed emulator snapshots into a separate energy report. The snapshot fingerprint covers the normalized snapshot. It cannot establish when, where or by whom the input was produced.
 
 ### Web battery inventory
 
@@ -35,12 +36,20 @@ The [emulator example](../examples/hyphae-emulator.json) follows the [apis-emula
 
 In this example, demand is 575.5 W and solar power is 700 W. The signed difference `demand_minus_pv_w` is **−124.5 W**. The difference excludes battery flows, conversion losses and network limits. A single power sample cannot establish energy over an interval.
 
+### Emulator series
+
+For a complete simulation, use the [series example](../examples/hyphae-series.json). This MOG input groups raw emulator snapshots in a `samples` array. Supply `start_local`, `end_local` and a whole `step_seconds` between 1 and 3,600. Use 1–288 samples within the same file size limit. The emulator labels each sample at the **end** of its step. For example, a 15-minute run starting at 16:30 has its first label at 16:45.
+
+The series reader requires consecutive timestamps, the declared end time and the same set of unit IDs throughout. It applies each step's watts for the full simulated step and divides watt-seconds by 3,600. The `mog.emulator-series/v1` report gives energy and final relative charge per unit, totals for demand and solar energy, and fingerprints of the normalized samples and summary. The example totals **293.875 Wh demand and 325 Wh solar** across two steps.
+
+These are fixed steps on the simulator clock. Unknown UTC offsets remain unknown. Do not use this convention to infer elapsed time from irregular web or field observations. The [native APIS check](native-exchange.md#hyphae-apis-emulator) compares a separate run against the emulator's analyser.
+
 ### Input limits
 
 - Use UTF-8 JSON up to 1 MiB and 1–256 units. IDs start with an ASCII letter or digit and may contain ASCII letters, digits, dots, underscores and hyphens. Maximum length is 64. The placeholder `NA` is rejected.
 - Use finite JSON numbers, with nonnegative watts and whole Wh up to 2,147,483,647 per reading. Duplicate keys, booleans as readings, missing required fields and invalid scopes withhold the entire report.
 - Only the listed data and required identity fields enter the snapshot. Serial numbers, addresses, operating modes and controls are excluded. Keep the original files private.
-- Both readers are offline format checks. They leave `native_import_verified` false. They do not run APIS, create deals, connect to a device or alter the Harbor transfer model.
+- The file readers run offline. They leave `native_import_verified` false. They do not run APIS, create deals, connect to a device or alter the Harbor transfer model.
 
 ## Other formats
 
@@ -49,7 +58,7 @@ python3 -B -S -m exchange power-grid-model loaded
 python3 -B -S -m capacity study constrained | python3 -B -S -m exchange flexmeasures shortfall_lower_kw
 ~~~
 
-The first command emits the same input as [the electrical worker](electrical.md). Choose `idle` or `loaded`. Run the separate native solver check to validate a calculation. The second command recomputes a [transfer report](transfer.md) before exporting one CSV metric. Choose `demand_kw`, `deliverable_upper_kw` or `shortfall_lower_kw`. A FlexMeasures sensor would need matching units and resolution. Native FlexMeasures import remains unverified.
+The first command emits the same input as [the electrical worker](electrical.md). Choose `idle` or `loaded`. Run the separate native solver check to validate a calculation. The second command recomputes a [transfer report](transfer.md) before exporting one CSV metric. Choose `demand_kw`, `deliverable_upper_kw` or `shortfall_lower_kw`. Use a separate hourly kW sensor per metric and a separate source per scenario. The [native FlexMeasures check](native-exchange.md#flexmeasures) verified all nine combinations with resampling disabled.
 
 ## Add a project
 

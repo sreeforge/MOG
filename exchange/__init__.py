@@ -48,6 +48,8 @@ ADAPTERS = {
                           "mog.storage-snapshot/v1", hyphae.web),
     "hyphae-emulator": Adapter("Hyphae", "import", "apis-emulator JSON",
                                "mog.storage-snapshot/v1", hyphae.emulator),
+    "hyphae-series": Adapter("Hyphae", "import", "timed apis-emulator samples",
+                             "mog.emulator-series/v1", hyphae.series),
     "power-grid-model": Adapter("Power Grid Model", "export", "built-in",
                                 "PGM input JSON 1.0", pgm_input, tuple(CASES)),
     "flexmeasures": Adapter("FlexMeasures", "export", "mog.transfer/v1",
