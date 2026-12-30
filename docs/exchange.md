@@ -5,6 +5,7 @@ Use the [adapter catalog](../exchange/__init__.py) to choose a format explicitly
 ~~~sh
 python3 -B -S -m exchange list
 python3 -B -S -m exchange hyphae-web < examples/hyphae-web.json
+python3 -B -S -m exchange hyphae-inventory < examples/hyphae-inventory.json
 python3 -B -S -m exchange hyphae-emulator < examples/hyphae-emulator.json
 python3 -B -S -m exchange hyphae-series < examples/hyphae-series.json
 ~~~
@@ -22,7 +23,21 @@ The [web example](../examples/hyphae-web.json) follows the saved [apis-web /get/
 | `battery.rsoc` | `rsoc_percent` | Relative charge, 0 through 100 |
 | `apis.remaining_capacity_wh` | `remaining_wh` | Reported whole Wh per unit and sum across records |
 
-APIS may omit the energy value or return cached information. The reader withholds incomplete inventories and marks freshness unknown. The sum describes the supplied records. It establishes neither simultaneous measurement nor completeness of a cluster. No power, discharge permission, reserve or transferable energy is inferred.
+APIS may omit the energy value or return cached information. The web reader rejects malformed rows and marks freshness unknown. The sum describes the supplied records. It establishes neither simultaneous measurement nor completeness of a cluster. No power, discharge permission, reserve or transferable energy is inferred.
+
+### Check inventory membership
+
+Use [hyphae-inventory](../examples/hyphae-inventory.json) when you know the expected members. Supply four fields in one object.
+
+| Field | Value |
+|---|---|
+| `community_id` and `cluster_id` | Expected scope for every unit |
+| `unit_ids` | Independent list of 1–256 unique IDs |
+| `records` | Saved APIS Web response keyed by unit ID |
+
+MOG requires an exact match, independent of order. Do not derive the roster from the response being checked. A timed-out collector can return a nonempty subset. The ordinary web reader can describe that subset, while the roster check withholds it. A match adds `roster_matched: true` to the storage report.
+
+**Coverage does not establish freshness.** In the [native Java check](native-exchange.md#java-apis-inventory-services), APIS Web returned the previous inventory when the collector had no data. The replay had the same fingerprint as the original. Both reports keep `freshness` set to `unknown`.
 
 ### Emulator power sample
 

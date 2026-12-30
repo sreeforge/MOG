@@ -46,6 +46,8 @@ class Adapter:
 ADAPTERS = {
     "hyphae-web": Adapter("Hyphae", "import", "apis-web /get/log JSON",
                           "mog.storage-snapshot/v1", hyphae.web),
+    "hyphae-inventory": Adapter("Hyphae", "import", "scoped apis-web records and unit roster",
+                                "mog.storage-snapshot/v1", hyphae.inventory),
     "hyphae-emulator": Adapter("Hyphae", "import", "apis-emulator JSON",
                                "mog.storage-snapshot/v1", hyphae.emulator),
     "hyphae-series": Adapter("Hyphae", "import", "timed apis-emulator samples",

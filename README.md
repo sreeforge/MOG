@@ -14,16 +14,17 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 ## LF Energy file exchange
 
-Read a saved [Hyphae APIS](docs/exchange.md) battery inventory, one emulator sample or a complete sequence of timed samples. MOG checks that each unit is present at each step before calculating energy. Try the examples offline with the Python standard library.
+Read a saved [Hyphae APIS](docs/exchange.md) battery inventory, one emulator sample or a complete sequence of timed samples. Use an independent unit list to check a web inventory for missing or unexpected members. MOG also checks that each unit is present at each simulator step before calculating energy. Try the examples offline with the Python standard library.
 
 ~~~sh
 python3 -B -S -m exchange hyphae-web < examples/hyphae-web.json
+python3 -B -S -m exchange hyphae-inventory < examples/hyphae-inventory.json
 python3 -B -S -m exchange hyphae-emulator < examples/hyphae-emulator.json
 python3 -B -S -m exchange hyphae-series < examples/hyphae-series.json
 python3 -B -S -m exchange list
 ~~~
 
-In [native Linux ARM64 checks](docs/native-exchange.md), MOG matched eight steps of the Hyphae APIS emulator and read back all nine synthetic study CSVs through FlexMeasures after a PostgreSQL restart. The [format guide](docs/exchange.md) covers the supported inputs and exports.
+The [native Linux ARM64 checks](docs/native-exchange.md) cover the Hyphae Python emulator, [Java APIS inventory services](docs/native-exchange.md#java-apis-inventory-services), FlexMeasures CSV imports and [battery optimization](docs/native-exchange.md#flexmeasures-storage-optimization). The Java check shows how a complete response can contain cached readings. The optimizer checks six hourly intervals at two reserve levels against independently calculated minimum costs.
 
 ## Electrical analysis and runtime checks
 

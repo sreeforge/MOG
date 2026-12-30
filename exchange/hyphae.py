@@ -60,6 +60,23 @@ def web(data):
                   remaining_wh=sum(row["remaining_wh"] for row in rows))
 
 
+def inventory(data):
+    """Compare an APIS Web response to an independently supplied member list."""
+    require(type(data) is dict and set(data) == {"community_id", "cluster_id", "unit_ids", "records"},
+            "invalid-inventory-fields")
+    scope = identifier(data["community_id"]), identifier(data["cluster_id"])
+    roster = data["unit_ids"]
+    require(type(roster) is list and 1 <= len(roster) <= MAX_UNITS, "invalid-roster")
+    expected = {identifier(uid) for uid in roster}
+    require(len(expected) == len(roster), "duplicate-member")
+    require(type(data["records"]) is dict and data["records"].keys() == expected,
+            "roster-mismatch")
+    result = web(data["records"])
+    snapshot = result["snapshot"]
+    require((snapshot["community_id"], snapshot["cluster_id"]) == scope, "unexpected-scope")
+    return dict(result, roster_matched=True)
+
+
 def local_time(label):
     require(type(label) is str and re.fullmatch(r"[0-9]{4}/[0-9]{2}/[0-9]{2}-"
                                                 r"[0-9]{2}:[0-9]{2}:[0-9]{2}", label),
