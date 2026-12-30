@@ -16,10 +16,14 @@ GROUP = "studies.mog.example"
 NAMESPACE = "mog-transfer"
 
 
-def portable():
+def portable(restricted=False):
     # Explicit runtime files only. No recursive copying of the build context.
     code = {"__main__.py": b"from capacity.__main__ import main\nraise SystemExit(main())\n"}
-    for name in ["LICENSE", *("capacity/" + entry for entry in FILES)]:
+    entries = FILES
+    if restricted:
+        entries = ("__init__.py", "__main__.py", "study.py", "restricted.py")
+        code["__main__.py"] = b"from capacity.restricted import main\nraise SystemExit(main())\n"
+    for name in ["LICENSE", *("capacity/" + entry for entry in entries)]:
         path = image.ROOT / name
         image.check(path.resolve() == path and path.is_file(), "unexpected source")
         code[name] = path.read_bytes()
@@ -58,11 +62,15 @@ def compile_plan(obj, meta):
                             NAMESPACE, "transfer-study", "transfer", ["study", case])
 
 
-def bundle(base, pin):
+def bundle(base, pin, restricted=False):
     app = portable()
-    files = {"opt/mog": None, "opt/mog/transfer.pyz": app}
+    worker = portable(True) if restricted else app
+    files = {"opt/mog": None, "opt/mog/transfer.pyz": worker}
     raw, meta = image.assemble(base, pin, image.layer_bytes(files), REPO, "transfer.pyz",
                                ["study", "constrained"])
+    if restricted:
+        image.check(meta["platform"]["architecture"] == "arm64", "restricted profile is ARM64 only")
+        meta["process_profile"] = "finite-arm64/v1"
     parts = {"transfer.pyz": app, "transfer.tar": raw,
              "profile-crd.json": study.encoded(definition())}
     for case in study.SCENARIOS:
@@ -75,8 +83,8 @@ def bundle(base, pin):
     return parts, report
 
 
-def delivery(base, pin, folder, create):
-    parts, report = bundle(base, pin)
+def delivery(base, pin, folder, create, restricted=False):
+    parts, report = bundle(base, pin, restricted)
     if create:
         folder.mkdir(mode=0o700)
         for name, raw in parts.items():
@@ -97,9 +105,11 @@ def main():
     parser.add_argument("base", type=Path)
     parser.add_argument("pin")
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--restricted-worker", action="store_true",
+                        help="Build the optional finite Linux ARM64 worker in the image only")
     args = parser.parse_args()
     try:
-        report = delivery(args.base, args.pin, args.directory, args.command == "build")
+        report = delivery(args.base, args.pin, args.directory, args.command == "build", args.restricted_worker)
     except image.INVALID:
         print('{"status":"bundle-withheld"}', file=sys.stderr)
         return 2

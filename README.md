@@ -12,6 +12,17 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 [Study guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [API contract](docs/openapi.json) · [Roadmap](ROADMAP.md)
 
+## Electrical analysis and runtime checks
+
+- **AC benchmark.** Run a [balanced two-bus reference](docs/electrical.md) independently of the transfer model. The optional Power Grid Model adapter validates inputs and compares native results to the reference. Missing dependencies withhold the native result.
+- **OCI qualification.** Build a [restricted finite worker](docs/runtime-check.md#optional-finite-worker) and compare saved execution records. A successful calculation does not qualify the launcher or the host.
+- **Hosted data.** The [PostgreSQL API adapter](docs/postgres.md) shares the study and session contract with the local lab. Native database tests are separate from the offline suite. No production hosting or field integration is included.
+
+~~~sh
+python3 -B -S -m electrical reference
+python3 -B -S -m unittest discover -s tests -v
+~~~
+
 ## Can the network carry the available power?
 
 The Harbor example has 46,000 kW available and 32,000 kW of demand. Under its assumed transfer limits, at most 30,000 kW can reach the loads. The study separates the minimum gap due to insufficient supply from the additional gap due to transfer constraints.

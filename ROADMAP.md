@@ -8,6 +8,8 @@ The one-process simulation covers opt-out, disconnection, modeled energy budgets
 
 The [transfer study](docs/transfer.md) adds a standalone CPU calculation, a single-user browser lab, SQLite persistence, an API, offline package checks and suspended workload drafts. The [batch worker](docs/batch.md) remains a separate synthetic exercise.
 
+An independent AC reference, optional Power Grid Model adapter, PostgreSQL backend, ARM64 process restrictions and a saved runtime evidence checker are available for qualification. Require actual native results before marking either integration verified.
+
 ## Delivery sequence
 
 1. **Reproduce the offline release.** Verify the dependency and base-image inventory, isolated runtime permissions, memory use and failure behavior on each supported architecture. Test offline transfer, restore and rollback before advertising portability.

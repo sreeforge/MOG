@@ -12,6 +12,12 @@
 
 The [OpenAPI document](openapi.json) covers the HTTP interface. Keep the calculation independent of the browser, the gateway and the deployment substrate. Start with one versioned application whose modules have explicit contracts. Split off computation when runtime isolation, a native dependency or load justifies another service. A distributed transaction across small services would currently add failure modes without improving this study.
 
+## Additional qualification paths
+
+The [hosted PostgreSQL adapter](postgres.md) places membership, sessions, quotas and study receipts in a dedicated database. The HTTP routes and calculation stay unchanged. The diagram shows the SQLite lab as the working default. PostgreSQL remains a qualification target.
+
+A [separate electrical worker](electrical.md) checks a fully specified two-bus case. No topology or impedance is inferred from the transport example. The [runtime evidence checker](runtime-check.md) tracks functional correspondence and the separate launcher controls. The restricted worker can enforce a filter after startup without changing how the host starts other processes.
+
 ## Enterprise target
 
 These are design choices for future qualification. There is no production stack in the bundle.

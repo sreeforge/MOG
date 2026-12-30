@@ -1,4 +1,4 @@
-"""One local SQLite database. No external broker or distributed lock assumptions."""
+"""Shared study transactions and the default single-writer SQLite backend."""
 import hashlib
 import json
 import re
@@ -82,11 +82,14 @@ class Transaction:
     def permit(self):
         minute = self.now // 60
         key = self.tenant, self.actor
-        row = self.db.execute("SELECT window,used FROM budget WHERE tenant=? AND actor=?", key).fetchone()
+        row = self.db.execute('SELECT "window",used FROM budget WHERE tenant=? AND actor=?',
+                              key).fetchone()
         count = 1 if not row or row["window"] < minute else row["used"] + 1
         need(not row or row["window"] <= minute, 503, "clock-regressed")
         need(count <= BUDGET, 429, "rate-limited")
-        self.db.execute("INSERT OR REPLACE INTO budget VALUES(?,?,?,?)", (*key, minute, count))
+        self.db.execute('INSERT INTO budget(tenant,actor,"window",used) VALUES(?,?,?,?) '
+                        'ON CONFLICT(tenant,actor) DO UPDATE SET "window"=excluded."window",'
+                        'used=excluded.used', (*key, minute, count))
         if count == BUDGET:
             self.audit("budget-exhausted")
 
@@ -132,9 +135,11 @@ class Transaction:
             "AND event IN ('study-saved','proposal-saved')", (row["id"],)).fetchall()
         proposal = row["role"] == "advisor"
         kind = "proposal-saved" if proposal else "study-saved"
+        fields = ("at", "tenant", "actor", "role", "initiator", "event")
         consistent = (row["role"] in ("advisor", "analyst") and
                       proposal == (row["actor"] != row["initiator"]) and
-                      len(created) == 1 and tuple(created[0]) == (row["created"], *identity, kind))
+                      len(created) == 1 and tuple(created[0][k] for k in fields) ==
+                      (row["created"], *identity, kind))
         need(valid and witness and consistent, 409, "unverifiable-study")
         return {"id": row["id"], "created_unix": row["created"],
                 "origin": "proposal" if row["role"] == "advisor" else "manual",

@@ -1,5 +1,5 @@
 """Same-origin WSGI application. Only the hosting process may assign the identity."""
-from contextlib import closing
+from contextlib import closing, contextmanager
 from importlib.resources import files
 import re
 import sqlite3
@@ -41,17 +41,18 @@ def read_body(env):
     return raw
 
 
+class Unavailable(Exception):
+    """Database refused the request or failed before commit."""
+
+
 class Application:
     """Map gateway-authenticated subjects to (tenant, role). Never trust forwarded headers."""
 
     def __init__(self, path, origin, grants, clock=time.time):
-        self.path, self.origin, self.clock = path, origin, clock
+        self.configure(origin, clock)
+        self.path = path
         self._lock = Lock()
         self._grants = dict(grants)
-        self.local = origin == LOCAL
-        if not self.local and not re.fullmatch(r"https://[a-z0-9.-]+(?::[0-9]{1,5})?", origin):
-            raise ValueError("one HTTPS origin required")
-        self.cookie = "mog-lab" if self.local else "__Host-mog"
         with closing(store.connect(path)) as db:
             store.initialize(db)
             with db:
@@ -61,6 +62,19 @@ class Application:
                     if (self._grants.get(actor) != (tenant, role) or
                             (role == "advisor" and self._grants.get(initiator) != (tenant, "analyst"))):
                         db.execute("DELETE FROM sessions WHERE actor=? AND initiator=?", (actor, initiator))
+
+    def configure(self, origin, clock):
+        self.origin, self.clock = origin, clock
+        self.local = origin == LOCAL
+        if not self.local and not re.fullmatch(r"https://[a-z0-9.-]+(?::[0-9]{1,5})?", origin):
+            raise ValueError("one HTTPS origin required")
+        self.cookie = "mog-lab" if self.local else "__Host-mog"
+
+    @contextmanager
+    def transaction(self, env):
+        with self._lock, closing(store.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            yield store.Transaction(db, self.principal(env), int(self.clock()))
 
     def replace_grant(self, subject, grant=None):
         """Single application instance only. Revoke active and delegated sessions before regrant."""
@@ -138,9 +152,8 @@ class Application:
             return 200, files("capacity").joinpath(filename).read_bytes(), mime, []
         # Never wait for an HTTP request body while holding the SQLite writer lock.
         payload = read_body(env) if method == "POST" else b""
-        with self._lock, closing(store.connect(self.path)) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            tx = store.Transaction(db, self.principal(env), int(self.clock()))
+        with self.transaction(env) as tx:
+            db = tx.db
             if path != "/v1/logout" or method != "POST":
                 tx.permit()
             db.execute("SAVEPOINT request")
@@ -162,7 +175,7 @@ class Application:
         except Deny as exc:
             code, data, mime = exc.code, study.encoded({"error": exc.reason}), JSON
             headers = [("Retry-After", "60")] if code == 429 else []
-        except (OSError, sqlite3.Error):
+        except (OSError, sqlite3.Error, Unavailable):
             code, data, mime, headers = 503, b'{"error":"storage-unavailable"}', JSON, []
         respond(str(code) + " " + HTTPStatus(code).phrase,
                 SECURITY + headers + [("Content-Type", mime + "; charset=utf-8"),

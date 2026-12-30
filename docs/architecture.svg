@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="842" viewBox="0 0 1240 842" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="970" viewBox="0 0 1240 970" role="img" aria-labelledby="title desc">
 <title id="title">MOG · One study, two ways in</title>
-<desc id="desc">Today a browser calls the local application or a CLI calls the same CPU model. A proposed gateway will accept human requests and delegated proposals. The API checks session, role and scope. The application commits a report, audit and event to SQLite together before replying. Enterprise storage, agent and cluster execution are future work.</desc>
+<desc id="desc">Today a browser calls the local application or a CLI calls the same CPU model. A proposed gateway will accept human requests and delegated proposals. The API checks session, role and scope. The application commits a report, audit and event to SQLite together before replying. A separate two-bus AC reference is available. Native electrical and PostgreSQL qualification, agent and cluster execution are pending.</desc>
 <defs>
   <marker id="live" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#05746a"/></marker>
   <marker id="future" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#755aa2"/></marker>
@@ -15,14 +15,14 @@
     .draft{stroke:#755aa2;stroke-width:2;stroke-dasharray:6 5;fill:none;marker-end:url(#future)}
   </style>
 </defs>
-<rect width="1240" height="842" rx="22" fill="#f0f6f5"/>
+<rect width="1240" height="970" rx="22" fill="#f0f6f5"/>
 <path d="M22 0H1218Q1240 0 1240 22V116H0V22Q0 0 22 0" fill="#112f3a"/>
 <text x="42" y="49" class="white" style="font-size:31px;font-weight:700;letter-spacing:-.8px">MOG  /  Study architecture</text>
 <text x="44" y="84" style="fill:#bcded9">Synthetic planning only  ·  CPU execution  ·  No operational commands</text>
 <path d="M795 46h44" stroke="#67e3c2" stroke-width="3"/>
 <text x="854" y="52" class="white">Implemented locally</text>
 <path d="M795 79h44" stroke="#dac5ff" stroke-width="3" stroke-dasharray="6 5"/>
-<text x="854" y="85" class="white">Proposed enterprise path</text>
+<text x="854" y="85" class="white">Target or unverified path</text>
 <text x="42" y="156" class="small now">01   /   REQUEST</text>
 <text x="450" y="156" class="small now">02   /   STUDY SERVICE</text>
 <text x="855" y="156" class="small now">03   /   EVIDENCE</text>
@@ -72,11 +72,19 @@
 <text x="472" y="657" class="quiet">No database or agent required</text>
 <path class="line" d="M613 567V508"/>
 <rect x="855" y="567" width="343" height="111" rx="12" class="plan"/>
-<text x="877" y="601" class="strong next">Enterprise data plane</text>
-<text x="877" y="632">PostgreSQL · object archive</text>
-<text x="877" y="657" class="quiet">Outbox relay · optional broker</text>
-<path class="draft" d="M1026 506V565"/>
-<rect x="42" y="719" width="1156" height="91" rx="12" class="plan"/>
-<text x="64" y="753" class="strong next">Kubernetes target</text>
-<text x="64" y="785">Gateway API  →  API Deployment  →  bounded Jobs     /     DRA for optional inference     /     LF Energy adapters need native tests</text>
+<text x="877" y="601" class="strong next">Hosted API storage</text>
+<text x="877" y="632">PostgreSQL adapter · test pending</text>
+<text x="877" y="657" class="quiet">Object archive and relay planned</text>
+<text x="746" y="530" class="small next">ALTERNATIVE</text>
+<path class="draft" d="M700 506V536H912V565"/>
+<rect x="42" y="710" width="732" height="95" rx="12" class="card"/>
+<text x="64" y="744" class="strong">Independent AC benchmark</text>
+<text x="64" y="775">Two-bus model  ·  10 kV  ·  50 Hz  ·  Analytical result and electrical inputs</text>
+<path class="draft" d="M774 757H853"/>
+<rect x="855" y="710" width="343" height="95" rx="12" class="plan"/>
+<text x="877" y="744" class="strong next">Power Grid Model</text>
+<text x="877" y="775">Native solve and comparison pending</text>
+<rect x="42" y="840" width="1156" height="91" rx="12" class="plan"/>
+<text x="64" y="874" class="strong next">Kubernetes target</text>
+<text x="64" y="906">Gateway API  →  API Deployment  →  bounded Jobs     /     DRA for optional inference     /     LF Energy adapters need native tests</text>
 </svg>
