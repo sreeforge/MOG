@@ -5,8 +5,8 @@ BEGIN;
 CREATE SCHEMA mog;
 REVOKE ALL ON SCHEMA mog FROM PUBLIC;
 SET LOCAL search_path = pg_catalog, mog, pg_temp;
-CREATE TABLE mog.schema_version (version integer PRIMARY KEY CHECK (version = 1));
-INSERT INTO mog.schema_version VALUES (1);
+CREATE TABLE mog.schema_version (version integer PRIMARY KEY CHECK (version = 2));
+INSERT INTO mog.schema_version VALUES (2);
 
 CREATE TABLE mog.members (
     tenant text NOT NULL CHECK (tenant <> ''),
@@ -52,6 +52,14 @@ CREATE TABLE mog.outbox (
 CREATE FUNCTION mog.invalidate_sessions() RETURNS trigger LANGUAGE plpgsql
 SET search_path = pg_catalog, mog, pg_temp AS $$
 BEGIN
+    -- A transaction-wide snapshot can miss sessions created before the lock
+    -- was acquired. Require a fresh snapshot for the DELETE after locking.
+    IF current_setting('transaction_isolation') <> 'read committed' THEN
+        RAISE EXCEPTION 'membership changes require read committed' USING ERRCODE = '25000';
+    END IF;
+    IF row_security_active('mog.sessions'::regclass) THEN
+        RAISE EXCEPTION 'membership changes require unfiltered session access';
+    END IF;
     IF TG_OP = 'UPDATE' AND (NEW.actor <> OLD.actor OR NEW.tenant <> OLD.tenant) THEN
         RAISE EXCEPTION 'member identity is immutable';
     END IF;

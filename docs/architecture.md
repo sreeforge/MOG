@@ -14,9 +14,11 @@ The [OpenAPI document](openapi.json) covers the HTTP interface. Keep the calcula
 
 ## Additional qualification paths
 
-The [hosted PostgreSQL adapter](postgres.md) places membership, sessions, quotas and study receipts in a dedicated database. The HTTP routes and calculation stay unchanged. The diagram shows the SQLite lab as the working default. PostgreSQL remains a qualification target.
+The [hosted PostgreSQL adapter](postgres.md) places membership, sessions, quotas and study receipts in a dedicated database. The HTTP routes and calculation stay unchanged. SQLite remains the working default. A disposable PostgreSQL server passed the synthetic API suite on Linux ARM64.
 
 A [separate electrical worker](electrical.md) checks a fully specified two-bus case. No topology or impedance is inferred from the transport example. The [runtime evidence checker](runtime-check.md) tracks functional correspondence and the separate launcher controls. The restricted worker can enforce a filter after startup without changing how the host starts other processes.
+
+The [file exchange](exchange.md) reads two Hyphae APIS formats and exposes the existing electrical input and transfer CSV exporters. Hyphae snapshots preserve their own units and scope. They never change a study template or grant permission to share power.
 
 ## Enterprise target
 
@@ -30,7 +32,7 @@ These are design choices for future qualification. There is no production stack 
 | Persistent data | PostgreSQL for multi-writer transactions, an object store for large immutable artifacts, encrypted backups and an independently protected audit destination. | Tenant policies under non-owner roles, restore drills, retention and hash verification, migration compatibility and loss tests |
 | Messaging | Keep the database outbox authoritative. Add a deduplicating relay, then Kafka for retained partitioned streams only if replay volume warrants it. | Crash before and after delivery, duplicate events, order per key, backpressure, lag alerts and recovery |
 | Service identity | Consider a mesh for workload mTLS and service authorization after separating workloads. Application authorization and browser sessions remain explicit. | Trusted workloads, key rotation, direct-path denial, measured overhead and operability when dependencies fail |
-| Energy interfaces | A CSV for one matching FlexMeasures sensor is the first interchange candidate. Electrical and forecast adapters have independent qualification gates. | Native imports, replay against known references, matching dimensions and timestamps, unsupported-state rejection |
+| Energy interfaces | Use explicit formats for Hyphae snapshots, Power Grid Model cases and CSVs for matching FlexMeasures sensors. Keep native checks project-specific. | Native imports, replay against known references, matching dimensions and timestamps, unsupported-state rejection |
 
 ### Delegated decisions
 

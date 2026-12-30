@@ -12,11 +12,23 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 [Study guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [API contract](docs/openapi.json) · [Roadmap](ROADMAP.md)
 
+## LF Energy file exchange
+
+Read a saved [Hyphae APIS](docs/exchange.md) battery inventory or emulator sample. MOG separates stored energy in Wh from instantaneous demand and solar power in W. These examples run offline with the Python standard library.
+
+~~~sh
+python3 -B -S -m exchange hyphae-web < examples/hyphae-web.json
+python3 -B -S -m exchange hyphae-emulator < examples/hyphae-emulator.json
+python3 -B -S -m exchange list
+~~~
+
+The [format guide](docs/exchange.md) also covers Power Grid Model inputs and single-series CSV export for FlexMeasures. Each adapter has its own scope and tests.
+
 ## Electrical analysis and runtime checks
 
-- **AC benchmark.** Run a [balanced two-bus reference](docs/electrical.md) independently of the transfer model. The optional Power Grid Model adapter validates inputs and compares native results to the reference. Missing dependencies withhold the native result.
+- **AC benchmark.** Run a [balanced two-bus reference](docs/electrical.md) independently of the transfer model. Power Grid Model matched both synthetic cases in a Linux ARM64 lab. Missing dependencies withhold the native result.
 - **OCI qualification.** Build a [restricted finite worker](docs/runtime-check.md#optional-finite-worker) and compare saved execution records. A successful calculation does not qualify the launcher or the host.
-- **Hosted data.** The [PostgreSQL API adapter](docs/postgres.md) shares the study and session contract with the local lab. Native database tests are separate from the offline suite. No production hosting or field integration is included.
+- **Hosted data.** The [PostgreSQL API adapter](docs/postgres.md) shares the study and session contract with the local lab. The isolated PostgreSQL 17.12 lab on Linux ARM64 verified concurrent retries, rollback, restart and session revocation. No production hosting or field integration is included.
 
 ~~~sh
 python3 -B -S -m electrical reference
@@ -49,7 +61,7 @@ Generation, storage, transmission, distribution and demand belong in one study w
 
 ![Request flow with local and proposed paths](docs/architecture.svg)
 
-For enterprise use the target is a Kubernetes installation with authenticated access and independent OCI workloads. Optional agent proposals must pass through the same policy checks as manual studies. LF Energy adapters require native verification. The [architecture guide](docs/architecture.md) distinguishes the implemented paths from these goals.
+For enterprise use the target is a Kubernetes installation with authenticated access and independent OCI workloads. Optional agent proposals must pass through the same policy checks as manual studies. Native compatibility is checked separately for each LF Energy project. The [architecture guide](docs/architecture.md) distinguishes the implemented paths from these goals.
 
 ## Screen a synthetic feeder
 

@@ -1,0 +1,12 @@
+{
+  "A": {
+    "oesunit": {"id": "A"},
+    "time": "2030/01/15-17:00:00",
+    "emu": {"rsoc": 75, "ups_output_power": 400, "pvc_charge_power": 250}
+  },
+  "B": {
+    "oesunit": {"id": "B"},
+    "time": "2030/01/15-17:00:00",
+    "emu": {"rsoc": 37.5, "ups_output_power": 175.5, "pvc_charge_power": 450}
+  }
+}

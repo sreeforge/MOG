@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="970" viewBox="0 0 1240 970" role="img" aria-labelledby="title desc">
 <title id="title">MOG · One study, two ways in</title>
-<desc id="desc">Today a browser calls the local application or a CLI calls the same CPU model. A proposed gateway will accept human requests and delegated proposals. The API checks session, role and scope. The application commits a report, audit and event to SQLite together before replying. A separate two-bus AC reference is available. Native electrical and PostgreSQL qualification, agent and cluster execution are pending.</desc>
+<desc id="desc">A browser calls the local application or a CLI calls the same CPU model. The API checks session, role and scope, then commits the report, audit and event together. SQLite is the default. A PostgreSQL alternative passed synthetic API checks on Linux ARM64. In a separate lab, Power Grid Model matched the two-bus AC reference for idle and loaded cases. The enterprise gateway, assistant and Kubernetes deployment are proposals.</desc>
 <defs>
   <marker id="live" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#05746a"/></marker>
   <marker id="future" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#755aa2"/></marker>
@@ -71,20 +71,21 @@
 <text x="472" y="632">Same model · JSON to stdout</text>
 <text x="472" y="657" class="quiet">No database or agent required</text>
 <path class="line" d="M613 567V508"/>
-<rect x="855" y="567" width="343" height="111" rx="12" class="plan"/>
-<text x="877" y="601" class="strong next">Hosted API storage</text>
-<text x="877" y="632">PostgreSQL adapter · test pending</text>
-<text x="877" y="657" class="quiet">Object archive and relay planned</text>
-<text x="746" y="530" class="small next">ALTERNATIVE</text>
-<path class="draft" d="M700 506V536H912V565"/>
+<rect x="855" y="567" width="343" height="111" rx="12" class="card"/>
+<text x="877" y="601" class="strong">PostgreSQL transaction</text>
+<text x="877" y="632">Retries, rollback and revocation</text>
+<text x="877" y="657" class="quiet">Synthetic API lab · Linux ARM64</text>
+<text x="746" y="530" class="small now">ALTERNATIVE</text>
+<path class="line" d="M700 506V536H912V565"/>
+<path class="line" d="M1198 622H1219V237H1200"/>
 <rect x="42" y="710" width="732" height="95" rx="12" class="card"/>
 <text x="64" y="744" class="strong">Independent AC benchmark</text>
 <text x="64" y="775">Two-bus model  ·  10 kV  ·  50 Hz  ·  Analytical result and electrical inputs</text>
-<path class="draft" d="M774 757H853"/>
-<rect x="855" y="710" width="343" height="95" rx="12" class="plan"/>
-<text x="877" y="744" class="strong next">Power Grid Model</text>
-<text x="877" y="775">Native solve and comparison pending</text>
+<path class="line" d="M774 757H853"/>
+<rect x="855" y="710" width="343" height="95" rx="12" class="card"/>
+<text x="877" y="744" class="strong">Power Grid Model</text>
+<text x="877" y="775">Idle and loaded cases matched</text>
 <rect x="42" y="840" width="1156" height="91" rx="12" class="plan"/>
 <text x="64" y="874" class="strong next">Kubernetes target</text>
-<text x="64" y="906">Gateway API  →  API Deployment  →  bounded Jobs     /     DRA for optional inference     /     LF Energy adapters need native tests</text>
+<text x="64" y="906">Gateway API  →  API Deployment  →  bounded Jobs     /     DRA for optional inference     /     Cluster execution remains unverified</text>
 </svg>

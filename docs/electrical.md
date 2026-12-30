@@ -16,7 +16,7 @@ The input command prints a single Power Grid Model JSON dataset. Choose idle or 
 
 ## Run the optional native check
 
-Use only an approved, isolated environment with the reviewed Power Grid Model 1.13.262 and NumPy 2.3.5 packages present. The following commands neither acquire packages nor start services. The project imports the optional library at run time and does not redistribute it.
+Power Grid Model 1.13.262 with NumPy 2.3.5 matched the analytic reference for both cases in a Linux ARM64 lab. To repeat the check, use an isolated environment with both reviewed packages already installed. These commands import the optional library at run time. They acquire no packages and start no services.
 
 ~~~sh
 python3 -B -m electrical native
@@ -25,7 +25,9 @@ python3 -B -m unittest electrical.native_test -v
 
 The native command validates a deliberately broken line endpoint first. It must receive a specific invalid-ID error for line 31 referencing nonexistent node 999. For each intact case it then deserializes the JSON, validates the input for symmetric power flow, checks a serialization round trip, solves with Newton–Raphson, and compares the returned quantities with the analytic reference. Tolerance for the iteration is 1e-10 with at most 30 iterations.
 
-A matching result includes the model revision, synthetic inputs, package pins, native output, absolute errors and negative control. Exit 2 with a withheld record means a dependency or check failed. Never accept an incomplete stream, missing record or abnormal process exit. The opt-in test fails if dependencies are unavailable. The ordinary offline test suite cannot establish native compatibility. The package version check cannot establish supply-chain integrity.
+Require exit 0, `status: matched` and `native_import_verified: true` from the native command. The JSON report includes the model revision, inputs, package pins, native output, absolute errors and negative control. A missing dependency or failed check produces a withheld record and exit 2. Reject incomplete output or an abnormal exit.
+
+The four [opt-in tests](../electrical/native_test.py) check the solves, verify input and output fingerprints, and confirm the comparison rejects a 1 V change at the receiving node and offsetting 100 W changes at the line ends that leave total loss unchanged. These tests require the native packages. The ordinary offline suite cannot establish native compatibility. Verify package provenance separately.
 
 ## Model and interpretation
 

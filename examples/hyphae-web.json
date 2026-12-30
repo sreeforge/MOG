@@ -1,0 +1,12 @@
+{
+  "B": {
+    "oesunit": {"id": "B", "communityId": "harbor", "clusterId": "demo"},
+    "apis": {"remaining_capacity_wh": 375},
+    "battery": {"rsoc": 37.5}
+  },
+  "A": {
+    "oesunit": {"id": "A", "communityId": "harbor", "clusterId": "demo"},
+    "apis": {"remaining_capacity_wh": 750},
+    "battery": {"rsoc": 75}
+  }
+}

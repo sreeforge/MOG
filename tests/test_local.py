@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
 
 from package import build
 
@@ -30,6 +31,14 @@ class LocalRunTests(unittest.TestCase):
         self.assertEqual(on["modeled_joules"], 120)
         self.assertEqual(report["study"]["sha256"],
                          "ab01e48e28c829ad9d6a9e5b76744499cbf6509a5adc7234e2ce1e30e6523caa")
+
+    def test_package_uses_fixed_zip_timestamps(self):
+        with ZipFile(self.app) as archive:
+            self.assertEqual({item.date_time for item in archive.infolist()},
+                             {(1980, 1, 1, 0, 0, 0)})
+        other = self.app.with_name("second.pyz")
+        build(other)
+        self.assertEqual(self.app.read_bytes(), other.read_bytes())
 
     def test_stranded(self):
         report = json.loads(self.invoke("--reserve", "200", "50", "50", code=2).stdout)

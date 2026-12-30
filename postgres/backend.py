@@ -8,15 +8,21 @@ from capacity import api, store
 # Both role capability and table ownership matter. The tenant setting is a
 # defense against accidental query omissions, never a sandbox for arbitrary SQL.
 CHECK = """
-SELECT current_user = 'mog_api'
+SELECT current_user = 'mog_api' AND session_user = current_user
    AND NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname=current_user AND
                    (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication))
+   AND NOT EXISTS (SELECT 1 FROM pg_auth_members WHERE member = current_user::regrole)
    AND NOT has_schema_privilege(current_user, 'mog', 'CREATE')
-   AND NOT has_table_privilege(current_user, 'mog.members', 'INSERT,UPDATE,DELETE,TRUNCATE')
+   AND NOT has_any_column_privilege(current_user, 'mog.members', 'INSERT,UPDATE')
+   AND NOT has_table_privilege(current_user, 'mog.members', 'DELETE,TRUNCATE,TRIGGER')
+   AND NOT EXISTS (
+       SELECT 1 FROM unnest(ARRAY['studies','audit','outbox']) AS x(t)
+       WHERE has_any_column_privilege(current_user, ('mog.' || t)::regclass, 'UPDATE')
+          OR has_table_privilege(current_user, ('mog.' || t)::regclass, 'DELETE,TRUNCATE,TRIGGER'))
    AND NOT EXISTS (
        SELECT 1 FROM unnest(ARRAY['members','sessions','budget','studies','audit','outbox']) AS x(t)
        WHERE NOT row_security_active(('mog.' || t)::regclass))
-   AND (SELECT version FROM mog.schema_version) = 1 AS ready
+   AND (SELECT version FROM mog.schema_version) = 2 AS ready
 """
 
 

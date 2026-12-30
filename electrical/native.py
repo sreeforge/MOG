@@ -20,7 +20,12 @@ def _rows(doc, kind):
         for row in rows:
             uid = row["id"]
             check(type(uid) is int and uid in ids and uid not in indexed, "component-id-mismatch")
-            if kind == "sym_output":
+            if kind == "input":
+                # All attributes in these two fixtures are numeric. Python equality
+                # alone would allow JSON false and true to replace 0 and 1.
+                for key in row:
+                    _number(row, key)
+            elif kind == "sym_output":
                 check(type(row["energized"]) is int and row["energized"] == 1, "unenergized")
             indexed[uid] = row
     return indexed

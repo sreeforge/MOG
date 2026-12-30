@@ -4,6 +4,7 @@ Never accepts an existing database, network endpoint or user connection string.
 The offline test suite does not invoke the lab.
 """
 import argparse
+from contextlib import contextmanager
 import importlib.metadata
 import io
 import json
@@ -15,7 +16,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-from capacity import study
+from capacity import store, study
 from .backend import PostgresApplication
 
 ORIGIN = "https://lab.example.invalid"
@@ -55,16 +56,124 @@ def login(app, subject, initiator=None):
     return headers["Set-Cookie"].split(";")[0], data["csrf"]
 
 
-def exercise(connect):
+def check_revocation(owner, first, second):
+    """Advance a second connection between snapshot acquisition and revocation."""
+    import psycopg
+    owner.execute("INSERT INTO mog.members VALUES ('a','late','analyst')")
+    for level in ("REPEATABLE READ", "SERIALIZABLE"):
+        try:
+            with owner.transaction():
+                owner.execute("SET TRANSACTION ISOLATION LEVEL " + level)
+                require(owner.execute("SELECT role FROM mog.members WHERE actor='late'").fetchone()
+                        == ("analyst",), "snapshot")
+                later = login(first, "late")
+                owner.execute("DELETE FROM mog.members WHERE actor='late'")
+        except psycopg.errors.InvalidTransactionState as exc:
+            require(exc.sqlstate == "25000" and
+                    exc.diag.message_primary == "membership changes require read committed",
+                    "unexpected-transaction-error")
+        else:
+            raise Withheld("stale-revocation-snapshot")
+        require(invoke(second, "late", "studies", session=later)[0] == 200, "grant-rollback")
+        with owner.transaction():
+            owner.execute("DELETE FROM mog.members WHERE actor='late'")
+            owner.execute("INSERT INTO mog.members VALUES ('a','late','analyst')")
+        require(invoke(second, "late", "studies", session=later)[0] == 401, "late-revocation")
+    current = login(first, "late")
+    owner.execute("UPDATE mog.members SET role='reader' WHERE actor='late'")
+    owner.execute("UPDATE mog.members SET role='analyst' WHERE actor='late'")
+    require(invoke(second, "late", "studies", session=current)[0] == 401, "role-revocation")
+
+
+def check_grants(owner, app):
+    """Inject one unexpected permission at a time in the throwaway database."""
+    owner.execute("CREATE ROLE mog_extra NOLOGIN")
+    grants = ("UPDATE(role) ON mog.members", "INSERT(actor) ON mog.members",
+              "UPDATE(event) ON mog.audit", "DELETE ON mog.studies",
+              "TRUNCATE ON mog.outbox", "TRIGGER ON mog.members", "mog_extra")
+    for permission in grants:
+        owner.execute("GRANT " + permission + " TO mog_api")
+        require(invoke(app, "one", "session", {})[0] == 503, "excess-grant")
+        owner.execute("REVOKE " + permission + " FROM mog_api")
+        require(invoke(app, "one", "session", {})[0] == 201, "grant-recovery")
+    return len(grants)
+
+
+def check_rollback(owner, connect, primary, secondary, session, body):
+    """Exercise an immediate write failure and a deferred failure at COMMIT."""
+    import psycopg
+
+    def counts():
+        return owner.execute("SELECT (SELECT count(*) FROM mog.studies), "
+                             "(SELECT count(*) FROM mog.outbox), "
+                             "(SELECT count(*) FROM mog.audit)").fetchone()
+
+    key = "new-study-000002"
+    before = counts()
+    require(before[:2] == (1, 1), "receipt-count")
+    unavailable = (503, {"error": "storage-unavailable"})
+    owner.execute("ALTER TABLE mog.audit ADD CONSTRAINT fail_new "
+                  "CHECK (event <> 'study-saved') NOT VALID")
+    require(invoke(primary, "one", "studies", body, session, key=key)[:2] == unavailable,
+            "audit-denial")
+    require(counts() == before, "audit-rollback")
+    owner.execute("ALTER TABLE mog.audit DROP CONSTRAINT fail_new")
+
+    # A new study has no matching gate entry. Existing outbox rows are unaffected.
+    owner.execute("CREATE TABLE mog.commit_gate (id text PRIMARY KEY)")
+    owner.execute("ALTER TABLE mog.outbox ADD CONSTRAINT deferred_gate FOREIGN KEY (study_id) "
+                  "REFERENCES mog.commit_gate(id) DEFERRABLE INITIALLY DEFERRED NOT VALID")
+    errors = []
+
+    @contextmanager
+    def observed_connection():
+        try:
+            with connect("mog_api") as conn:
+                yield conn
+        except psycopg.errors.ForeignKeyViolation as exc:
+            errors.append(exc.diag.constraint_name)
+            raise
+
+    app = PostgresApplication(ORIGIN, "a", observed_connection)
+    require(invoke(app, "one", "studies", body, session, key=key)[:2] == unavailable
+            and errors == ["deferred_gate"], "commit-denial")
+    require(counts() == before, "commit-rollback")
+    owner.execute("ALTER TABLE mog.outbox DROP CONSTRAINT deferred_gate")
+    code, saved, _ = invoke(primary, "one", "studies", body, session, key=key)
+    require(code == 201 and saved["report"] == study.calculate(body), "retry-after-rollback")
+    require(invoke(secondary, "one", "studies", body, session, key=key)[:2] == (200, saved)
+            and counts() == (2, 2, before[2] + 2), "replay-after-rollback")
+
+
+def check_expiry(connect):
+    # Keep the deterministic clock and its session cleanup in a separate tenant.
+    now = 2_000_000_000
+    app = PostgresApplication(ORIGIN, "clock", lambda: connect("mog_api"), lambda: now)
+    for age in (store.IDLE, store.LIFETIME):
+        session = login(app, "timer")
+        start = now
+        if age == store.LIFETIME:
+            # Keep this session active so only the absolute lifetime can expire.
+            while now + store.IDLE - 1 < start + age:
+                now += store.IDLE - 1
+                require(invoke(app, "timer", "studies", session=session)[0] == 200, "active-session")
+        now = start + age
+        require(invoke(app, "timer", "studies", session=session)[:2] ==
+                (401, {"error": "session-expired"}), "session-expiry")
+
+
+def exercise(connect, restart):
     import psycopg
     with connect("owner") as c:
         require(c.info.server_version == 170012, "wrong-server")
         require(c.execute("SHOW listen_addresses").fetchone() == ("",), "tcp-listener")
+        require(c.execute("SELECT inet_server_addr(), inet_client_addr()").fetchone()
+                == (None, None), "unix-socket-required")
         c.execute("CREATE ROLE mog_api LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS")
         c.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         c.execute(Path(__file__).with_name("schema.sql").read_text(), prepare=False)
         c.execute("INSERT INTO mog.members VALUES ('a','one','analyst'), ('a','view','reader'),"
-                  "('a','bot','advisor'), ('b','one','analyst')")
+                  "('a','bot','advisor'), ('b','one','analyst'), ('clock','timer','reader')")
 
     def app(tenant="a"):
         return PostgresApplication(ORIGIN, tenant, lambda: connect("mog_api"))
@@ -83,7 +192,14 @@ def exercise(connect):
     require(all(row[1] == saved for row in results) and saved["report"] == study.calculate(body),
             "receipt")
     route = "studies/" + saved["id"]
-    require(invoke(app(), "one", route, session=session)[1] == saved, "reopen")
+    with connect("owner") as c:
+        events = c.execute("SELECT event, count(*) FROM mog.audit WHERE study_id=%s GROUP BY event",
+                           (saved["id"],)).fetchall()
+        require(dict(events) == {"study-saved": 1, "study-replayed": 3}, "retry-audit")
+        require(c.execute("SELECT study_id FROM mog.outbox").fetchall() == [(saved["id"],)], "outbox")
+    restart()
+    require(invoke(app(), "one", route, session=session)[:2] == (200, saved), "reopen")
+    require(submit(0)[:2] == (200, saved), "retry-after-restart")
     require(invoke(primary, "one", "studies", dict(body, district_kw=9), session)[0] == 409,
             "idempotency-conflict")
     reader = login(primary, "view")
@@ -97,6 +213,8 @@ def exercise(connect):
         require(c.execute("SELECT count(*) FROM mog.studies").fetchone() == (0,), "missing-scope")
         c.execute("SELECT set_config('mog.tenant','b',false)")
         require(c.execute("SELECT count(*) FROM mog.studies").fetchone() == (0,), "database-scope")
+        c.execute("SELECT set_config('mog.tenant','a',false)")
+        require(c.execute("SELECT id FROM mog.studies").fetchall() == [(saved["id"],)], "own-scope")
         try:
             c.execute("DELETE FROM mog.audit")
         except psycopg.errors.InsufficientPrivilege:
@@ -104,12 +222,9 @@ def exercise(connect):
         else:
             raise Withheld("audit-privilege")
     with connect("owner") as c:
-        require(c.execute("SELECT count(*) FROM mog.outbox").fetchone() == (1,), "outbox")
-        c.execute("ALTER TABLE mog.audit ADD CONSTRAINT fail_new CHECK (event <> 'study-saved') NOT VALID")
-        require(invoke(primary, "one", "studies", body, session, key="new-study-000002")[0] == 503,
-                "audit-denial")
-        for table in ("studies", "outbox"):
-            require(c.execute("SELECT count(*) FROM mog." + table).fetchone() == (1,), "rollback")
+        check_revocation(c, primary, secondary)
+        grant_count = check_grants(c, primary)
+        check_rollback(c, connect, primary, secondary, session, body)
         proposal = login(primary, "bot", "one")
         require(invoke(primary, "bot", "studies", body, proposal,
                        initiator="one")[1]["origin"] == "proposal", "delegation")
@@ -124,10 +239,22 @@ def exercise(connect):
         require(invoke(secondary, "one", route, session=session)[0] == 401, "revocation")
         require(invoke(primary, "bot", "studies", body, proposal,
                        initiator="one")[0] == 401, "delegated-revocation")
+        c.execute("ALTER TABLE mog.schema_version RENAME TO current_version")
+        c.execute("CREATE VIEW mog.schema_version AS SELECT 1 AS version")
+        c.execute("GRANT SELECT ON mog.schema_version TO mog_api")
+        require(invoke(primary, "one", "session", {})[0] == 503, "old-schema")
+        c.execute("ALTER VIEW mog.schema_version RENAME TO old_version")
+        c.execute("ALTER TABLE mog.current_version RENAME TO schema_version")
+        require(invoke(primary, "one", "session", {})[0] == 201, "schema-recovery")
+        check_expiry(connect)
         c.execute("ALTER TABLE mog.outbox DISABLE ROW LEVEL SECURITY")
         require(invoke(primary, "one", "session", {})[0] == 503, "disabled-rls")
     return {"concurrency": 4, "distinct_receipts": 1, "audit_failure_rollback": True,
-            "tenant_isolation": True, "cross_instance_revocation": True}
+            "commit_failure_rollback": True, "retry_after_restart": True,
+            "idle_and_absolute_expiry": True,
+            "tenant_isolation": True, "cross_instance_revocation": True,
+            "stale_snapshot_refused": True, "excess_grants_refused": grant_count,
+            "old_schema_refused": True, "unix_socket_only": True, "libpq": psycopg.pq.version()}
 
 
 def preflight():
@@ -149,29 +276,51 @@ def preflight():
 
 def run():
     driver = preflight()
-    # Use an empty home. Libpq must not pick up the operator's personal settings.
+    # Keep all server state and the lab's empty passfile in the private workspace.
     with tempfile.TemporaryDirectory(prefix="mog-db-", dir="/tmp") as work:
-        os.environ["HOME"] = work
+        # Never consult host credentials. An empty regular file also avoids
+        # libpq's warning for character devices such as /dev/null.
+        passfile = Path(work) / "empty-passfile"
+        passfile.touch(mode=0o600, exist_ok=False)
         data = Path(work) / "data"
+
         def cmd(*args):
-            subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            subprocess.run(args, env=dict(os.environ, HOME=work),
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, check=True, timeout=50)
+
         cmd("initdb", "-D", data, "-U", "owner", "--encoding=UTF8", "--locale=C",
             "--auth-local=trust", "--auth-host=reject")
         with (data / "postgresql.conf").open("a") as config:
             config.write("\nlisten_addresses=''\nunix_socket_directories='" + work + "'\n"
                          "unix_socket_permissions=0700\nshared_buffers='16MB'\n")
-        start = ["pg_ctl", "-D", data, "-w", "-t", "30"]
+        ctl = ["pg_ctl", "-D", data, "-w", "-t", "30"]
+
+        def start():
+            cmd(*ctl, "-l", Path(work) / "database.log", "start")
+
+        def stop():
+            cmd(*ctl, "-m", "fast", "stop")
+            require(not (data / "postmaster.pid").exists() and
+                    not list(Path(work).glob(".s.PGSQL.*")), "incomplete-shutdown")
+
+        def restart():
+            stop()
+            start()
+
+        def connect(user):
+            return driver.connect(host=work, dbname="postgres", user=user,
+                                  connect_timeout=3, autocommit=True, passfile=str(passfile))
+
         try:
-            cmd(*start, "-l", Path(work) / "database.log", "start")
-            def connect(user):
-                return driver.connect(host=work, dbname="postgres", user=user,
-                                      connect_timeout=3, autocommit=True, passfile="/dev/null")
-            result = exercise(connect)
+            start()
+            result = exercise(connect, restart)
+            require((data / "postmaster.pid").is_file(), "unexpected-shutdown")
         finally:
             if (data / "postmaster.pid").exists():
-                cmd(*start, "-m", "fast", "stop")
-        return result
+                stop()
+    require(not Path(work).exists(), "incomplete-cleanup")
+    return dict(result, clean_shutdown=True)
 
 
 def main():

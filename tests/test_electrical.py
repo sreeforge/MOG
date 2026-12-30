@@ -65,6 +65,18 @@ class Radial(unittest.TestCase):
         with self.assertRaises(Withheld):
             pgm_input("other")
 
+    def test_input_round_trip_rejects_numeric_lookalikes(self):
+        baseline = native._rows(pgm_input("loaded"), "input")
+        self.assertEqual(baseline[31]["to_status"], 1)
+        for component, name, value in (
+                ("line", "to_status", True), ("source", "status", True),
+                ("sym_load", "type", False), ("line", "c1", False),
+                ("source", "u_ref", "1"), ("node", "u_rated", math.inf)):
+            data = pgm_input("loaded")
+            data["data"][component][0][name] = value
+            with self.subTest(name=name), self.assertRaisesRegex(Withheld, "invalid-native-value"):
+                native._rows(data, "input")
+
     def test_match_by_id_and_fail_closed(self):
         for case in CASES:
             checked = native.compare(case, specimen(case))
