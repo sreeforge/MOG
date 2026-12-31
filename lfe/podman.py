@@ -11,7 +11,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 
 from .catalog import decode, recipe, require, sha
-from .invocation import invocation
+from .invocation import command_output, invocation
 from .kubernetes import scratch
 from .oci import config
 from .release import verify_image
@@ -88,8 +88,7 @@ class Store:
                                    cwd=self.folder, env=self.env, timeout=timeout)
         except subprocess.TimeoutExpired:
             raise ValueError("podman-timeout") from None
-        require(reply.returncode == 0, "podman-failed")
-        return reply.stdout
+        return command_output(reply, args, data, "podman-failed")
 
     def check(self):
         result = decode(self.command("info", "--format", "json"))

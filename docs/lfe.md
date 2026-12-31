@@ -536,7 +536,11 @@ mog_lfe replay --engine apple --cache "$cache" --database "$db" --event "$event"
 
 Inside the guest, separate SQLite and PostgreSQL outboxes publish the same event to a single loopback-only Kafka broker. Each consumer validates both deliveries, records one inbox entry and commits offsets only after the SQL transaction. The test reopens SQLite, restarts PostgreSQL and checks the stored bytes. The disposable broker uses one replica. This tests at-least-once delivery and duplicate suppression. Replaying locally leaves the source outbox pending.
 
+If a replay returns `service-step-timeout`, the guest reported a subprocess timeout. The report does not identify the subprocess. The separate `runtime-timeout` and `podman-timeout` codes mean the host launcher exceeded a deadline. All three withhold the result. Keep the original event and check resource pressure before another attempt.
+
 For the fixed meter and database integration test, run `mog_lfe run --engine apple --cache "$cache" data-services`. For the [Java APIS service test](native-exchange.md#java-apis-inventory-services), fetch and run `hyphae-apis` by name. Both service labs require a disconnected guest. Their temporary databases, sockets and broker logs disappear with the guest.
+
+For a study with CDS Customer Data or RTDIP, [reconcile a synthetic market hour](markets.md) from the saved event or the original records. This check uses the local coordinator without starting the data-services guest.
 
 ### Query project results
 

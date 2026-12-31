@@ -26,6 +26,15 @@ python3 -B -S -m lfe connections cds-customer-data rtdip sogno power-grid-model
 
 The [study guide](docs/lfe.md) shows how to [check what an hourly mean misses](docs/lfe.md#check-what-the-hourly-mean-misses), [resume a partial run](docs/lfe.md#split-a-study-and-resume) and [combine separate studies](docs/lfe.md#combine-studies-that-already-ran). See [what changes when you swap a meter and a solver](docs/lfe.md#swap-a-meter-and-a-solver). The guide also covers a local HTML project picker, [portable ARM64 and AMD64 archives](docs/lfe.md#carry-both-linux-platforms-on-one-medium), [rootless Podman on Linux](docs/lfe.md#run-locally-on-linux), result comparison and a disposable SQLite, PostgreSQL and Kafka replay. For an isolated cluster, use the [Kubernetes handoff](docs/lfe-kubernetes.md) and [control review](docs/lfe-controls.md). Jobs start suspended and can [run in independent groups](docs/lfe-kubernetes.md#release-independent-jobs-together). Every operation is limited to its documented synthetic case.
 
+## Reconcile market intervals
+
+Use an existing CDS Customer Data or RTDIP study to [check one synthetic hour](docs/markets.md). Compare scheduled and metered energy on a local or fixed clock, including short and long trading days. Recompute the account from verified receipts or a private SQLite event. All amounts are illustrative.
+
+~~~sh
+python3 -B -S -m markets calendar --example great-britain --day 2026-10-25
+python3 -B -S -m markets review --area IN
+~~~
+
 ## LF Energy file exchange
 
 Read a saved [Hyphae APIS](docs/exchange.md) battery inventory, one emulator sample or a complete sequence of timed samples. Use an independent unit list to check a web inventory for missing or unexpected members. MOG also checks that each unit is present at each simulator step before calculating energy. Try the examples offline with the Python standard library.

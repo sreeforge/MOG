@@ -13,7 +13,7 @@ import sys
 import time
 
 from .catalog import decode, recipe, require
-from .invocation import invocation
+from .invocation import command_output, invocation
 from .oci import config
 from .release import verify_image
 
@@ -37,8 +37,7 @@ def command(*args, timeout=30, data=None):
                                 stdin=subprocess.DEVNULL if data is None else None, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise ValueError("runtime-timeout") from None
-    require(result.returncode == 0, "runtime-failed")
-    return result.stdout
+    return command_output(result, args, data, "runtime-failed")
 
 
 def tags():
