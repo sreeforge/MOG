@@ -26,6 +26,17 @@ python3 -B -S -m lfe connections cds-customer-data rtdip sogno power-grid-model
 
 The [study guide](docs/lfe.md) shows how to [check what an hourly mean misses](docs/lfe.md#check-what-the-hourly-mean-misses), [resume a partial run](docs/lfe.md#split-a-study-and-resume) and [combine separate studies](docs/lfe.md#combine-studies-that-already-ran). See [what changes when you swap a meter and a solver](docs/lfe.md#swap-a-meter-and-a-solver). The guide also covers a local HTML project picker, [portable ARM64 and AMD64 archives](docs/lfe.md#carry-both-linux-platforms-on-one-medium), [rootless Podman on Linux](docs/lfe.md#run-locally-on-linux), result comparison and a disposable SQLite, PostgreSQL and Kafka replay. For an isolated cluster, use the [Kubernetes handoff](docs/lfe-kubernetes.md) and [control review](docs/lfe-controls.md). Jobs start suspended and can [run in independent groups](docs/lfe-kubernetes.md#release-independent-jobs-together). Every operation is limited to its documented synthetic case.
 
+## Compare agent proposals
+
+Try a [synthetic feeder study](docs/agents.md) with two sites and four possible time slots. See why two individually feasible proposals conflict, try two deterministic classifiers, check the results independently and replay the decision without an agent. Use verified LF Energy results or the built-in examples.
+
+~~~sh
+python3 -B -S -m agents run --advisor coincident --table
+python3 -B -S -m agents evaluate
+~~~
+
+The optional [stdio tools](docs/agents.md#connect-a-host) have configuration generators for OpenClaw, Hermes and both harnesses under NemoClaw v1. The reviewer runs offline, including in a [Linux image or suspended Kubernetes Job](docs/agents.md#package-the-reviewer). No tool can operate equipment or authorize a change.
+
 ## Reconcile market intervals
 
 Use an existing CDS Customer Data or RTDIP study to [check one synthetic hour](docs/markets.md). Compare scheduled and metered energy on a local or fixed clock, including short and long trading days. Recompute the account from verified receipts or a private SQLite event. All amounts are illustrative.

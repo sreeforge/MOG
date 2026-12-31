@@ -44,9 +44,9 @@ These are design choices for future qualification. There is no production stack 
 
 ### Delegated decisions
 
-The optional target is a NemoClaw deployment using an OpenClaw harness in an isolated OpenShell environment. Keep the sandbox gateway separate from the application gateway. Only the latter admits requests for studies. No agent receives database access, cluster credentials, direct equipment access or the ability to change its own grant. The manual browser path remains independent of inference.
+The separate [agent study](agents.md) projects a fixed, synthetic LF Energy comparison into typed inputs. Two local classifiers can nominate quarter-hour slots. Optional OpenClaw or Hermes clients can instead use bounded stdio tools, including from a NemoClaw v1 sandbox. A nomination is untrusted input. A second process reconstructs the scenario, applies participant restrictions, enumerates joint choices and reports margins. An operator can record a synthetic response. The browser study and its identity checks remain independent of this experiment.
 
-The current application can test a proposal role with an independently supplied analyst identity. No sandbox, model, signed delegation or decision engine runs. Require verified, expiring, audience-bound delegation with a restricted purpose and independent review before connecting an assistant. Use a Deployment for a stateless adapter. Stateful components need supported persistence, fencing and verified recovery. For optional accelerators, assess a device class and per-pod claims with a supported DRA driver. Test unavailable devices, eviction, slow binding, recovery and CPU continuity before enabling that path.
+Keep the host outside the reviewer, database and cluster trust boundaries. Context, model inventory and review digests support comparison. They cannot identify a principal, establish consent or prove a measurement. A deployment needs independently verified delegation with expiry, revocation and a restricted audience. No tool can change its own permissions or communicate with equipment. Preserve a manual path and test recovery without inference before considering a wider scope.
 
 ### Kubernetes API and lifecycle
 
