@@ -12,6 +12,20 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 [Study guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [API contract](docs/openapi.json) · [Roadmap](ROADMAP.md)
 
+## Combine LF Energy projects
+
+Pick one operation from the [42-project catalog](docs/lfe-projects.md), combine several, or select all. For example, reconcile meter intervals, run four AC solvers on the same feeder, or compare two storage optimizers and check the schedule against [AC feeders](docs/lfe.md#check-a-storage-schedule-on-ac-feeders) or Harbor. Each project has its own pinned Linux OCI recipe. The catalog distinguishes native solvers, simulations, validators and specification readers.
+
+Use Python 3.10 or newer with SQLite for the coordinator. The examples assume `python3` selects that interpreter. Use CPython 3.12 to rebuild the pinned images.
+
+~~~sh
+python3 -B -S -m lfe list
+python3 -B -S -m lfe template flexmeasures rtc-tools citylearn
+python3 -B -S -m lfe connections cds-customer-data rtdip sogno power-grid-model
+~~~
+
+The [study guide](docs/lfe.md) shows how to [check what an hourly mean misses](docs/lfe.md#check-what-the-hourly-mean-misses), [resume a partial run](docs/lfe.md#split-a-study-and-resume) and [combine separate studies](docs/lfe.md#combine-studies-that-already-ran). See [what changes when you swap a meter and a solver](docs/lfe.md#swap-a-meter-and-a-solver). The guide also covers a local HTML project picker, [portable ARM64 and AMD64 archives](docs/lfe.md#carry-both-linux-platforms-on-one-medium), [rootless Podman on Linux](docs/lfe.md#run-locally-on-linux), result comparison and a disposable SQLite, PostgreSQL and Kafka replay. For an isolated cluster, use the [Kubernetes handoff](docs/lfe-kubernetes.md) and [control review](docs/lfe-controls.md). Jobs start suspended and can [run in independent groups](docs/lfe-kubernetes.md#release-independent-jobs-together). Every operation is limited to its documented synthetic case.
+
 ## LF Energy file exchange
 
 Read a saved [Hyphae APIS](docs/exchange.md) battery inventory, one emulator sample or a complete sequence of timed samples. Use an independent unit list to check a web inventory for missing or unexpected members. MOG also checks that each unit is present at each simulator step before calculating energy. Try the examples offline with the Python standard library.

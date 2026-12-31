@@ -1,0 +1,62 @@
+{
+  "id": "sef",
+  "include": [
+    "lfe/checks/java.py",
+    "lfe/checks/Query.java"
+  ],
+  "inputs": {
+    "OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz": {
+      "format": "tree",
+      "match": "bin/(java|javac)|lib/.*|conf/.*|legal/.*|release",
+      "prefix": "jdk-21.0.13.1+2/",
+      "sha256": "8c72816a6b308842d5ed1f13e5826b69c567da4784f7238d7e800efa71fe54b1",
+      "size": 206031041,
+      "target": "jdk",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz"
+    },
+    "apache-jena-4.10.0": {
+      "format": "tree",
+      "match": "[^/]+\\.jar",
+      "prefix": "apache-jena-4.10.0/lib/",
+      "sha256": "1b690287917659fad2382afe7c43b4da694e4957d5d8ecb7b9918d11aacb47e3",
+      "size": 28089991,
+      "target": "jars",
+      "url": "https://archive.apache.org/dist/jena/binaries/apache-jena-4.10.0.tar.gz"
+    },
+    "file-0aca83ea2d7efe27-2e2aee8": {
+      "format": "file",
+      "sha256": "0aca83ea2d7efe27b0b47073843756e59cc30459e7ef9cd522dba2a2778d1ee0",
+      "size": 1352,
+      "target": "src/BindingSet.java",
+      "url": "https://raw.githubusercontent.com/lfe-sef/knowledge-engine/4ea4eaadd9f28ff04e178d607ed680882eb7888c/smart-connector-api/src/main/java/eu/knowledge/engine/smartconnector/api/BindingSet.java"
+    },
+    "file-20feda6452473459-e98fd00": {
+      "format": "file",
+      "sha256": "20feda64524734590785370e1194fbc46654b2fc80d70454448932a545a5dd66",
+      "size": 6004,
+      "target": "src/BindingValidator.java",
+      "url": "https://raw.githubusercontent.com/lfe-sef/knowledge-engine/4ea4eaadd9f28ff04e178d607ed680882eb7888c/smart-connector-api/src/main/java/eu/knowledge/engine/smartconnector/api/BindingValidator.java"
+    },
+    "file-60ed5c55cb48a39a-cd960b9": {
+      "format": "file",
+      "sha256": "60ed5c55cb48a39a23d8df2674e45bd0b5c529f3be8f672449137a60041f50e9",
+      "size": 5906,
+      "target": "src/GraphPattern.java",
+      "url": "https://raw.githubusercontent.com/lfe-sef/knowledge-engine/4ea4eaadd9f28ff04e178d607ed680882eb7888c/smart-connector-api/src/main/java/eu/knowledge/engine/smartconnector/api/GraphPattern.java"
+    },
+    "file-bdff285366858bc2-925c742": {
+      "format": "file",
+      "sha256": "bdff285366858bc2cef59d931c54a4259799ec4268e00aa9a8f37d80176237a0",
+      "size": 4471,
+      "target": "src/Binding.java",
+      "url": "https://raw.githubusercontent.com/lfe-sef/knowledge-engine/4ea4eaadd9f28ff04e178d607ed680882eb7888c/smart-connector-api/src/main/java/eu/knowledge/engine/smartconnector/api/Binding.java"
+    },
+    "file-c7da507883176718-bd137c7": {
+      "format": "file",
+      "sha256": "c7da5078831767183b2b7fd1c0707cab763487ea6935210a6df39dd0e033c0ad",
+      "size": 814,
+      "target": "src/GraphPatternSerialization.java",
+      "url": "https://raw.githubusercontent.com/lfe-sef/knowledge-engine/4ea4eaadd9f28ff04e178d607ed680882eb7888c/smart-connector-api/src/main/java/eu/knowledge/engine/smartconnector/util/GraphPatternSerialization.java"
+    }
+  }
+}

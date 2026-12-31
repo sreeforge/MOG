@@ -1,0 +1,17 @@
+{
+  "id": "smart-hems-benchmark",
+  "inputs": {
+    "file-105d56b644187003-0c7a283": {
+      "format": "file",
+      "sha256": "105d56b644187003833c09af5edb1b32faa50e51942b071823d4f123791e5c3e",
+      "size": 26776,
+      "target": "python/ts_core.py",
+      "url": "https://raw.githubusercontent.com/SMART-HEMS-Benchmark/smart-hems-benchmark/1f847f6d24a527565d2d954c702b43885fa0eed6/tools/time-series-metric-utils/ts_metrics/core.py"
+    },
+    "numpy-2.4.2": {
+      "sha256": "6d82351358ffbcdcd7b686b90742a9b86632d6c1c051016484fa0b326a0a1548",
+      "size": 15663067,
+      "url": "https://files.pythonhosted.org/packages/b1/91/b97fdfd12dc75b02c44e26c6638241cc004d4079a0321a69c62f51470c4c/numpy-2.4.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  }
+}

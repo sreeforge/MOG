@@ -1,0 +1,114 @@
+{
+  "id": "p-swamp",
+  "inputs": {
+    "annotated-types-0.9.0": {
+      "sha256": "aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0",
+      "size": 13501,
+      "url": "https://files.pythonhosted.org/packages/55/0d/2169574afa94e34f477ceba1e739ae508ddc920b8a54c9e8fa6427054fda/annotated_types-0.9.0-py3-none-any.whl"
+    },
+    "file-146602038f15b4f7-0fd8e31": {
+      "format": "file",
+      "sha256": "146602038f15b4f784ae29b11cbb9f4c6f2edf9148f30ce0953fb3e070430a2c",
+      "size": 3617,
+      "target": "python/pswamp_models/common/command.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/command.py"
+    },
+    "file-1b91be9789a90ce4-eb05440": {
+      "format": "file",
+      "sha256": "1b91be9789a90ce4e73097f2acb5dc36f45d5b8ffd9556306045357e1c5b2aa6",
+      "size": 1437,
+      "target": "python/pswamp_models/common/__init__.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/__init__.py"
+    },
+    "file-422337982fecafe8-95d416e": {
+      "format": "file",
+      "sha256": "422337982fecafe8d88ed1bfb0b6a748bedf6a3ca3d099b46c163ba14f567f2e",
+      "size": 603,
+      "target": "python/pswamp_models/common/utc.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/utc.py"
+    },
+    "file-4329b460918c0b2b-e67e346": {
+      "format": "file",
+      "sha256": "4329b460918c0b2b2bdc53e0ef47fbb32550251827c92996d6cf270f1969ac6c",
+      "size": 2550,
+      "target": "python/pswamp_models/common/alarms.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/alarms.py"
+    },
+    "file-598129c9011bf251-ec32961": {
+      "format": "file",
+      "sha256": "598129c9011bf251ec68d250a658c83a622f380ff7e7d12dcb2341e66efa8048",
+      "size": 272,
+      "target": "python/pswamp_models/pmu/__init__.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/pmu/__init__.py"
+    },
+    "file-5e6f8fa989850499-77fdb93": {
+      "format": "file",
+      "sha256": "5e6f8fa989850499e1950b66473113df11d0c7488621bb9beae1fc88a28159e4",
+      "size": 1685,
+      "target": "python/pswamp_models/common/results.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/results.py"
+    },
+    "file-7a2144f05477dc90-ae25c54": {
+      "format": "file",
+      "sha256": "7a2144f05477dc90f33d93ca2bc0c4b7cbff359d5ce41bc67a1354c8927bf457",
+      "size": 1193,
+      "target": "python/pswamp_models/common/control.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/control.py"
+    },
+    "file-8ae555c5a4398dc7-a1711c6": {
+      "format": "file",
+      "sha256": "8ae555c5a4398dc7a661a93c3d779ffb99f9ff31b8ea32b4839d4fd31f6a7aba",
+      "size": 6577,
+      "target": "python/pswamp_models/pmu/frame.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/pmu/frame.py"
+    },
+    "file-9224aa4d85f02d6a-82e32fa": {
+      "format": "file",
+      "sha256": "9224aa4d85f02d6a97ef9e3351b6803481e33965c4a7b67ea5060c733bd9727e",
+      "size": 2091,
+      "target": "python/pswamp_models/common/recordable.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/recordable.py"
+    },
+    "file-ad2b6bcd7a7b2f46-70a2932": {
+      "format": "file",
+      "sha256": "ad2b6bcd7a7b2f4659af8729161fc9932cdcdd983683df6a202cefbd42a46fd5",
+      "size": 1432,
+      "target": "python/pswamp_models/common/errors.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/errors.py"
+    },
+    "file-c9c4a5f59a097223-3db0d13": {
+      "format": "file",
+      "sha256": "c9c4a5f59a097223abb945d434b13b9c363107b58f297984be35cd300d59a858",
+      "size": 10937,
+      "target": "python/pswamp_models/common/examples.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/examples.py"
+    },
+    "file-db8750c748282838-dce0740": {
+      "format": "file",
+      "sha256": "db8750c7482828387eab86a72c8e7d50863af1a4c113c25313938f817fbcf831",
+      "size": 4123,
+      "target": "python/pswamp_models/common/data_model.py",
+      "url": "https://raw.githubusercontent.com/p-swamp/p-SWAMP/01265d90099854fc06d51d64e518dc3ca87f7bea/models/src/pswamp_models/common/data_model.py"
+    },
+    "pydantic-2.14.4": {
+      "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "size": 494865,
+      "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl"
+    },
+    "pydantic-core-2.50.5": {
+      "sha256": "07a62d44515d674d750cfd86b7ce1dd93111be870f378d7c27b37aeb78d0cb4a",
+      "size": 2131910,
+      "url": "https://files.pythonhosted.org/packages/5d/55/02aacb1a5294a227e44dfba6ae921d1ffe3fd296fad6caceef3ec685d10f/pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    "typing-extensions-4.16.0": {
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "size": 45571,
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+    },
+    "typing-inspection-0.4.5": {
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "size": 14874,
+      "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl"
+    }
+  }
+}

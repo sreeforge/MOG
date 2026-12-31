@@ -1,0 +1,15 @@
+{
+  "id": "cds-customer-data",
+  "include": [
+    "lfe/checks/cds.py"
+  ],
+  "inputs": {
+    "file-768c21595c077d7c-22746c8": {
+      "format": "file",
+      "sha256": "768c21595c077d7cec705b34bb6568fd1304db6a11eb9f29f14eaa2acdeb6294",
+      "size": 778408,
+      "target": "data/spec.md",
+      "url": "https://raw.githubusercontent.com/lfe-cds/CDS-Customer-Data/c004a5f0b7ad38fc7aa8c48b127e80ec243f986e/specifications/cds-wg3-01/dev/cds-wg3-01-dev.md"
+    }
+  }
+}

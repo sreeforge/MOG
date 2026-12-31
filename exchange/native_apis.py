@@ -49,18 +49,20 @@ def checked_files(root, group):
     return paths
 
 
-def run_java(work, records):
-    groups = {key: checked_files(INPUTS, key) for key in GROUPS}
+def run_java(work, records, *, assets=None):
+    inputs = INPUTS if assets is None else assets / "apis"
+    jdk = JDK if assets is None else assets / "jdk"
+    groups = {key: checked_files(inputs, key) for key in GROUPS}
     classpath = os.pathsep.join(map(str, [work, *groups["lib"]]))
     # Use explicit files only. No build plugins, source downloads or annotation processing.
     env = {"HOME": str(work), "LANG": "C.UTF-8", "TZ": "UTC"}
     for release, sources in (("8", groups["apis-common"] + groups["apis-main"]),
                              ("11", groups["apis-web"] + [ROOT / "exchange/ApisLab.java"])):
-        subprocess.run([JDK / "bin/javac", "-J-Xmx384m", "-encoding", "UTF-8", "-proc:none",
+        subprocess.run([jdk / "bin/javac", "-J-Xmx384m", "-encoding", "UTF-8", "-proc:none",
                         "--release", release, "-classpath", classpath, "-d", work, *sources],
                        check=True, cwd=work, timeout=45, env=env, stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    result = subprocess.run([JDK / "bin/java", "-Xmx256m", "-Djava.net.preferIPv4Stack=true",
+    result = subprocess.run([jdk / "bin/java", "-Xmx256m", "-Djava.net.preferIPv4Stack=true",
                              "-classpath", classpath, "ApisLab"], input=encoded(records),
                             check=True, capture_output=True, cwd=work, timeout=35, env=env)
     return decode(result.stdout)
@@ -111,14 +113,14 @@ def inspect_result(result, fixture):
             "recovered_wh": totals[2], "freshness": "unknown", "rejected_inventories": 3}
 
 
-def qualify():
+def qualify(*, assets=None):
     # APIS Web listens on all guest interfaces. Never launch on a connected host.
     require(sys.platform == "linux" and os.geteuid() != 0, "non-root-linux-required")
     require(os.statvfs("/").f_flag & os.ST_RDONLY
             and os.listdir("/sys/class/net") == ["lo"], "disconnected-read-only-guest-required")
     fixture = decode((ROOT / "examples/hyphae-inventory.json").read_bytes())
     with tempfile.TemporaryDirectory(prefix="mog-apis-", dir="/tmp") as folder:
-        result = run_java(Path(folder), fixture["records"])
+        result = run_java(Path(folder), fixture["records"], assets=assets)
     return inspect_result(result, fixture)
 
 

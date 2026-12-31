@@ -1,0 +1,83 @@
+{
+  "id": "sogno",
+  "include": [
+    "electrical/__init__.py",
+    "electrical/radial.py",
+    "lfe/checks/feeder.py"
+  ],
+  "inputs": {
+    "chevron-0.14.0": {
+      "sha256": "fbf996a709f8da2e745ef763f482ce2d311aa817d287593a5b990d6d6e4f0443",
+      "size": 11595,
+      "url": "https://files.pythonhosted.org/packages/52/93/342cc62a70ab727e093ed98e02a725d85b746345f05d2b5e5034649f4ec8/chevron-0.14.0-py3-none-any.whl"
+    },
+    "cimpy-1.1.0": {
+      "sha256": "4da1a61f0a55c70c31453c457c3f8cbddb5586feaced0d634cf5c81dcf1c70fb",
+      "size": 519451,
+      "url": "https://files.pythonhosted.org/packages/c0/e9/a98a0bbe7eb08761735f99cebf9efa2044a1c1eb1a1ba06728a701a12ee2/cimpy-1.1.0-py3-none-any.whl"
+    },
+    "file-018ebbc35207c221-fa4b268": {
+      "format": "file",
+      "sha256": "018ebbc35207c221e3c2123b48079c46b8d4dd374f478488424bf7dac52b94cf",
+      "size": 13668,
+      "target": "python/pyvolt/results.py",
+      "url": "https://raw.githubusercontent.com/sogno-platform/pyvolt/5568202ea387b584506fde92f09ad0b354a0077e/pyvolt/results.py"
+    },
+    "file-8e1f666184b244d4-2c21b23": {
+      "format": "file",
+      "sha256": "8e1f666184b244d4b23d0171190303d6bd609aea51a7a359ce85d1dbde9a3b0f",
+      "size": 4434,
+      "target": "python/pyvolt/nv_powerflow.py",
+      "url": "https://raw.githubusercontent.com/sogno-platform/pyvolt/5568202ea387b584506fde92f09ad0b354a0077e/pyvolt/nv_powerflow.py"
+    },
+    "file-a5966b1ebfb28ec0-295e014": {
+      "format": "file",
+      "sha256": "a5966b1ebfb28ec05bba40222cf9e2f968c0cadaf8255522155c0f53da6f944a",
+      "size": 15821,
+      "target": "python/pyvolt/network.py",
+      "url": "https://raw.githubusercontent.com/sogno-platform/pyvolt/5568202ea387b584506fde92f09ad0b354a0077e/pyvolt/network.py"
+    },
+    "file-c71d239df91726fc-01e9ad7": {
+      "format": "file",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357,
+      "target": "python/pyvolt/LICENSE",
+      "url": "https://raw.githubusercontent.com/sogno-platform/pyvolt/5568202ea387b584506fde92f09ad0b354a0077e/LICENSE"
+    },
+    "lxml-6.2.1": {
+      "sha256": "b9f181f15e04b7e06730c87d437a0b97fbc38d11c46ccf38fdf29af5185bdc7b",
+      "size": 5038161,
+      "url": "https://files.pythonhosted.org/packages/88/da/6ea354cb584939749f11e05eb0a4410ff493dce96733f38a062f63568f1c/lxml-6.2.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "numpy-2.4.2": {
+      "sha256": "6d82351358ffbcdcd7b686b90742a9b86632d6c1c051016484fa0b326a0a1548",
+      "size": 15663067,
+      "url": "https://files.pythonhosted.org/packages/b1/91/b97fdfd12dc75b02c44e26c6638241cc004d4079a0321a69c62f51470c4c/numpy-2.4.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "pandas-2.3.3": {
+      "sha256": "ecaf1e12bdc03c86ad4a7ea848d66c685cb6851d807a26aa245ca3d2017a1908",
+      "size": 11737212,
+      "url": "https://files.pythonhosted.org/packages/57/56/cf2dbe1a3f5271370669475ead12ce77c61726ffd19a35546e31aa8edf4e/pandas-2.3.3-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "python-dateutil-4.0.0": {
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+      "size": 92853,
+      "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl"
+    },
+    "pytz-2026.6": {
+      "sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+      "size": 506321,
+      "url": "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl"
+    },
+    "tzdata-2026.6": {
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+      "size": 348210,
+      "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl"
+    },
+    "xmltodict-1.1.1": {
+      "sha256": "6bf5d7f787c3faa3d6925421162bc403bc8bc8294a915cbf710b23f3b7beed96",
+      "size": 14959,
+      "url": "https://files.pythonhosted.org/packages/47/9d/7ebe9cb05267a65a8217f724aea0e50071a084402e6e0f76f51434d94c2e/xmltodict-1.1.1-py3-none-any.whl"
+    }
+  }
+}

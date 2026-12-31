@@ -1,0 +1,15 @@
+{
+  "id": "cds-registration",
+  "include": [
+    "lfe/checks/cds.py"
+  ],
+  "inputs": {
+    "file-19268bf5019b34c2-22746c8": {
+      "format": "file",
+      "sha256": "19268bf5019b34c28a77c53e852b21e82e887bc41c6e39b6986c8a6e57991556",
+      "size": 36023,
+      "target": "data/spec.md",
+      "url": "https://raw.githubusercontent.com/lfe-cds/CDS-Registration/b1994642c8165e81fa55672f14bff77c6d826cd7/specifications/cds-wg1-01/dev/cds-wg1-01-dev.md"
+    }
+  }
+}

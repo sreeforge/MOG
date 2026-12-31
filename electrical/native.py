@@ -39,6 +39,10 @@ def _number(row, key):
 
 def compare(case, output):
     """Check selected native outputs, preserving signs and matching by asset ID."""
+    return _compare(reference(case), output)
+
+
+def _compare(expected, output):
     rows = _rows(output, "sym_output")
     line, load, source = rows[31], rows[41], rows[21]
     measured = {
@@ -50,7 +54,6 @@ def compare(case, output):
         "injection_w": _number(source, "p"), "injection_var": _number(source, "q"),
         "load_w": _number(load, "p"), "load_var": _number(load, "q"),
     }
-    expected = reference(case)
     errors = {key: abs(measured[key] - value) for key, value in expected.items()}
     for key, error in errors.items():
         check(error <= ABS_TOL[key.rsplit("_", 1)[1]], "reference-mismatch")
@@ -80,34 +83,45 @@ def _missing_node_error(error, error_type):
             and error.ids is not None and list(error.ids) == [31])
 
 
-def _run():
+def solve(document):
+    _check_pins()
     from power_grid_model import CalculationMethod, CalculationType, PowerGridModel
     from power_grid_model.utils import json_deserialize, json_serialize
     from power_grid_model.validation import validate_input_data
-    from power_grid_model.validation.errors import InvalidIdError
 
     def validation_errors(data):
         return validate_input_data(input_data=data, calculation_type=CalculationType.power_flow,
                                    symmetric=True)
 
+    data = json_deserialize(encode(document))
+    check(not validation_errors(data), "invalid-native-input")
+    restored = json.loads(json_serialize(data))
+    check(_rows(restored, "input") == _rows(document, "input"), "changed-native-input")
+    model = PowerGridModel(data, system_frequency=FREQUENCY_HZ)
+    output = model.calculate_power_flow(symmetric=True, error_tolerance=1e-10,
+                                        max_iterations=30,
+                                        calculation_method=CalculationMethod.newton_raphson)
+    result = json.loads(json_serialize(output))
+    return result
+
+
+def _run():
+    from power_grid_model import CalculationType
+    from power_grid_model.utils import json_deserialize
+    from power_grid_model.validation import validate_input_data
+    from power_grid_model.validation.errors import InvalidIdError
+
     broken = pgm_input("loaded")
     broken["data"]["line"][0]["to_node"] = 999
-    errors = validation_errors(json_deserialize(encode(broken)))
+    errors = validate_input_data(input_data=json_deserialize(encode(broken)),
+                                 calculation_type=CalculationType.power_flow, symmetric=True)
     check(errors and any(_missing_node_error(error, InvalidIdError) for error in errors),
           "negative-control-failed")
 
     report = benchmark()
     for case in CASES:
         row = report["cases"][case]
-        data = json_deserialize(encode(row["input"]))
-        check(not validation_errors(data), "invalid-native-input")
-        restored = json.loads(json_serialize(data))
-        check(_rows(restored, "input") == _rows(row["input"], "input"), "changed-native-input")
-        model = PowerGridModel(data, system_frequency=FREQUENCY_HZ)
-        output = model.calculate_power_flow(symmetric=True, error_tolerance=1e-10,
-                                            max_iterations=30,
-                                            calculation_method=CalculationMethod.newton_raphson)
-        result = json.loads(json_serialize(output))
+        result = solve(row["input"])
         row["comparison"] = compare(case, result)
         row["native_output"] = result
         row["native_output_sha256"] = fingerprint(result)

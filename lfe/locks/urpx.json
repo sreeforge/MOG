@@ -1,0 +1,59 @@
+{
+  "id": "urpx",
+  "inputs": {
+    "file-3a9c68307ce7d308-da084b4": {
+      "format": "file",
+      "sha256": "3a9c68307ce7d308baaf88fa4e3d691953bd7e7d483002acf8297e8e15dea804",
+      "size": 363988,
+      "target": "data/ontology/urpx-ontology.ttl",
+      "url": "https://raw.githubusercontent.com/urpx-org/urpx/2a81b2a19052a21cff6f10e881c74aa5cd900bf7/ontology/urpx-ontology.ttl"
+    },
+    "file-aba85cd807d89273-cf9ea5d": {
+      "format": "file",
+      "sha256": "aba85cd807d89273c716ec58c61e16f22d722633a1ba4f4c34649d76db9abce6",
+      "size": 183808,
+      "target": "data/shacl/urpx-shacl.ttl",
+      "url": "https://raw.githubusercontent.com/urpx-org/urpx/2a81b2a19052a21cff6f10e881c74aa5cd900bf7/shacl/urpx-shacl.ttl"
+    },
+    "html5rdf-1.2.1": {
+      "sha256": "1f519121bc366af3e485310dc8041d2e86e5173c1a320fac3dc9d2604069b83e",
+      "size": 109765,
+      "url": "https://files.pythonhosted.org/packages/7d/c9/f6e1e8567660bc5b0aba281f2b0017b2a7665fcad6bf3ed67286a0c72cd4/html5rdf-1.2.1-py2.py3-none-any.whl"
+    },
+    "owlrl-7.6.2": {
+      "sha256": "83347bf7f133979e87b2b18695d51d25510b99cec3f6919b5df05d4fbf058ae0",
+      "size": 55814,
+      "url": "https://files.pythonhosted.org/packages/4a/5e/314be7440bf28dbd47f85321a7434c5b74179a762228487d6493c01bddce/owlrl-7.6.2-py3-none-any.whl"
+    },
+    "packaging-26.4": {
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "size": 140049,
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+    },
+    "prettytable-3.19.0": {
+      "sha256": "66d0eaf75f21198e92ce09e59a12c140be76c78b8a89252e7e87ac8994f96383",
+      "size": 37554,
+      "url": "https://files.pythonhosted.org/packages/b8/d0/2d400c99b00d83b6aa7a1e595f1ad48fc62e888d5848e9ecbc70622cf067/prettytable-3.19.0-py3-none-any.whl"
+    },
+    "pyparsing-3.3.4": {
+      "sha256": "908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac",
+      "size": 124815,
+      "url": "https://files.pythonhosted.org/packages/ec/8b/ce4d6756098c77d74e9a6d7c9c3f705d72c66f9e05f4af7a0305c6a2dbb3/pyparsing-3.3.4-py3-none-any.whl"
+    },
+    "pyshacl-0.40.2": {
+      "sha256": "edf0a7c15074902a1a420e8cfb89a764a9eed990b6ea15b8c30c40f2220eef61",
+      "size": 1306905,
+      "url": "https://files.pythonhosted.org/packages/21/82/bda70658932e3129f591f26174d432c72a9aca809e0848ea7a2e48fe5f6e/pyshacl-0.40.2-py3-none-any.whl"
+    },
+    "rdflib-7.6.0": {
+      "sha256": "30c0a3ebf4c0e09215f066be7246794b6492e054e782d7ac2a34c9f70a15e0dd",
+      "size": 615416,
+      "url": "https://files.pythonhosted.org/packages/10/c2/6604a71269e0c1bd75656d5a001432d16f2cc5b8c057140ec797155c295e/rdflib-7.6.0-py3-none-any.whl"
+    },
+    "wcwidth-0.9.6": {
+      "sha256": "8250f11f3f4bf48fe4bacb076ebea90ccf68bd01e95fc93bf2899e28536f9d56",
+      "size": 830282,
+      "url": "https://files.pythonhosted.org/packages/d0/6d/a603120be0b156ad124850be49c4f6aab6a930b400b75fa2ee2e766a5b04/wcwidth-0.9.6-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    }
+  }
+}

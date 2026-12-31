@@ -1,0 +1,12 @@
+{
+  "id": "node-collective",
+  "inputs": {
+    "file-fdfb477a863dc073-22746c8": {
+      "format": "file",
+      "sha256": "fdfb477a863dc073815fb1feae95b8510ae9196d47d97617985b754cccc9712e",
+      "size": 67850,
+      "target": "data/spec.md",
+      "url": "https://raw.githubusercontent.com/NODE-Collective/specification/04ebf33346bb7edb8504be1cbad206f98979f703/SPECIFICATION.md"
+    }
+  }
+}

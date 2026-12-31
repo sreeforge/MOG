@@ -47,7 +47,12 @@ def pgm_input(case):
 
 def reference(case):
     """Use line-line voltages and total three-phase complex power throughout."""
-    data = pgm_input(case)["data"]
+    return reference_for(pgm_input(case))
+
+
+def reference_for(document):
+    """Evaluate this same radial topology with internally generated load and line parameters."""
+    data = document["data"]
     source, line, load = (data[k][0] for k in ("source", "line", "sym_load"))
     nominal = data["node"][0]["u_rated"]
     emf = nominal * source["u_ref"]

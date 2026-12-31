@@ -1,0 +1,15 @@
+{
+  "id": "cds-power-systems-data",
+  "include": [
+    "lfe/checks/cds.py"
+  ],
+  "inputs": {
+    "file-3d7aaf3c37287530-22746c8": {
+      "format": "file",
+      "sha256": "3d7aaf3c37287530a1e6bd9e63f92fba014f727f373d4ef3c3066bd45e2bca99",
+      "size": 27230,
+      "target": "data/spec.md",
+      "url": "https://raw.githubusercontent.com/lfe-cds/CDS-Power-Systems-Data/e6c2c5c58b799888ab624614da1e05e89437cf3f/specifications/cdsc-wg2-03.md"
+    }
+  }
+}

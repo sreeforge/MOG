@@ -1,0 +1,52 @@
+{
+  "id": "opengridfm",
+  "include": [
+    "electrical/__init__.py",
+    "electrical/radial.py",
+    "lfe/checks/feeder.py"
+  ],
+  "inputs": {
+    "file-f8cd9a0899e61feb-0087832": {
+      "format": "file",
+      "sha256": "f8cd9a0899e61feb166d1acd723e28616964a48c770fb6467885210ee0a91860",
+      "size": 9655,
+      "target": "python/power_balance.py",
+      "url": "https://raw.githubusercontent.com/gridfm/gridfm-datakit/558e962e551267b57b141a5c8063742e3edc41e0/gridfm_datakit/utils/power_balance.py"
+    },
+    "networkx-3.7": {
+      "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+      "size": 2142205,
+      "url": "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl"
+    },
+    "numpy-2.4.2": {
+      "sha256": "6d82351358ffbcdcd7b686b90742a9b86632d6c1c051016484fa0b326a0a1548",
+      "size": 15663067,
+      "url": "https://files.pythonhosted.org/packages/b1/91/b97fdfd12dc75b02c44e26c6638241cc004d4079a0321a69c62f51470c4c/numpy-2.4.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "pandas-2.3.3": {
+      "sha256": "ecaf1e12bdc03c86ad4a7ea848d66c685cb6851d807a26aa245ca3d2017a1908",
+      "size": 11737212,
+      "url": "https://files.pythonhosted.org/packages/57/56/cf2dbe1a3f5271370669475ead12ce77c61726ffd19a35546e31aa8edf4e/pandas-2.3.3-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "python-dateutil-4.0.0": {
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+      "size": 92853,
+      "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl"
+    },
+    "pytz-2026.6": {
+      "sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+      "size": 506321,
+      "url": "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl"
+    },
+    "scipy-1.18.1": {
+      "sha256": "3c085faa2cfa879c5141df483f836f4d691045a078224a670fa570fa01612d89",
+      "size": 34025113,
+      "url": "https://files.pythonhosted.org/packages/75/9a/2e71719f31eaefe0e3a1706c4a1ded94e664bfd95ffca2b219a671faee01/scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "tzdata-2026.6": {
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+      "size": 348210,
+      "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl"
+    }
+  }
+}

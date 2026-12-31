@@ -1,0 +1,121 @@
+{
+  "id": "ores",
+  "include": [
+    "lfe/checks/debian.py",
+    "lfe/checks/filter.c"
+  ],
+  "inputs": {
+    "deb-binutils-aarch64-linux-gnu": {
+      "format": "file",
+      "sha256": "fa154fed9b3bb5e11c4c152c3faaa5b56dce9ea39fed68156c3d656c97b4a11e",
+      "size": 2637164,
+      "target": "debian/binutils-aarch64-linux-gnu.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/binutils-aarch64-linux-gnu_2.40-2_arm64.deb"
+    },
+    "deb-binutils-common": {
+      "format": "file",
+      "sha256": "2e340788164c94d876ab88c41f85ec0875a9f4324f83c93a44a14879925a11a0",
+      "size": 2486664,
+      "target": "debian/binutils-common.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/binutils-common_2.40-2_arm64.deb"
+    },
+    "deb-cpp-12": {
+      "format": "file",
+      "sha256": "f95ae5b0f967bf9de96c952e12b865b133756f3f07f904a64a1fec5fcf3d20e7",
+      "size": 8228384,
+      "target": "debian/cpp-12.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/cpp-12_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-gcc-12": {
+      "format": "file",
+      "sha256": "d4f6bc31cefeb188eddc7e0f738f51c12f863cd03502935c388a9f305f558996",
+      "size": 16300644,
+      "target": "debian/gcc-12.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-libbinutils": {
+      "format": "file",
+      "sha256": "1987db5a2ca550be3153dce8b23d6b2e038079c4de0b26b349e5b742e293ad23",
+      "size": 645336,
+      "target": "debian/libbinutils.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/libbinutils_2.40-2_arm64.deb"
+    },
+    "deb-libc6-dev": {
+      "format": "file",
+      "sha256": "6c82171028adc66607915c8cc90f91ba482d2be48e1e96fb8b8fb9f937c3cbbf",
+      "size": 1435784,
+      "target": "debian/libc6-dev.deb",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/g/glibc/libc6-dev_2.36-9+deb12u15_arm64.deb"
+    },
+    "deb-libctf-nobfd0": {
+      "format": "file",
+      "sha256": "27a232cba9b33bd8495e7ccc8ffbe24c729574a8073df0851decba037fb12a63",
+      "size": 143508,
+      "target": "debian/libctf-nobfd0.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/libctf-nobfd0_2.40-2_arm64.deb"
+    },
+    "deb-libctf0": {
+      "format": "file",
+      "sha256": "539036b9ecf8af5e803962ffcf0639332dcb3a027a7ab10b174f8f92272f5b21",
+      "size": 79188,
+      "target": "debian/libctf0.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/libctf0_2.40-2_arm64.deb"
+    },
+    "deb-libgcc-12-dev": {
+      "format": "file",
+      "sha256": "c83d28b7c3397c25f15ae17783fce78716a3d7cd415940940cc2af8dc4db8d6d",
+      "size": 955600,
+      "target": "debian/libgcc-12-dev.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-libisl23": {
+      "format": "file",
+      "sha256": "e7232e299714254a9473d7eacdf6879eedf02b950c87da145f5d605800710c6c",
+      "size": 609984,
+      "target": "debian/libisl23.deb",
+      "url": "https://deb.debian.org/debian/pool/main/i/isl/libisl23_0.25-1.1_arm64.deb"
+    },
+    "deb-libjansson4": {
+      "format": "file",
+      "sha256": "49fda2bcfdf6b78098a5cdc9eaee23ef1f3b331559f02f1e32bc26f1fb6b4aec",
+      "size": 40208,
+      "target": "debian/libjansson4.deb",
+      "url": "https://deb.debian.org/debian/pool/main/j/jansson/libjansson4_2.14-2_arm64.deb"
+    },
+    "deb-libmpc3": {
+      "format": "file",
+      "sha256": "19fd1712d02a9ee3eeff5b6678a8766a12f2858c3384258c7abc15edd891739f",
+      "size": 49200,
+      "target": "debian/libmpc3.deb",
+      "url": "https://deb.debian.org/debian/pool/main/m/mpclib3/libmpc3_1.3.1-1_arm64.deb"
+    },
+    "deb-libmpfr6": {
+      "format": "file",
+      "sha256": "d818fbfb555561bff56694cc628dc9939f393a07026aefd237e9c818b9f2cb77",
+      "size": 600328,
+      "target": "debian/libmpfr6.deb",
+      "url": "https://deb.debian.org/debian/pool/main/m/mpfr4/libmpfr6_4.2.0-1_arm64.deb"
+    },
+    "deb-linux-libc-dev": {
+      "format": "file",
+      "sha256": "7ffbc27802c8b90b26edab2158a50f44d9d6ad729412875cf1f16234692d459d",
+      "size": 2538772,
+      "target": "debian/linux-libc-dev.deb",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/l/linux/linux-libc-dev_6.1.195-1_arm64.deb"
+    },
+    "file-958ece547798dd90-e217860": {
+      "format": "file",
+      "sha256": "958ece547798dd9045d74337a95fa0d12ddbcd7882ab0433957b059687a18e59",
+      "size": 2551,
+      "target": "src/notch_filter.c",
+      "url": "https://raw.githubusercontent.com/open-renewable-energy-systems/ores/4c47569139a594052c3e17e16af6c27f47ac6d8b/Reference_Implementation/Energy_Router/SMB/dq_control/c_imp_ref/lib_c/notch_filter/notch_filter.c"
+    },
+    "file-b4a1ea8d392c9e58-388ee7e": {
+      "format": "file",
+      "sha256": "b4a1ea8d392c9e588133dcc5657d461afa630302822f322713f8fbbbad69c04a",
+      "size": 927,
+      "target": "src/notch_filter.h",
+      "url": "https://raw.githubusercontent.com/open-renewable-energy-systems/ores/4c47569139a594052c3e17e16af6c27f47ac6d8b/Reference_Implementation/Energy_Router/SMB/dq_control/c_imp_ref/lib_c/notch_filter/notch_filter.h"
+    }
+  }
+}

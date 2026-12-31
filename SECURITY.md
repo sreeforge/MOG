@@ -4,6 +4,12 @@ This preview is an offline simulator for invented inputs. There are no supported
 
 Please [report vulnerabilities privately on GitHub](https://github.com/sreeforge/MOG/security/advisories/new). Include the revision, impact and smallest synthetic reproducer. Never attach credentials, household data or infrastructure details. If private intake is unavailable, keep sensitive details private until a verified alternate channel is available.
 
+## LF Energy studies
+
+Use [verified synthetic studies](docs/lfe.md) in isolated, disposable environments. The acquisition command downloads public dependencies. Treat all third-party code as untrusted and review its origin, license and update history before use. Keep caches, images, private journals, signatures, trust material, cluster captures and research outside the checkout. A matching digest is a consistency check against the approved source tree.
+
+The [Kubernetes workflow](docs/lfe-kubernetes.md) requires a separately operated release path. Verify actual admission, effective permissions, node and network isolation and evidence provenance. Review the [control boundaries](docs/lfe-controls.md) before any use. No regulatory compliance determination is provided.
+
 ## Browser lab boundary
 
 The optional browser command provides a plaintext loopback development listener with one synthetic identity. Every local user or process that can reach it can obtain that identity. Run only on a trusted single-user machine with an owner-only database directory. Keep the database, journals, cookies and exports outside the repository. Avoid shared directories, published ports, proxies, tunnels and real site input. Use the CLI instead on machines where this boundary is unsuitable.

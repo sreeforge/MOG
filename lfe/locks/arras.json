@@ -1,0 +1,83 @@
+{
+  "id": "arras",
+  "include": [
+    "electrical/__init__.py",
+    "electrical/radial.py",
+    "lfe/checks/feeder.py"
+  ],
+  "inputs": {
+    "file-0aa58dcc58bf3ae6-fc91d69": {
+      "format": "file",
+      "sha256": "0aa58dcc58bf3ae68e0eee355dbc6945fd0155528a6412e4f7ee44c5cb9d3e4d",
+      "size": 5348,
+      "target": "python/pypower8/_jacobian.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/_jacobian.py"
+    },
+    "file-0d5d9514e80a9e4f-337aa1f": {
+      "format": "file",
+      "sha256": "0d5d9514e80a9e4f2c6a1934b1df9e0a0dc5e44235c6026c59b3fbd655721881",
+      "size": 5543,
+      "target": "python/pypower8/fdpf.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/fdpf.py"
+    },
+    "file-27d2f83ebf679911-85db538": {
+      "format": "file",
+      "sha256": "27d2f83ebf67991105e509293e4133bb3b37dcb3c7fcc43e1d2a3b4ef7d86c8e",
+      "size": 5618,
+      "target": "python/pypower8/newtonpf.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/newtonpf.py"
+    },
+    "file-3511495db6c7d98a-f2148f5": {
+      "format": "file",
+      "sha256": "3511495db6c7d98a2707e30f35a663ff8adcf3f54674dfe76ccf8ce472352d20",
+      "size": 10161,
+      "target": "python/pypower8/ppoption.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/ppoption.py"
+    },
+    "file-40cb356cee760c9a-b9bf6eb": {
+      "format": "file",
+      "sha256": "40cb356cee760c9a4ca569aaae4277ecb7e41b27b0b7899af724fe052ba952a5",
+      "size": 5831,
+      "target": "python/pypower8/_common.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/_common.py"
+    },
+    "file-494b79d856a633c3-7804c68": {
+      "format": "file",
+      "sha256": "494b79d856a633c3005e8a413b239ed37c69b220f18e26d4a4bcd99f60752f22",
+      "size": 4589,
+      "target": "python/pypower8/cli.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/cli.py"
+    },
+    "file-49e7dc004a0ce136-90df913": {
+      "format": "file",
+      "sha256": "49e7dc004a0ce13655e6109ecc4e202e2b20488aa763c1ee3ec0e718c4d2c682",
+      "size": 8319,
+      "target": "python/pypower8/__init__.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/__init__.py"
+    },
+    "file-e78e356cc9e14d7c-5b99ae9": {
+      "format": "file",
+      "sha256": "e78e356cc9e14d7c5f77f8669510d1dd7052624694ac0544036c40a751fc2b78",
+      "size": 2452,
+      "target": "python/pypower8/dcpf.py",
+      "url": "https://raw.githubusercontent.com/eudoxys/pypower8/2164a23cd412c44a61341837d80c01fc1961f4d6/pypower8/dcpf.py"
+    },
+    "file-f02ca44f72ddc122-b1ddf30": {
+      "format": "file",
+      "sha256": "f02ca44f72ddc122d772ad5d217d2463433d5545f88e07a28b337c8d527f4c01",
+      "size": 39069,
+      "target": "python/arras_solver.py",
+      "url": "https://raw.githubusercontent.com/arras-energy/arras-powerflow/ad6f1502a0771f83f25bcd04153bacac07524f04/src/powerflow/solver.py"
+    },
+    "numpy-2.4.2": {
+      "sha256": "6d82351358ffbcdcd7b686b90742a9b86632d6c1c051016484fa0b326a0a1548",
+      "size": 15663067,
+      "url": "https://files.pythonhosted.org/packages/b1/91/b97fdfd12dc75b02c44e26c6638241cc004d4079a0321a69c62f51470c4c/numpy-2.4.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "scipy-1.18.1": {
+      "sha256": "3c085faa2cfa879c5141df483f836f4d691045a078224a670fa570fa01612d89",
+      "size": 34025113,
+      "url": "https://files.pythonhosted.org/packages/75/9a/2e71719f31eaefe0e3a1706c4a1ded94e664bfd95ffca2b219a671faee01/scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "EVerest/EVerest@2e51a3fea400d441b2f2ab600f0e2932252d8f8d": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "FlexMeasures/flexmeasures@268d21136829c870c2e8ec84c1f892fe069abdf3": {
+    "LICENSE": {
+      "sha256": "cc4d4de0920b0d3912203b5d9aa76728ac4a11087f55da9ea00576db7d1e34e2",
+      "size": 10141
+    },
+    "NOTICE": {
+      "sha256": "57c13b526df457c6bbc8862824ce9dd78efbe5470e06235a75a0b5345a95a436",
+      "size": 77
+    }
+  },
+  "Grid2op/grid2op@f086acf07672329624c0e1e89f67c3263d7302e8": {
+    "LICENSE.md": {
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "size": 16725
+    }
+  },
+  "NODE-Collective/specification@04ebf33346bb7edb8504be1cbad206f98979f703": {
+    "LICENSE": {
+      "sha256": "61e42097d3a51244a158c413ed0c27944baa9c63aaf865fd88d6cfa98d4a2bfe",
+      "size": 224
+    }
+  },
+  "OpenLEADR/openleadr-python@3276fd5c46c5626044c77493c3406a7fd938c84c": {
+    "LICENSE": {
+      "sha256": "0cec06e0e55fbc3dc5cee4fca9b607f66cb8f4e4dbcf3b3c013594dd156732e9",
+      "size": 10173
+    }
+  },
+  "OpenSTEF/openstef@e0286c7b4853acf8ab31dd41859d09568de4a6fc": {
+    "LICENSE.md": {
+      "sha256": "ecf9b67d61451c7506e650c779dd6f9790a3cf139b21742096762c11db63a3f9",
+      "size": 14907
+    },
+    "LICENSES/MPL-2.0.txt": {
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "size": 16727
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "sha256": "e7a508511cbcc4eed6b598d5b084bc6839ccce55bb87bcb667b562bcdf92e957",
+      "size": 7686
+    }
+  },
+  "OpenSynth-energy/OpenSynth@cd930d9904c20c7a2b2bc8d1d5e29bca2a06b8fe": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "PowerGridModel/power-grid-model@889ed216b32b4372e2effd56237cfd710a8bb951": {
+    "LICENSE": {
+      "sha256": "ecf9b67d61451c7506e650c779dd6f9790a3cf139b21742096762c11db63a3f9",
+      "size": 14907
+    },
+    "LICENSES/MPL-2.0.txt": {
+      "sha256": "ecf9b67d61451c7506e650c779dd6f9790a3cf139b21742096762c11db63a3f9",
+      "size": 14907
+    }
+  },
+  "SMART-HEMS-Benchmark/smart-hems-benchmark@1f847f6d24a527565d2d954c702b43885fa0eed6": {
+    "LICENSE": {
+      "sha256": "d8d3cbad9224083b9891e2a3b71d32a2fed71e955a5619de94c74b93fc867fcc",
+      "size": 1092
+    }
+  },
+  "ainetus/T4.2_Domain_Shift_KPIs@a1a6fe64fcbd01d8258d0b212f29d42a327793ce": {
+    "LICENSE": {
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+      "size": 16726
+    }
+  },
+  "apache/kafka@1156b2752aaa28eafc0b4c4d387e63356793268d": {
+    "LICENSE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    },
+    "LICENSE-binary": {
+      "sha256": "aaa8c150285f6e9921b2115858cd9631b52c31a18f4376750b80c6f80d605da7",
+      "size": 14676
+    },
+    "NOTICE": {
+      "sha256": "e10a1d2b5812b6eeac08ec087512bbf649739ca23cb7ee610702acb976f42936",
+      "size": 707
+    },
+    "NOTICE-binary": {
+      "sha256": "685a40de2dc7aab6c5a67d16b1363a7dbe7301b40e7ad604e1495b0fde5a8b93",
+      "size": 26169
+    }
+  },
+  "arras-energy/arras-powerflow@ad6f1502a0771f83f25bcd04153bacac07524f04": {
+    "LICENSE": {
+      "sha256": "0d793fb44ebe4fbbcdc92fabbe47511f2577d067a8829b7d065f13240577f7e2",
+      "size": 1062
+    }
+  },
+  "assetlife-project/assetlife@8ae40f0266ce8e5ece11e04640f71dae134f1f66": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "battery-data-alliance/battery-data-format@354d2e5695530c806bd02801c5c179ea39a4fa70": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "citrineos/citrineos-core@4fd7599b91c2fb6e6065e7c9b94be69880cced27": {
+    "LICENSE": {
+      "sha256": "b60b4fdebaffb66f8e9e70d80c76ca70a64800b9e5a9d46f41591728b895c8da",
+      "size": 11338
+    },
+    "LICENSES/Apache-2.0.txt": {
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "size": 10280
+    }
+  },
+  "citylearn-project/CityLearn@bbfdea837ee63d15f924c1790f43b1388c0002b2": {
+    "LICENSE": {
+      "sha256": "cf8ca9083bab22bae2f2fa07e64827c0fbb71f0ebb73a21420455c0b11ef4ed4",
+      "size": 1120
+    }
+  },
+  "com-pas/compas-scl-xsd@f41cc23ed058e4a89c752488c705ac5a8d8918af": {
+    "LICENSES/Apache-2.0.txt": {
+      "sha256": "67ab84426c5e2f7a0d23dfce4b7a75ee1ab3e8c88176280aaa6d6df2078c22e8",
+      "size": 10255
+    },
+    "LICENSES/LicenseRef-CCEula.txt": {
+      "sha256": "e58ac226026331ad74d284f8e6279688a0e6cc5686e7966d783a5af4e28f9d1f",
+      "size": 2333
+    }
+  },
+  "com-pas/compas-validation-service@7d7717ca48fb7feacc68a7322849e253f6ca47e2": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    },
+    "LICENSES/Apache-2.0.txt": {
+      "sha256": "67ab84426c5e2f7a0d23dfce4b7a75ee1ab3e8c88176280aaa6d6df2078c22e8",
+      "size": 10255
+    }
+  },
+  "covXtreme/covXtreme@13e3a6544f1394a64ad7bbacd4e71294034685ef": {
+    "License.md": {
+      "sha256": "917f29efaa1f778a5326cc4e0036e525870200538e9b5a3f1a230b4f7b009761",
+      "size": 9358
+    }
+  },
+  "cupid-project/interoperability-common@b639069a2f271dcb5e31c3335bfcfce5006ae557": {
+    "LICENSE": {
+      "sha256": "fbc3b8271ed4ceef546435aa04a20df11787b91d1b3ef2f8b3764a797c1e0041",
+      "size": 1071
+    }
+  },
+  "dynawo/dynawo@ee3e8412b7461501acd8d2d937f81eedb29e917b": {
+    "LICENSE.txt": {
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "size": 16725
+    },
+    "NOTICE.md": {
+      "sha256": "8889128b45c27d8a259cc5dd5321938b2a4f246e7b00e572f298d2fafb647e89",
+      "size": 3277
+    }
+  },
+  "energnn/energnn@b6bfd1b851fbb5bfd7809ea10569e7c4c0a2d8d3": {
+    "LICENSE": {
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+      "size": 16726
+    }
+  },
+  "eudoxys/pypower8@2164a23cd412c44a61341837d80c01fc1961f4d6": {
+    "COPYRIGHT.md": {
+      "sha256": "b09342ddc2a3703da320ac4f41511e348addd0a9594d2daa05d641255651cec5",
+      "size": 722
+    },
+    "LICENSE": {
+      "sha256": "ad63629227ec4868cc037456400de5d51b88f3406f1d2a83f9b1852fae1b032d",
+      "size": 1077
+    }
+  },
+  "fidopower/optimal_sizing_placement@757be555bba9546109b2f0d0e0bd38e0eefe6f57": {
+    "LICENSE": {
+      "sha256": "66de33ab9b636116ea61ed03f0fff2f1320c76eb4934df533b5632cd3e6d3cf2",
+      "size": 1073
+    }
+  },
+  "geisa/specification@38d4a80700d12e489fca8bab2298c8e8deb370dc": {
+    "LICENSE.md": {
+      "sha256": "b6d14492347a4402198267e7a099f36221b2b023030b73308e6d5a44be8b6cc6",
+      "size": 16132
+    }
+  },
+  "grid-vantage/omf@2a6348afa27edb8c2b9092f236e2b29101aabfd6": {
+    "Copyright and Trademark.txt": {
+      "sha256": "ffb7ae5a09dbaca06f5983a982723b974786387356c3a006328704951f9e06cf",
+      "size": 2061
+    },
+    "License-GPLv2.txt": {
+      "sha256": "4fa9969f58ba3459e32be8dfc9e1bb663b096e73a2dcefe854cf6676046d8418",
+      "size": 18385
+    }
+  },
+  "gridfm/gridfm-datakit@558e962e551267b57b141a5c8063742e3edc41e0": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "hyphae/apis-common@45ec1aba6c4cfebc6eb4657a6c29bd708067438f": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    },
+    "NOTICE.md": {
+      "sha256": "50f62eb03669c8df394b4dbd1498a6fa4bb3e7253201dec4fecaa0e89dca1def",
+      "size": 79
+    }
+  },
+  "hyphae/apis-emulator@1d1c3991cc9a82eda6b15dd70f2294553ca7b7e0": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    },
+    "NOTICE.md": {
+      "sha256": "fb399c943509267d343e95aefd60de4bf9e9d29b2e42a72b30aec0105a8daa52",
+      "size": 145
+    }
+  },
+  "hyphae/apis-main@2548a05d7558c2439420c9c845ff2e4f4121d9e5": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    },
+    "NOTICE.md": {
+      "sha256": "2556948f73923364f256c010af9cb816772f3186d9530362637eacf99f8607c7",
+      "size": 77
+    }
+  },
+  "hyphae/apis-web@467035f081bc223ddd90bda7bf90e9b4bc849b8e": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    },
+    "NOTICE.md": {
+      "sha256": "afce6ba7dc61c00302087c0ab275a0238dfe6d342f8e8016f067b5e081f8fe68",
+      "size": 140
+    }
+  },
+  "lfe-cds/CDS-Customer-Data@c004a5f0b7ad38fc7aa8c48b127e80ec243f986e": {
+    "LICENSE.md": {
+      "sha256": "558c65f46edc509852a06cdc81d75294be447302f5103fbdd6f1c6811d5935e5",
+      "size": 12899
+    }
+  },
+  "lfe-cds/CDS-Power-Systems-Data@e6c2c5c58b799888ab624614da1e05e89437cf3f": {
+    "License.md": {
+      "sha256": "24423baf8e7d06a8db2bc19ecb942b797de230800f05c610794e6a131bb74c4b",
+      "size": 13131
+    }
+  },
+  "lfe-cds/CDS-Registration@b1994642c8165e81fa55672f14bff77c6d826cd7": {
+    "LICENSE.md": {
+      "sha256": "558c65f46edc509852a06cdc81d75294be447302f5103fbdd6f1c6811d5935e5",
+      "size": 12899
+    }
+  },
+  "lfe-sef/knowledge-engine@4ea4eaadd9f28ff04e178d607ed680882eb7888c": {
+    "LICENSE": {
+      "sha256": "2bf709c7cd4ee51fc1ab29cec65de6b1d9136f81977196341ff21b6f64a589a0",
+      "size": 11395
+    }
+  },
+  "open-renewable-energy-systems/ores@4c47569139a594052c3e17e16af6c27f47ac6d8b": {
+    "License.md": {
+      "sha256": "0fca950b681844bba4302fbaaff1455e3ed90647610d5525a2e0357fea8abfb1",
+      "size": 828
+    }
+  },
+  "opendsm/opendsm@55c4da5f5f8ce664c0d365d5834017b53cd68574": {
+    "LICENSE": {
+      "sha256": "756b71ae407c1ebd1a30b7e5641ed51bee201b2099c6f5b8b4c919c5a1d8d357",
+      "size": 11355
+    }
+  },
+  "opfab/operatorfabric-core@b72f7dd058ba79bb18286ea2d5695efff74c7691": {
+    "LICENSE.txt": {
+      "sha256": "32ee9dbf6196874fc9d406c54a888a6c4cbb9aa4a7f35b46befeaff43a78fe85",
+      "size": 16727
+    }
+  },
+  "p-swamp/p-SWAMP@01265d90099854fc06d51d64e518dc3ca87f7bea": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "powsybl/pypowsybl@beb47405491e83520904d080b5bff539c517c15b": {
+    "LICENSE": {
+      "sha256": "32ee9dbf6196874fc9d406c54a888a6c4cbb9aa4a7f35b46befeaff43a78fe85",
+      "size": 16727
+    }
+  },
+  "rtc-tools/rtc-tools@258e88306b7782e0075c4c5756c6ddf488250e76": {
+    "COPYING": {
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "size": 35149
+    },
+    "COPYING.LESSER": {
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "size": 7652
+    }
+  },
+  "rtdip/core@43f14e97a6a2329ce2f62bea449091b2d790afcd": {
+    "LICENSE.md": {
+      "sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
+      "size": 10172
+    }
+  },
+  "seapath/sv-timestamp-analysis@3fe12712055677d740946731764ebde45f1ab271": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "shapeshifter/shapeshifter-library-python@9709fa44d897be6b18b45e6d85fa36b0c1acced0": {
+    "LICENSE": {
+      "sha256": "7efa06c1622e5008dfa019489050c546b378c99a7c0dff54f52b77e2e10c8997",
+      "size": 11342
+    }
+  },
+  "sogno-platform/cimpy@1376f9a9cd893480265f49b0e6877aad9625bdb8": {
+    "LICENSE": {
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "size": 16725
+    }
+  },
+  "sogno-platform/pyvolt@5568202ea387b584506fde92f09ad0b354a0077e": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  },
+  "trolie/spec@05a0599ae37f333eb51368d178e87277762781d4": {
+    "LICENSE.md": {
+      "sha256": "d925ea07cb08eea4582705632b10348a40b48e8ddcf61b2049ddf57a7098f485",
+      "size": 1104
+    }
+  },
+  "urpx-org/urpx@2a81b2a19052a21cff6f10e881c74aa5cd900bf7": {
+    "LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    },
+    "LICENSES/Apache-2.0.txt": {
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "size": 10280
+    },
+    "LICENSES/CDLA-Permissive-2.0.txt": {
+      "sha256": "4531a67d443284d93ffed0803df5b10634aff21c3d77e381f2d48af01d875868",
+      "size": 2354
+    },
+    "LICENSES/LicenseRef-PublicRecord.txt": {
+      "sha256": "eeecf6f88c2045e53651c2b3730597e56330008b4f95c54ec4f2dfbf3dc039f2",
+      "size": 1105
+    },
+    "LICENSES/W3C-20150513.txt": {
+      "sha256": "38b688e653a972897f6a875c53abbf867b261cbeba7ded0bdf100ae9907a6c19",
+      "size": 1807
+    },
+    "NOTICE": {
+      "sha256": "1dd00bfea1002a62c5d887624d1c0f48ea55ec7e7d66a3a22dad261468f477fa",
+      "size": 2869
+    },
+    "NOTICE.license": {
+      "sha256": "15a0ef0047edf0e00db3c6750fcb968edfc6d6a83ff2094c67252ab8c8a42011",
+      "size": 77
+    }
+  },
+  "varen-project/varen@b28ee8f3e83bb5d7048a8a7af95d947b1090123c": {
+    "LICENSE": {
+      "sha256": "b49050f104ecd2d371d28647041f0462b5eaa71db1979b82727bc0a17ae6c74c",
+      "size": 16796
+    }
+  }
+}

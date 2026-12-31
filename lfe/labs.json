@@ -1,0 +1,24 @@
+[
+  {
+    "deadline_seconds": 300,
+    "id": "data-services",
+    "memory_mib": 3072,
+    "name": "SQLite, PostgreSQL and Apache Kafka",
+    "operation": "Replay verified comparisons across SQL outboxes and a single Kafka broker",
+    "repository": "apache/kafka",
+    "revision": "1156b2752aaa28eafc0b4c4d387e63356793268d",
+    "scope": "service-lab",
+    "url": "https://kafka.apache.org/"
+  },
+  {
+    "deadline_seconds": 240,
+    "id": "hyphae-apis",
+    "memory_mib": 2048,
+    "name": "Hyphae Java APIS",
+    "operation": "Check APIS Java services and cached inventory responses on loopback",
+    "repository": "hyphae/apis-main",
+    "revision": "2548a05d7558c2439420c9c845ff2e4f4121d9e5",
+    "scope": "service-lab",
+    "url": "https://lfenergy.org/projects/hyphae/"
+  }
+]

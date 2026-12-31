@@ -1,0 +1,282 @@
+{
+  "id": "everest",
+  "include": [
+    "lfe/checks/debian.py",
+    "lfe/checks/meter.cpp"
+  ],
+  "inputs": {
+    "deb-binutils-aarch64-linux-gnu": {
+      "format": "file",
+      "sha256": "fa154fed9b3bb5e11c4c152c3faaa5b56dce9ea39fed68156c3d656c97b4a11e",
+      "size": 2637164,
+      "target": "debian/binutils-aarch64-linux-gnu.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/binutils-aarch64-linux-gnu_2.40-2_arm64.deb"
+    },
+    "deb-binutils-common": {
+      "format": "file",
+      "sha256": "2e340788164c94d876ab88c41f85ec0875a9f4324f83c93a44a14879925a11a0",
+      "size": 2486664,
+      "target": "debian/binutils-common.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/binutils-common_2.40-2_arm64.deb"
+    },
+    "deb-cpp-12": {
+      "format": "file",
+      "sha256": "f95ae5b0f967bf9de96c952e12b865b133756f3f07f904a64a1fec5fcf3d20e7",
+      "size": 8228384,
+      "target": "debian/cpp-12.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/cpp-12_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-g++-12": {
+      "format": "file",
+      "sha256": "cb6c11930cf7ad0e9baa5561b1f5fd033bed829e4acfc4472335bef99ca4cd71",
+      "size": 9071580,
+      "target": "debian/g++-12.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/g++-12_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-gcc-12": {
+      "format": "file",
+      "sha256": "d4f6bc31cefeb188eddc7e0f738f51c12f863cd03502935c388a9f305f558996",
+      "size": 16300644,
+      "target": "debian/gcc-12.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-libbinutils": {
+      "format": "file",
+      "sha256": "1987db5a2ca550be3153dce8b23d6b2e038079c4de0b26b349e5b742e293ad23",
+      "size": 645336,
+      "target": "debian/libbinutils.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/libbinutils_2.40-2_arm64.deb"
+    },
+    "deb-libboost1.74-dev": {
+      "format": "file",
+      "sha256": "eace6c077b48f97f66a47d07c31c3645d99ccd772a7ed857078faf6eb4d93bad",
+      "size": 9507976,
+      "target": "debian/libboost1.74-dev.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/boost1.74/libboost1.74-dev_1.74.0+ds1-21_arm64.deb"
+    },
+    "deb-libc6-dev": {
+      "format": "file",
+      "sha256": "6c82171028adc66607915c8cc90f91ba482d2be48e1e96fb8b8fb9f937c3cbbf",
+      "size": 1435784,
+      "target": "debian/libc6-dev.deb",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/g/glibc/libc6-dev_2.36-9+deb12u15_arm64.deb"
+    },
+    "deb-libctf-nobfd0": {
+      "format": "file",
+      "sha256": "27a232cba9b33bd8495e7ccc8ffbe24c729574a8073df0851decba037fb12a63",
+      "size": 143508,
+      "target": "debian/libctf-nobfd0.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/libctf-nobfd0_2.40-2_arm64.deb"
+    },
+    "deb-libctf0": {
+      "format": "file",
+      "sha256": "539036b9ecf8af5e803962ffcf0639332dcb3a027a7ab10b174f8f92272f5b21",
+      "size": 79188,
+      "target": "debian/libctf0.deb",
+      "url": "https://deb.debian.org/debian/pool/main/b/binutils/libctf0_2.40-2_arm64.deb"
+    },
+    "deb-libdate-tz3": {
+      "format": "file",
+      "sha256": "8a3f1a7c90e0ea79db8574d024e32ea44291097f2cd1ce9b691348f291b26984",
+      "size": 30480,
+      "target": "debian/libdate-tz3.deb",
+      "url": "https://deb.debian.org/debian/pool/main/h/howardhinnant-date/libdate-tz3_3.0.1+ds-5_arm64.deb"
+    },
+    "deb-libgcc-12-dev": {
+      "format": "file",
+      "sha256": "c83d28b7c3397c25f15ae17783fce78716a3d7cd415940940cc2af8dc4db8d6d",
+      "size": 955600,
+      "target": "debian/libgcc-12-dev.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-libhowardhinnant-date-dev": {
+      "format": "file",
+      "sha256": "0f38868c4a8a16e91b8f5cd8e21e459d3607154de6bd4c71d5412fc8e11dbbb1",
+      "size": 365424,
+      "target": "debian/libhowardhinnant-date-dev.deb",
+      "url": "https://deb.debian.org/debian/pool/main/h/howardhinnant-date/libhowardhinnant-date-dev_3.0.1+ds-5_arm64.deb"
+    },
+    "deb-libisl23": {
+      "format": "file",
+      "sha256": "e7232e299714254a9473d7eacdf6879eedf02b950c87da145f5d605800710c6c",
+      "size": 609984,
+      "target": "debian/libisl23.deb",
+      "url": "https://deb.debian.org/debian/pool/main/i/isl/libisl23_0.25-1.1_arm64.deb"
+    },
+    "deb-libjansson4": {
+      "format": "file",
+      "sha256": "49fda2bcfdf6b78098a5cdc9eaee23ef1f3b331559f02f1e32bc26f1fb6b4aec",
+      "size": 40208,
+      "target": "debian/libjansson4.deb",
+      "url": "https://deb.debian.org/debian/pool/main/j/jansson/libjansson4_2.14-2_arm64.deb"
+    },
+    "deb-libmpc3": {
+      "format": "file",
+      "sha256": "19fd1712d02a9ee3eeff5b6678a8766a12f2858c3384258c7abc15edd891739f",
+      "size": 49200,
+      "target": "debian/libmpc3.deb",
+      "url": "https://deb.debian.org/debian/pool/main/m/mpclib3/libmpc3_1.3.1-1_arm64.deb"
+    },
+    "deb-libmpfr6": {
+      "format": "file",
+      "sha256": "d818fbfb555561bff56694cc628dc9939f393a07026aefd237e9c818b9f2cb77",
+      "size": 600328,
+      "target": "debian/libmpfr6.deb",
+      "url": "https://deb.debian.org/debian/pool/main/m/mpfr4/libmpfr6_4.2.0-1_arm64.deb"
+    },
+    "deb-libstdc++-12-dev": {
+      "format": "file",
+      "sha256": "b74b18927037498c10c8c5dd7a0abe132b4d90188ca5d6e899a4f777c6d52a74",
+      "size": 2006588,
+      "target": "debian/libstdc++-12-dev.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++-12-dev_12.2.0-14+deb12u1_arm64.deb"
+    },
+    "deb-linux-libc-dev": {
+      "format": "file",
+      "sha256": "7ffbc27802c8b90b26edab2158a50f44d9d6ad729412875cf1f16234692d459d",
+      "size": 2538772,
+      "target": "debian/linux-libc-dev.deb",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/l/linux/linux-libc-dev_6.1.195-1_arm64.deb"
+    },
+    "deb-nlohmann-json3-dev": {
+      "format": "file",
+      "sha256": "ec57940def6b6186c30be0e0ee81d1e58f86d11a54a145b28686a1e3e4aae801",
+      "size": 258828,
+      "target": "debian/nlohmann-json3-dev.deb",
+      "url": "https://deb.debian.org/debian/pool/main/n/nlohmann-json3/nlohmann-json3-dev_3.11.2-2_all.deb"
+    },
+    "file-1956ce91bdd32c1b-3d3e9a7": {
+      "format": "file",
+      "sha256": "1956ce91bdd32c1ba5a56c7945b717b9676670e56b3dc1ef54a3c8b34858993b",
+      "size": 96595,
+      "target": "src/include/ocpp/v2/ocpp_types.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/v2/ocpp_types.hpp"
+    },
+    "file-254a3ecfe22f3bed-2da448b": {
+      "format": "file",
+      "sha256": "254a3ecfe22f3bed3810c43455e0f65eb2a8222e380f0b64c4ef0c16eae75580",
+      "size": 225367,
+      "target": "src/lib/ocpp/v2/ocpp_types.cpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/lib/ocpp/v2/ocpp_types.cpp"
+    },
+    "file-42b9c40589767c64-2e15be7": {
+      "format": "file",
+      "sha256": "42b9c40589767c641f9501ae2a0eb7632574b3137276a78cd0db22206982af10",
+      "size": 2380,
+      "target": "src/lib/ocpp/v2/messages/MeterValues.cpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/lib/ocpp/v2/messages/MeterValues.cpp"
+    },
+    "file-65fd615dc3661d73-62c4cea": {
+      "format": "file",
+      "sha256": "65fd615dc3661d738d7b27e93435003f9fcf9353fe7f9c5acae481a19bcbe479",
+      "size": 2494,
+      "target": "src/include/ocpp/common/utils.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/common/utils.hpp"
+    },
+    "file-663340ca832e0da2-230df80": {
+      "format": "file",
+      "sha256": "663340ca832e0da2b86b3b8b6e72858b0fe92dbf2ef819cd0273661d7e5e3fe5",
+      "size": 2367,
+      "target": "src/include/ocpp/v2/messages/MeterValues.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/v2/messages/MeterValues.hpp"
+    },
+    "file-80fc1a96088f0993-699767f": {
+      "format": "file",
+      "sha256": "80fc1a96088f099363feb1ad4b5ffda712a1dba529c914e947846e5b94535cc1",
+      "size": 2352,
+      "target": "src/include/everest/date/date.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/date/include/everest/date/date.hpp"
+    },
+    "file-81d3236d3dca20d8-ba353b9": {
+      "format": "file",
+      "sha256": "81d3236d3dca20d8bff3cbf7b1881e7f3b85bcc3ba8a4e2069248d7f3191585f",
+      "size": 39372,
+      "target": "src/lib/ocpp/common/types.cpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/lib/ocpp/common/types.cpp"
+    },
+    "file-8b0dfacc4c214389-347db0f": {
+      "format": "file",
+      "sha256": "8b0dfacc4c214389d94732b291e3c50e864583abf25563e1ecc74fca337ad494",
+      "size": 160938,
+      "target": "src/lib/ocpp/v2/ocpp_enums.cpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/lib/ocpp/v2/ocpp_enums.cpp"
+    },
+    "file-993543f013497702-b78b7d6": {
+      "format": "file",
+      "sha256": "993543f013497702d8bdf55a639107d2b99e7f68a23fe6190c13c430ca4e9bea",
+      "size": 5262,
+      "target": "src/include/ocpp/common/call_types.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/common/call_types.hpp"
+    },
+    "file-9aa111d25ecbcbc9-14acc79": {
+      "format": "file",
+      "sha256": "9aa111d25ecbcbc94212587b0a50cf5ca00f8bf6711ed9c3c63efbdd5acef0a3",
+      "size": 1755,
+      "target": "src/lib/ocpp/common/json_number.cpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/lib/ocpp/common/json_number.cpp"
+    },
+    "file-a83964af0eb836fa-cfedf1f": {
+      "format": "file",
+      "sha256": "a83964af0eb836faf16eff7e141324f5706124749842d679dba8fe9e6ab11b3c",
+      "size": 3145,
+      "target": "src/include/ocpp/common/cistring.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/common/cistring.hpp"
+    },
+    "file-a84d4e00a64b2afd-6c9dcca": {
+      "format": "file",
+      "sha256": "a84d4e00a64b2afd32c29c6a30ba6fb67dbe9763a9c7da284444f8789b268e0f",
+      "size": 6212,
+      "target": "src/include/everest/logging.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/log/include/everest/logging.hpp"
+    },
+    "file-b98662a85ec3121b-4d53a64": {
+      "format": "file",
+      "sha256": "b98662a85ec3121b4222d2e560600ec78624d2fc3a4974f3655b7bf3d909f2a4",
+      "size": 722,
+      "target": "src/include/ocpp/common/json_number.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/common/json_number.hpp"
+    },
+    "file-d7230a1894036d75-60871e6": {
+      "format": "file",
+      "sha256": "d7230a1894036d751cc00d6d70b10d51b92e1be0f5090bede37062ea0159f204",
+      "size": 3342,
+      "target": "src/include/ocpp/common/string.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/common/string.hpp"
+    },
+    "file-d8e8b42788075ad6-b1db4eb": {
+      "format": "file",
+      "sha256": "d8e8b42788075ad6b769b8e5e089bd108fd90346f0b514277eef57ae95ce6986",
+      "size": 38555,
+      "target": "src/include/ocpp/common/types.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/common/types.hpp"
+    },
+    "file-e0a7f939de36d5e2-9f21e82": {
+      "format": "file",
+      "sha256": "e0a7f939de36d5e297ce6a20986bc1b2ed6de1c3eea5c3f7761faefcaa084b28",
+      "size": 6745,
+      "target": "src/src/date.cpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/date/src/date.cpp"
+    },
+    "file-ebc09365aca2328b-47504bf": {
+      "format": "file",
+      "sha256": "ebc09365aca2328b8f06746e83fa68dd00eac6dfa97252014ce7950873280e76",
+      "size": 334,
+      "target": "src/include/ocpp/common/support_older_cpp_versions.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/common/support_older_cpp_versions.hpp"
+    },
+    "file-f313c72ec60cc09a-a398093": {
+      "format": "file",
+      "sha256": "f313c72ec60cc09aa209473f7fbe7e2ead53341d0d8aa6c0a319d8e6f93684ea",
+      "size": 45747,
+      "target": "src/include/ocpp/v16/ocpp_enums.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/v16/ocpp_enums.hpp"
+    },
+    "file-f5e941811e8d111f-1886b75": {
+      "format": "file",
+      "sha256": "f5e941811e8d111f4a86a23d0d3d11b579b479c4172d77d692496eefb5fe5996",
+      "size": 106517,
+      "target": "src/include/ocpp/v2/ocpp_enums.hpp",
+      "url": "https://raw.githubusercontent.com/EVerest/EVerest/2e51a3fea400d441b2f2ab600f0e2932252d8f8d/lib/everest/ocpp/include/ocpp/v2/ocpp_enums.hpp"
+    }
+  }
+}

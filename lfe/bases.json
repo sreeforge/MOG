@@ -1,0 +1,14 @@
+{
+  "postgres": {
+    "bytes": 3455,
+    "manifest": "sha256:b8c48310284a3933076303c9dec9aaab124e08ffd58d974a6241487a8860f23f",
+    "name": "17.12-bookworm",
+    "repository": "library/postgres"
+  },
+  "python": {
+    "bytes": 1754,
+    "manifest": "sha256:413bab3bc2e1bc14f71d29c71d145ea22d68feec25963f766508908417faec71",
+    "name": "3.12.16-slim-bookworm",
+    "repository": "library/python"
+  }
+}

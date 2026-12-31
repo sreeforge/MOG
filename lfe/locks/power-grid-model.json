@@ -1,0 +1,21 @@
+{
+  "id": "power-grid-model",
+  "include": [
+    "electrical/__init__.py",
+    "electrical/native.py",
+    "electrical/radial.py",
+    "lfe/checks/feeder.py"
+  ],
+  "inputs": {
+    "numpy-2.3.5": {
+      "sha256": "8b973c57ff8e184109db042c842423ff4f60446239bd585a5131cc47f06f789d",
+      "size": 14250702,
+      "url": "https://files.pythonhosted.org/packages/74/78/fcd41e5a0ce4f3f7b003da85825acddae6d7ecb60cf25194741b036ca7d6/numpy-2.3.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "power-grid-model-1.13.262": {
+      "sha256": "84affcd860cacf4c13faeeebc08029fd90c0954fed0c91a1fb635b55ed4a7921",
+      "size": 4879273,
+      "url": "https://files.pythonhosted.org/packages/a1/32/4cb8aac1562988eb2d8d2aed800b0a05297ce4dde231bbe6d768e1e405f4/power_grid_model-1.13.262-py3-none-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  }
+}

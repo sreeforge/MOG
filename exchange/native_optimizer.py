@@ -70,11 +70,17 @@ def verify(power, stock, cost, reserve=4000):
 
 
 def compute(power, stock, *, reserve=4000, unreachable=False, relax=False):
+    return schedule(power, stock, fixture(reserve), PRICES, unreachable=unreachable, relax=relax)
+
+
+def schedule(power, stock, battery, tariffs, *, unreachable=False, relax=False):
+    """Run the same fixed six-hour synthetic storage model for checked integer tariffs."""
     from flexmeasures.data.models.planning.storage import StorageScheduler
 
-    battery = fixture(reserve)
+    require(len(tariffs) == 6 and all(type(v) is int and 1 <= v <= 500 for v in tariffs),
+            "invalid-tariffs")
     prices = [{"start": (START + i * HOUR).isoformat(), "duration": "PT1H",
-               "value": f"{price} EUR/MWh"} for i, price in enumerate(PRICES)]
+               "value": f"{price} EUR/MWh"} for i, price in enumerate(tariffs)]
     targets = [{"datetime": END.isoformat(), "value": f"{battery['opening_kwh']} kWh"}]
     if unreachable:
         targets.insert(0, {"datetime": (START + HOUR).isoformat(),
@@ -104,16 +110,20 @@ def values(row, sensor, unit, count):
     return data.tolist()
 
 
-def inspect_result(results, power, stock, reserve=4000):
+def measurements(results, power, stock):
     rows = {r["name"]: r for r in results}
     require(len(rows) == len(results) == 4 and rows["scheduling_result"]["data"].unresolved == [],
             "unresolved-or-duplicate")
     costs = rows["commitment_costs"]
     require(costs["unit"] == "EUR" and all(whole(v) == 0 for key, v in costs["data"].items()
                                            if key != "electricity net energy"), "unexpected-cost")
-    return verify(values(rows["storage_schedule"], power, "kW", 6),
-                  values(rows["state_of_charge"], stock, "kWh", 7),
-                  costs["data"]["electricity net energy"], reserve)
+    return (values(rows["storage_schedule"], power, "kW", 6),
+            values(rows["state_of_charge"], stock, "kWh", 7),
+            costs["data"]["electricity net energy"])
+
+
+def inspect_result(results, power, stock, reserve=4000):
+    return verify(*measurements(results, power, stock), reserve)
 
 
 def controls(power, stock):

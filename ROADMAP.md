@@ -10,6 +10,8 @@ The [transfer study](docs/transfer.md) adds a standalone CPU calculation, a sing
 
 Linux ARM64 labs verified [two synthetic Power Grid Model cases](docs/electrical.md) and [the PostgreSQL study API](docs/postgres.md) on a single disposable server. The [native exchange checks](docs/native-exchange.md) cover a two-hour Hyphae emulator run, Java APIS inventory collection and cache replay, nine FlexMeasures CSV round trips and two six-hour battery schedules. The [file adapters](docs/exchange.md) remain available without either external runtime. ARM64 process restrictions and a saved runtime evidence checker remain separate from the application tests.
 
+The [LF Energy study path](docs/lfe.md) adds a bounded operation per directory entry, independently pinned Linux images, composable data checks and an offline Kubernetes transfer. The [support matrix](docs/lfe-projects.md) defines the tested unit of work. Multi-node operations, continuous upstream services and site-specific controls need their own qualification.
+
 ## Delivery sequence
 
 1. **Reproduce the offline release.** Verify the dependency and base-image inventory, isolated runtime permissions, memory use and failure behavior on each supported architecture. Test offline transfer, restore and rollback before advertising portability.

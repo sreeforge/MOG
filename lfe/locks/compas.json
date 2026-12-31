@@ -1,0 +1,261 @@
+{
+  "id": "compas",
+  "include": [
+    "lfe/checks/java.py",
+    "lfe/checks/Rules.java"
+  ],
+  "inputs": {
+    "OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz": {
+      "format": "tree",
+      "match": "bin/(java|javac)|lib/.*|conf/.*|legal/.*|release",
+      "prefix": "jdk-21.0.13.1+2/",
+      "sha256": "8c72816a6b308842d5ed1f13e5826b69c567da4784f7238d7e800efa71fe54b1",
+      "size": 206031041,
+      "target": "jdk",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz"
+    },
+    "file-08d7e08f0e53c65f-5fcaa2b": {
+      "format": "file",
+      "sha256": "08d7e08f0e53c65f13ba568dae9887a3c62686a5101af776d5702a3386ff409b",
+      "size": 8233,
+      "target": "data/SCL_DataTypeTemplates.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL_DataTypeTemplates.xsd"
+    },
+    "file-0932d59467f01e78-15b3b66": {
+      "format": "file",
+      "sha256": "0932d59467f01e7810cb7180e410a6c3287daa03e02930fb271ed20e40eecaab",
+      "size": 298,
+      "target": "src/SclFileType.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/model/SclFileType.java"
+    },
+    "file-216fe23c0510377b-a92cdce": {
+      "format": "file",
+      "sha256": "216fe23c0510377bbbc2d392dbbb14252ad493593f912ffc9128273af198daca",
+      "size": 699,
+      "target": "src/RuleSyntaxError.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/xpath/RuleSyntaxError.java"
+    },
+    "file-2539b6c0dbc586cb-645ad47": {
+      "format": "file",
+      "sha256": "2539b6c0dbc586cb888fddd65caff566ce8e88e2f64bf33bd4f74c1ac1901e09",
+      "size": 2354,
+      "target": "src/XPathRuleCompiler.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/xpath/XPathRuleCompiler.java"
+    },
+    "file-2920530dd8ac08b6-889b0e6": {
+      "format": "file",
+      "sha256": "2920530dd8ac08b6dd6c4393c3c039b0beeef5af2ac766018a154914f2b776dd",
+      "size": 301,
+      "target": "src/CompasInvalidInputException.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/exception/CompasInvalidInputException.java"
+    },
+    "file-3b8ac13ad0698f23-27b3744": {
+      "format": "file",
+      "sha256": "3b8ac13ad0698f232d62414d275173c0777b862215920eec56094dce257b1773",
+      "size": 25687,
+      "target": "data/SCL_Enums.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL_Enums.xsd"
+    },
+    "file-41cdd47a751f8e29-7eb9902": {
+      "format": "file",
+      "sha256": "41cdd47a751f8e29ced1a6ce9916c65abcacecd437a3a5507824c3cf8832760a",
+      "size": 792,
+      "target": "src/TypedValidationInput.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/model/TypedValidationInput.java"
+    },
+    "file-484816519bea4b00-18a9548": {
+      "format": "file",
+      "sha256": "484816519bea4b00a46ee4fc59311323ea7f439f89fa877dca90cfbf650ab1a5",
+      "size": 7725,
+      "target": "data/SCL_BaseSimpleTypes.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL_BaseSimpleTypes.xsd"
+    },
+    "file-4b61f14be80144d6-fe99720": {
+      "format": "file",
+      "sha256": "4b61f14be80144d664ac2175ed8ac95373aa90dc1301a0ea780c496acc097077",
+      "size": 596,
+      "target": "src/CompasRuleSyntaxException.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/exception/CompasRuleSyntaxException.java"
+    },
+    "file-66d662f97aba4624-4aa0e02": {
+      "format": "file",
+      "sha256": "66d662f97aba46248f78a273af280c7764796abfefafb65f0ad15544d55c2b00",
+      "size": 4598,
+      "target": "data/SCL.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL.xsd"
+    },
+    "file-73a1b999a84deb4a-4ee496d": {
+      "format": "file",
+      "sha256": "73a1b999a84deb4adf0a9b76c67d47a6c867a68e88fcc5afc63bc038b96285ca",
+      "size": 14959,
+      "target": "data/SCL_Communication.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL_Communication.xsd"
+    },
+    "file-814720a0ac2b1a83-09c4812": {
+      "format": "file",
+      "sha256": "814720a0ac2b1a83e5ea9da62b0a64dfa3bab6f3a72e0b944cb483dbc5bcc38d",
+      "size": 6890,
+      "target": "data/SCL_BaseTypes.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL_BaseTypes.xsd"
+    },
+    "file-97f741b022cedcb6-42ec485": {
+      "format": "file",
+      "sha256": "97f741b022cedcb6ec9ca3f301db9a4430c9d89032358d2cd874408183c85a66",
+      "size": 41730,
+      "target": "data/SCL_IED.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL_IED.xsd"
+    },
+    "file-98ae5c645df8491f-000f4ed": {
+      "format": "file",
+      "sha256": "98ae5c645df8491f065fae833ddaf18a051b0a89310385f35a7af64c7aef77e4",
+      "size": 6692,
+      "target": "src/XPathValidationService.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/service/XPathValidationService.java"
+    },
+    "file-9dc647b13ad28b43-502e581": {
+      "format": "file",
+      "sha256": "9dc647b13ad28b4386e1cd9b9becbe5702897f172cacbd2f876216c9456e978e",
+      "size": 729,
+      "target": "src/RuleCompilation.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/xpath/RuleCompilation.java"
+    },
+    "file-ba2c06c11f1a2b0e-82ba04f": {
+      "format": "file",
+      "sha256": "ba2c06c11f1a2b0eb53dac8b7a38cd782600b2c8cf721150689f0f0a93618a18",
+      "size": 29368,
+      "target": "data/SCL_Substation.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/SCL_Substation.xsd"
+    },
+    "file-bd79bd4a6e71c87d-de12f8d": {
+      "format": "file",
+      "sha256": "bd79bd4a6e71c87d1b49a050663641d8625f314e8485674793e46ca4b7c5eaa1",
+      "size": 840,
+      "target": "src/ValidationInput.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/model/ValidationInput.java"
+    },
+    "file-c9a20e83f4534920-880fe93": {
+      "format": "file",
+      "sha256": "c9a20e83f45349202bdb5ce393b431d8f4146ff6aee970d06215370c538797c7",
+      "size": 773,
+      "target": "src/ValidationResult.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/model/ValidationResult.java"
+    },
+    "file-e6beee98a96ac27f-83708b4": {
+      "format": "file",
+      "sha256": "e6beee98a96ac27f9c23e1ef99cb91be0a1ab4bf1bb21d3de3c7eb94a69f84f3",
+      "size": 1262,
+      "target": "src/CompiledXPathRule.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/xpath/CompiledXPathRule.java"
+    },
+    "file-e9512984011cc649-dd0bfe8": {
+      "format": "file",
+      "sha256": "e9512984011cc6497542543813a68b4788bdf50678e0dd8c23f34b4a8fb181c7",
+      "size": 1558,
+      "target": "src/ValidationError.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/model/ValidationError.java"
+    },
+    "file-f0676d5242ea2695-4b809ca": {
+      "format": "file",
+      "sha256": "f0676d5242ea2695fb4edcc2ab6a49b4b8476fff256fa60be2ade45431b38690",
+      "size": 832,
+      "target": "src/XPathRule.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/xpath/XPathRule.java"
+    },
+    "file-f9bbf2dd89830b7d-e2f09b0": {
+      "format": "file",
+      "sha256": "f9bbf2dd89830b7d8b39ae86f9733703aca12c8f54a722498c2a37250385ad91",
+      "size": 321,
+      "target": "src/CompasProcessingException.java",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-validation-service/7d7717ca48fb7feacc68a7322849e253f6ca47e2/validation/src/main/java/org/lfenergy/compas/validation/exception/CompasProcessingException.java"
+    },
+    "file-fc8429186d8c9b2c-8ff0544": {
+      "format": "file",
+      "sha256": "fc8429186d8c9b2cf800277e3706f7448680f58a8ded56c1b287dcbc785fdbd7",
+      "size": 6529,
+      "target": "data/IECManifest.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/IECManifest.xsd"
+    },
+    "file-fcce17347bc949b1-8d4ad1f": {
+      "format": "file",
+      "sha256": "fcce17347bc949b1bda0a218c03628d1ffcde50716d643815be22adde60af31a",
+      "size": 3180,
+      "target": "data/IECCopyright.xsd",
+      "url": "https://raw.githubusercontent.com/com-pas/compas-scl-xsd/f41cc23ed058e4a89c752488c705ac5a8d8918af/src/main/resources/xsd/SCL2007B4/IECCopyright.xsd"
+    },
+    "jar-Saxon-HE-13.1": {
+      "format": "file",
+      "sha256": "91986ee8d80c4bafce10decfff01e618c00bd6368f0103da59b2b88b19cf75d3",
+      "size": 6259327,
+      "target": "jars/Saxon-HE-13.1.jar",
+      "url": "https://repo.maven.apache.org/maven2/net/sf/saxon/Saxon-HE/13.1/Saxon-HE-13.1.jar"
+    },
+    "jar-jackson-annotations-2.21": {
+      "format": "file",
+      "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+      "size": 82104,
+      "target": "jars/jackson-annotations-2.21.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar"
+    },
+    "jar-jackson-core-2.21.8": {
+      "format": "file",
+      "sha256": "604ef7765013daf5cde192e40bc4c8412c4ca93f4aaf7bf8e9a62fad1e1026bb",
+      "size": 599566,
+      "target": "jars/jackson-core-2.21.8.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-core/2.21.8/jackson-core-2.21.8.jar"
+    },
+    "jar-jackson-databind-2.21.8": {
+      "format": "file",
+      "sha256": "ad77f2285717e2f34c319d988b7c85783a47d0b33f33a501d1fcbf196e61bbaa",
+      "size": 1713950,
+      "target": "jars/jackson-databind-2.21.8.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.21.8/jackson-databind-2.21.8.jar"
+    },
+    "jar-jakarta.enterprise.cdi-api-4.1.0": {
+      "format": "file",
+      "sha256": "c42c808f17925129a0800f618febe050d966e181a4c7384c8a5e7a0283d68699",
+      "size": 159576,
+      "target": "jars/jakarta.enterprise.cdi-api-4.1.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/jakarta/enterprise/jakarta.enterprise.cdi-api/4.1.0/jakarta.enterprise.cdi-api-4.1.0.jar"
+    },
+    "jar-jakarta.ws.rs-api-3.1.0": {
+      "format": "file",
+      "sha256": "6b3b3628b8b4aedda0d24c3354335e985497d8ef3c510b8f3028e920d5b8663d",
+      "size": 154815,
+      "target": "jars/jakarta.ws.rs-api-3.1.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/jakarta/ws/rs/jakarta.ws.rs-api/3.1.0/jakarta.ws.rs-api-3.1.0.jar"
+    },
+    "jar-slf4j-api-2.0.18": {
+      "format": "file",
+      "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
+      "size": 69982,
+      "target": "jars/slf4j-api-2.0.18.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar"
+    },
+    "jar-slf4j-nop-2.0.18": {
+      "format": "file",
+      "sha256": "40e6be27d583d884183ca466cd20203112691f2a075a650e9e8d5c2e51aa5f49",
+      "size": 4982,
+      "target": "jars/slf4j-nop-2.0.18.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-nop/2.0.18/slf4j-nop-2.0.18.jar"
+    },
+    "jar-xmlresolver-6.1.0": {
+      "format": "file",
+      "sha256": "bf787a469cfc591e3a896dc8ef388c2c8bce11500cc7d37aed16113728382033",
+      "size": 181738,
+      "target": "jars/xmlresolver-6.1.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0.jar"
+    },
+    "jar-xmlresolver-6.1.0-data": {
+      "format": "file",
+      "sha256": "1d6e4db99401ae8ba3c390ab7cb4d794a46084e1a36bdcafae91e2338e7c5b0d",
+      "size": 1096064,
+      "target": "jars/xmlresolver-6.1.0-data.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0-data.jar"
+    },
+    "lxml-6.2.1": {
+      "sha256": "b9f181f15e04b7e06730c87d437a0b97fbc38d11c46ccf38fdf29af5185bdc7b",
+      "size": 5038161,
+      "url": "https://files.pythonhosted.org/packages/88/da/6ea354cb584939749f11e05eb0a4410ff493dce96733f38a062f63568f1c/lxml-6.2.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  }
+}

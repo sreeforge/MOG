@@ -1,0 +1,48 @@
+{
+  "id": "dynawo",
+  "inputs": {
+    "dynawo-minimal-1.8.0": {
+      "architecture": "amd64",
+      "format": "dynawo",
+      "sha256": "77d7df12818051a89c6eedba210c436b9feb79fc7cc810092b8077394db46b22",
+      "size": 85104728,
+      "url": "https://github.com/dynawo/dynawo/releases/download/v1.8.0/Dynawo_Linux_minimal_v1.8.0.zip"
+    },
+    "file-24da1827366cb12e-9a3634d": {
+      "format": "file",
+      "sha256": "24da1827366cb12ee5c2818f93ed1f1212aeaa24579f280408ab9b3eb8d3435f",
+      "size": 1495,
+      "target": "data/curves.xsd",
+      "url": "https://raw.githubusercontent.com/dynawo/dynawo/ee3e8412b7461501acd8d2d937f81eedb29e917b/dynawo/sources/API/CRV/xsd/curvesOutput.xsd"
+    },
+    "file-257b31bd973a2e1a-40aa617": {
+      "format": "file",
+      "sha256": "257b31bd973a2e1ae1d5fc7991bef809ae51ec9d8b794e9d3966148e3321e714",
+      "size": 9262,
+      "target": "data/benchmark.csv",
+      "url": "https://raw.githubusercontent.com/dynawo/dynawo/ee3e8412b7461501acd8d2d937f81eedb29e917b/examples/DynaSwing/ENTSOE/TestCase1/reference/outputsTestCase1/curves/curves.csv"
+    },
+    "file-af00a56ac561b66c-5f19a16": {
+      "format": "file",
+      "sha256": "af00a56ac561b66cb1080e9a0b7f6a770945c8382b37c602f1b18055e7131610",
+      "size": 2978,
+      "target": "python/curvesUtils.py",
+      "url": "https://raw.githubusercontent.com/dynawo/dynawo/ee3e8412b7461501acd8d2d937f81eedb29e917b/util/nrt_diff/curvesUtils.py"
+    },
+    "h5py-3.16.0": {
+      "sha256": "ff24039e2573297787c3063df64b60aab0591980ac898329a08b0320e0cf2527",
+      "size": 5198852,
+      "url": "https://files.pythonhosted.org/packages/89/84/06281c82d4d1686fde1ac6b0f307c50918f1c0151062445ab3b6fa5a921d/h5py-3.16.0-cp312-cp312-manylinux_2_28_aarch64.whl"
+    },
+    "lxml-6.2.1": {
+      "sha256": "b9f181f15e04b7e06730c87d437a0b97fbc38d11c46ccf38fdf29af5185bdc7b",
+      "size": 5038161,
+      "url": "https://files.pythonhosted.org/packages/88/da/6ea354cb584939749f11e05eb0a4410ff493dce96733f38a062f63568f1c/lxml-6.2.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "numpy-2.4.2": {
+      "sha256": "6d82351358ffbcdcd7b686b90742a9b86632d6c1c051016484fa0b326a0a1548",
+      "size": 15663067,
+      "url": "https://files.pythonhosted.org/packages/b1/91/b97fdfd12dc75b02c44e26c6638241cc004d4079a0321a69c62f51470c4c/numpy-2.4.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  }
+}

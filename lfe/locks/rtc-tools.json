@@ -1,0 +1,50 @@
+{
+  "id": "rtc-tools",
+  "inputs": {
+    "antlr4-python3-runtime-4.13.2": {
+      "sha256": "fe3835eb8d33daece0e799090eda89719dbccee7aa39ef94eed3818cafa5a7e8",
+      "size": 144462,
+      "url": "https://files.pythonhosted.org/packages/89/03/a851e84fcbb85214dc637b6378121ef9a0dd61b4c65264675d8a5c9b1ae7/antlr4_python3_runtime-4.13.2-py3-none-any.whl"
+    },
+    "casadi-3.8.2": {
+      "sha256": "7fd78bd8285ad0e75c0fdb7d5c66407976dd5abceefaec03e7174cd504b48e0e",
+      "size": 58388768,
+      "url": "https://files.pythonhosted.org/packages/05/3e/0fc39562e254e2d6e68e471287ebed5d3982f863851bcad87cb18627a291/casadi-3.8.2-cp311-abi3-manylinux_2_28_aarch64.whl"
+    },
+    "defusedxml-0.7.1": {
+      "sha256": "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61",
+      "size": 25604,
+      "url": "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl"
+    },
+    "numpy-2.6.0": {
+      "sha256": "15da4b65ce6dec765761d0c82586a3af717ea968b87b7bc7c1e86652245508e4",
+      "size": 15933251,
+      "url": "https://files.pythonhosted.org/packages/0f/e9/208f0dc480b260bab2fd73c3f925a7a500f5b872b4852157eab50df5555e/numpy-2.6.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    },
+    "pymoca-0.9.4": {
+      "sha256": "c4de71699c1430f995b6141fbc641d066381079e344ddfbf06efed18e5be7a7a",
+      "size": 113588,
+      "url": "https://files.pythonhosted.org/packages/bb/83/e221f9ec5d9a9d070d5995dab0b78067933836baa5ce18cca07863eb3431/pymoca-0.9.4-py3-none-any.whl"
+    },
+    "rtc-tools-2.8.3": {
+      "sha256": "84900ff4ea67e6b9dda4ca68588381d0ed263f922036dd665223fd2a99db4a0f",
+      "size": 182085,
+      "url": "https://files.pythonhosted.org/packages/8a/58/f6b20a945f1ccb5bd8c1af867cad5fe5dc2b9ea03a2837a9a51a9c21687d/rtc_tools-2.8.3-py3-none-any.whl"
+    },
+    "rtc-tools-channel-flow-1.5.0": {
+      "sha256": "0f4d247f1fe52d5051e6402e6cacecf2cd5693b0ff0a1a25399e3fd62dc19a7d",
+      "size": 157230,
+      "url": "https://files.pythonhosted.org/packages/6a/98/85b5047e2a41a25938c5c08b9846152ad127bd3af8ae639d3eeb920a0de5/rtc_tools_channel_flow-1.5.0-py3-none-any.whl"
+    },
+    "rtc-tools-standard-library-0.1.3": {
+      "sha256": "d6a7230c3e701f3cf0e0e97560df5a3e0329814847227c865b5db4064a88e1f3",
+      "size": 42507,
+      "url": "https://files.pythonhosted.org/packages/1f/7b/3a714919b939d905c7e2144ed125140493946b3db1eb492826e0972b98db/rtc_tools_standard_library-0.1.3-py3-none-any.whl"
+    },
+    "scipy-1.18.1": {
+      "sha256": "3c085faa2cfa879c5141df483f836f4d691045a078224a670fa570fa01612d89",
+      "size": 34025113,
+      "url": "https://files.pythonhosted.org/packages/75/9a/2e71719f31eaefe0e3a1706c4a1ded94e664bfd95ffca2b219a671faee01/scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  }
+}

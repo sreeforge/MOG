@@ -1,0 +1,54 @@
+{
+  "id": "operatorfabric",
+  "include": [
+    "lfe/checks/typescript.py"
+  ],
+  "inputs": {
+    "file-625ce0808ca7a838-75fb3e1": {
+      "format": "file",
+      "sha256": "625ce0808ca7a838fa5c316be54c27155fad11a54de39acb8307454b4d348ed2",
+      "size": 1249,
+      "target": "src/application/reminderUtils.ts",
+      "url": "https://raw.githubusercontent.com/opfab/operatorfabric-core/b72f7dd058ba79bb18286ea2d5695efff74c7691/backend/cards-reminder/src/domain/application/reminderUtils.ts"
+    },
+    "file-6e58495792acbe7e-7d6bd5e": {
+      "format": "file",
+      "sha256": "6e58495792acbe7e20a3346634c493d5357b1e511f542b895693128ba48b770f",
+      "size": 6686,
+      "target": "src/application/reminderService.ts",
+      "url": "https://raw.githubusercontent.com/opfab/operatorfabric-core/b72f7dd058ba79bb18286ea2d5695efff74c7691/backend/cards-reminder/src/domain/application/reminderService.ts"
+    },
+    "file-946674e82d3e96f5-f65d9a0": {
+      "format": "file",
+      "sha256": "946674e82d3e96f55eae5739ded42bff57cc75a466a2f6ec086084c621ab3693",
+      "size": 1529,
+      "target": "src/model/card.model.ts",
+      "url": "https://raw.githubusercontent.com/opfab/operatorfabric-core/b72f7dd058ba79bb18286ea2d5695efff74c7691/backend/cards-reminder/src/domain/model/card.model.ts"
+    },
+    "file-af348241de10ea09-75f9c1e": {
+      "format": "file",
+      "sha256": "af348241de10ea09a1b7cbfee81800e15d48a23e0e2b2d2d969fb11fc8848000",
+      "size": 529,
+      "target": "src/model/reminder.model.ts",
+      "url": "https://raw.githubusercontent.com/opfab/operatorfabric-core/b72f7dd058ba79bb18286ea2d5695efff74c7691/backend/cards-reminder/src/domain/model/reminder.model.ts"
+    },
+    "node-v24.24.0-linux-arm64.tar.xz": {
+      "format": "tree",
+      "match": "bin/node|LICENSE",
+      "prefix": "node-v24.24.0-linux-arm64/",
+      "sha256": "1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31",
+      "size": 31173808,
+      "target": "node",
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.xz"
+    },
+    "typescript-6.0.3": {
+      "format": "tree",
+      "match": "lib/typescript.js|LICENSE.txt",
+      "prefix": "package/",
+      "sha256": "33cd0ee1beaa8c9e9d15a9da836c62ddea4c34a42d7c2d349dbc80d94165d22a",
+      "size": 4515854,
+      "target": "ts",
+      "url": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz"
+    }
+  }
+}

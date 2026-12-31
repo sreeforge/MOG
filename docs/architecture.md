@@ -8,7 +8,7 @@
 2. **Access.** The local browser calls the Python application directly. On a hosted path, send both manual and assisted requests through a single authenticated API gateway. The application always checks the acting identity, initiator, tenant, role, session, request budget and write requirements. The server supplies the model and limits which assumptions can change.
 3. **Study.** The application validates the versioned template, resolves synthetic inputs, and computes a transfer bound on CPU. No agent, accelerator or message bus participates. The [standalone command](transfer.md) runs this pure computation without the web persistence layer.
 4. **Evidence.** The web path writes one study, audit event and outbox entry in one SQLite transaction. A storage failure withholds the response. The API recomputes a saved result before returning the report or a CSV series. The browser shows the input snapshot, assumptions and calculation limits.
-5. **Review.** A report is a planning artifact. No API endpoint authorizes field action. A human can run a fresh study independently of any proposed result. There is no electronic approval workflow in this version.
+5. **Review.** A report is a planning artifact. No API endpoint authorizes field action. A human can run a fresh study independently of any proposed result. The browser study has no electronic approval workflow. The separate Kubernetes handoff uses detached release approvals.
 
 The [OpenAPI document](openapi.json) covers the HTTP interface. Keep the calculation independent of the browser, the gateway and the deployment substrate. Start with one versioned application whose modules have explicit contracts. Split off computation when runtime isolation, a native dependency or load justifies another service. A distributed transaction across small services would currently add failure modes without improving this study.
 
@@ -19,6 +19,14 @@ The [hosted PostgreSQL adapter](postgres.md) places membership, sessions, quotas
 A [separate electrical worker](electrical.md) checks a fully specified two-bus case. No topology or impedance is inferred from the transport example. The [runtime evidence checker](runtime-check.md) tracks functional correspondence and the separate launcher controls. The restricted worker can enforce a filter after startup without changing how the host starts other processes.
 
 The [file exchange](exchange.md) reads Hyphae APIS snapshots and complete simulator runs. It also exports electrical inputs and study CSVs. Separate [native checks](native-exchange.md) compare simulator output, exercise the Java APIS inventory path, import CSVs through FlexMeasures and verify synthetic battery schedules. Each runs in its own disposable guest. The inventory check compares the response with a separately supplied roster. The scheduling check uses the built-in battery and invented prices. Neither path changes a study template or grants permission to share power.
+
+## Deterministic project studies
+
+The [LF Energy coordinator](lfe.md) compiles a selection into a sorted study, a dependency order and a minimal request for each worker. Individual upstream dependencies never enter the coordinator's Python process. Verified producers can supply downstream fields in explicit units. Workers without a selected producer use the same independent projection from the study. The verifier checks all supplied results and rejects inconsistent shared fields before reporting or storage.
+
+A [Kubernetes transfer](lfe-kubernetes.md) includes the frozen requests, suspended Jobs, admission and namespace rules, content-addressed OCI images and input inventory. The CLI can propose a conditional patch using detached approvals and saved state. There is no in-cluster MOG controller or service credential. Keep raw results and execution provenance separate.
+
+After verification, an optional SQLite journal stores a comparison and its outbox entry together. An isolated replay can check the same event against PostgreSQL and Kafka. The temporary broker has no external listener. See the [control review](lfe-controls.md) for trust boundaries and unresolved deployment responsibilities.
 
 ## Enterprise target
 

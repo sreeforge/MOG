@@ -182,7 +182,7 @@ def check_series(samples, snapshots, cumulative):
     return series
 
 
-def exercise(work):
+def exercise(work, *, intervals=None):
     import analyser
     import config
     import core
@@ -225,6 +225,15 @@ def exercise(work):
         snapshots.append(data)
     series = check_series(samples, snapshots, gl.analyserObject.cumul)
     negative_controls(raw, previous)
+    if intervals is not None:
+        require(type(intervals) is int and 1 <= intervals <= TICKS, "invalid-interval-count")
+        prefix = {"start_local": series["start_local"], "end_local": snapshots[intervals - 1]["local_time"],
+                  "step_seconds": STEP, "samples": samples[:intervals]}
+        selected = json.loads(convert("hyphae-series", encoded(prefix)))["series"]
+        require(selected["snapshots_sha256"] == digest(snapshots[:intervals]), "prefix-mismatch")
+        return {"ticks": intervals, "step_seconds": STEP, "demand_wh": selected["demand_wh"],
+                "pv_wh": selected["pv_wh"],
+                "final_rsoc_percent": [row["final_rsoc_percent"] for row in selected["units"]]}
     return {"status": "matched", "mode": "synthetic", "emulator_revision": REVISION,
             "packages": PACKAGES, "native_emulator_tested": True, "operational_authority": False,
             "units": len(UNITS), "ticks": TICKS, "step_seconds": STEP, "fixture_units": 6,
@@ -233,12 +242,12 @@ def exercise(work):
             "snapshots_sha256": digest(snapshots), "negative_controls": 5}
 
 
-def qualify(source):
+def qualify(source, *, intervals=None):
     require(sys.platform == "linux" and os.geteuid() != 0, "non-root-linux-required")
     for name, version in PACKAGES.items():
         require(importlib.metadata.version(name) == version, "package-version")
     with workspace(source) as work:
-        return exercise(work)
+        return exercise(work, intervals=intervals)
 
 
 def main():

@@ -1,0 +1,95 @@
+{
+  "id": "cupid",
+  "include": [
+    "lfe/checks/java.py",
+    "lfe/checks/Power.java"
+  ],
+  "inputs": {
+    "OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz": {
+      "format": "tree",
+      "match": "bin/(java|javac)|lib/.*|conf/.*|legal/.*|release",
+      "prefix": "jdk-21.0.13.1+2/",
+      "sha256": "8c72816a6b308842d5ed1f13e5826b69c567da4784f7238d7e800efa71fe54b1",
+      "size": 206031041,
+      "target": "jdk",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz"
+    },
+    "file-00edfc16d241e882-7a5258e": {
+      "format": "file",
+      "sha256": "00edfc16d241e88278c025dbf98dadbf29e52bd9049a26f74466576f7ba2a738",
+      "size": 2454,
+      "target": "src/ActivePower.java",
+      "url": "https://raw.githubusercontent.com/cupid-project/interoperability-common/b639069a2f271dcb5e31c3335bfcfce5006ae557/common/src/main/generated/ieee/std/_2030_5/ns/ActivePower.java"
+    },
+    "file-14dcb775caf4d9ac-841e940": {
+      "format": "file",
+      "sha256": "14dcb775caf4d9ac3413efeb20065cbf3ff46f3030f69944e70b875565950723",
+      "size": 2401,
+      "target": "src/ReactivePower.java",
+      "url": "https://raw.githubusercontent.com/cupid-project/interoperability-common/b639069a2f271dcb5e31c3335bfcfce5006ae557/common/src/main/generated/ieee/std/_2030_5/ns/ReactivePower.java"
+    },
+    "file-3f29008d91c0dbf7-873a6b6": {
+      "format": "file",
+      "sha256": "3f29008d91c0dbf70137fadccdedd73141ac9ee9b3ac20468482dd6f07709322",
+      "size": 1714,
+      "target": "src/PowerOfTenMultiplierType.java",
+      "url": "https://raw.githubusercontent.com/cupid-project/interoperability-common/b639069a2f271dcb5e31c3335bfcfce5006ae557/common/src/main/generated/ieee/std/_2030_5/ns/PowerOfTenMultiplierType.java"
+    },
+    "file-7add49a369642ab2-aff03ee": {
+      "format": "file",
+      "sha256": "7add49a369642ab28ac052cc0e43b4b830d5c76263416ce8a5673976b98216b0",
+      "size": 441,
+      "target": "src/package-info.java",
+      "url": "https://raw.githubusercontent.com/cupid-project/interoperability-common/b639069a2f271dcb5e31c3335bfcfce5006ae557/common/src/main/generated/ieee/std/_2030_5/ns/package-info.java"
+    },
+    "jar-angus-activation-2.0.3": {
+      "format": "file",
+      "sha256": "a6bd35c538cf90fff941ad6258c40c08fca0b5c9c3f536c657114f27ce0527a7",
+      "size": 26729,
+      "target": "jars/angus-activation-2.0.3.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar"
+    },
+    "jar-istack-commons-runtime-4.1.2": {
+      "format": "file",
+      "sha256": "7fd6792361f4dd00f8c56af4a20cecc0066deea4a8f3dec38348af23fc2296ee",
+      "size": 25788,
+      "target": "jars/istack-commons-runtime-4.1.2.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar"
+    },
+    "jar-jakarta.activation-api-2.1.4": {
+      "format": "file",
+      "sha256": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004",
+      "size": 67380,
+      "target": "jars/jakarta.activation-api-2.1.4.jar",
+      "url": "https://repo.maven.apache.org/maven2/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar"
+    },
+    "jar-jakarta.xml.bind-api-4.0.4": {
+      "format": "file",
+      "sha256": "c507ca69a8c6dd11bf4afeec9e0d412c4fa3933fffb0a84680ea5727e8472124",
+      "size": 131188,
+      "target": "jars/jakarta.xml.bind-api-4.0.4.jar",
+      "url": "https://repo.maven.apache.org/maven2/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar"
+    },
+    "jar-jaxb-core-4.0.6": {
+      "format": "file",
+      "sha256": "ebbd274207b4860d0dc6e2d44d6dbdb5945cede01222d2e50661d45f5d46c0f7",
+      "size": 137909,
+      "target": "jars/jaxb-core-4.0.6.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar"
+    },
+    "jar-jaxb-runtime-4.0.6": {
+      "format": "file",
+      "sha256": "1c0d57f8c25f9605d5a2f7ad0a87581893776ac85b00b101b2651258edaa9118",
+      "size": 920148,
+      "target": "jars/jaxb-runtime-4.0.6.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar"
+    },
+    "jar-txw2-4.0.6": {
+      "format": "file",
+      "sha256": "fcc749785412ef3806fde1ce70f93ef5a0065dcc47fe449bc871db0795cb11af",
+      "size": 73265,
+      "target": "jars/txw2-4.0.6.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar"
+    }
+  }
+}

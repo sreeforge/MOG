@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study builder · Modular Open Grid</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header>
+  <div class="wrap masthead">
+    <strong>MOG</strong>
+    <span class="name">Modular Open Grid</span>
+    <div class="status">
+      <svg viewBox="0 0 28 24" aria-hidden="true">
+        <path d="M5 3 24 22M9.5 4A8 8 0 0 1 21 9a5.5 5.5 0 0 1 4 9M20 20H7a6 6 0 0 1-.5-12 8 8 0 0 1 1-2"/>
+      </svg>
+      <span>Offline<span class="desktop"> · Synthetic only</span></span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Study builder</h1><p>Combine LF Energy projects and export a synthetic study.</p></div>
+    <label class="preset">Preset<select id="preset"></select></label>
+  </div>
+  <noscript>Enable JavaScript in this local file to edit the study, or use python3 -m lfe template.</noscript>
+  <div class="mobile tabs" role="tablist" aria-label="Study builder">
+    <button type="button" role="tab" aria-controls="directory" aria-selected="true" id="projects-tab">
+      Projects <span class="count" data-found></span>
+    </button>
+    <button type="button" role="tab" aria-controls="inspector" aria-selected="false" id="study-tab" tabindex="-1">
+      Your study <span class="count" data-selected></span>
+    </button>
+  </div>
+  <div class="workspace">
+    <section id="directory" class="active" aria-labelledby="project-title">
+      <div class="finder">
+        <h2 id="project-title" class="desktop">Projects <span class="count" data-found></span></h2>
+        <div class="filters">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.3" cy="10.3" r="7.1"/><path d="m16 16 5 5"/></svg>
+            <input id="search" aria-label="Search projects" type="search" placeholder="Search projects" autocomplete="off">
+          </label>
+          <select id="scope" aria-label="Project type"><option value="">All types</option></select>
+        </div>
+        <button class="link" type="button" id="all">Select all</button>
+      </div>
+      <ul id="catalog"></ul>
+      <p class="empty" id="nothing" hidden>No projects match. Change the search or type filter.</p>
+    </section>
+    <section id="inspector" aria-labelledby="study-title">
+      <div class="line">
+        <h2 id="study-title">Your study <span class="count" data-selected></span></h2>
+        <button class="link" type="button" id="clear">Clear</button>
+      </div>
+      <ol id="flow" aria-label="Execution order"></ol>
+      <p class="empty" id="start" hidden>Choose a project or preset to build your study.</p>
+      <div id="editor">
+        <div class="line">
+          <h2>Study inputs</h2>
+          <button class="link" id="reset" type="button">Reset</button>
+        </div>
+        <div id="fields"></div>
+        <p id="error" role="alert" hidden></p>
+      </div>
+      <button id="download" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>
+        Download study
+      </button>
+      <button id="view" type="button" disabled aria-haspopup="dialog">
+        <svg viewBox="0 0 26 22" aria-hidden="true"><path d="m7 5-6 6 6 6m12-12 6 6-6 6M16 2l-6 18"/></svg>
+        View JSON
+      </button>
+      <details id="images">
+        <summary>Offline images <span id="storage"></span></summary>
+        <label for="platform">Image output
+          <select id="platform">
+            <option value="arm64">ARM64</option>
+            <option value="amd64">AMD64</option>
+            <option value="both">Both in one archive</option>
+          </select>
+        </label>
+        <p id="restore-size"></p>
+        <p>Place projects.tar and study.json in the mog-study folder in your home directory. Run this command from a trusted MOG checkout with Python 3.10 or newer. It checks all 42 projects before writing the selection.</p>
+        <code id="restore-command"></code>
+      </details>
+      <details id="schedule">
+        <summary>Kubernetes preview <span id="batch-count"></span></summary>
+        <label for="parallelism">Max concurrent Jobs <select id="parallelism"></select></label>
+        <p>Each group waits for the previous results. Totals show requested CPU and memory.</p>
+        <ol id="batches" aria-label="Kubernetes groups"></ol>
+        <p>Concurrency is separate from study inputs. Save study.json in the mog-study folder in your home directory to check the groups.</p>
+        <code id="batch-command"></code>
+      </details>
+    </section>
+  </div>
+  <span id="feedback" class="sr-only" role="status"></span>
+</main>
+<dialog aria-labelledby="preview-title" id="preview">
+  <div class="line">
+    <h2 id="preview-title">Study JSON</h2>
+    <button class="link" type="button" id="close">Close</button>
+  </div>
+  <pre id="json"></pre>
+</dialog>
+<script>{{JS}}</script>
+</body>
+</html>

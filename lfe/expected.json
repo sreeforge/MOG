@@ -1,0 +1,738 @@
+{
+  "ainetus": {
+    "drop": 20.0,
+    "reference": 100.0,
+    "relative": 0.2,
+    "shifted": 80.0,
+    "standard_error": 6.45497224,
+    "zero_reference": null
+  },
+  "arras": {
+    "idle": {
+      "current_a": 0.0,
+      "line_loss_w": 0.0,
+      "load_var": 0.0,
+      "load_w": 0.0,
+      "receiving_v": 10000.0,
+      "sending_v": 10000.0
+    },
+    "loaded": {
+      "current_a": 111.892,
+      "line_loss_w": 15023.808,
+      "load_var": 650000.0,
+      "load_w": 1800000.0,
+      "receiving_v": 9874.811,
+      "sending_v": 9967.512
+    }
+  },
+  "assetlife": {
+    "age_years": [
+      0.0,
+      10.0,
+      20.0,
+      30.0
+    ],
+    "conditional_failure_10_to_20": 0.52763345,
+    "median_years": 16.651092,
+    "survival": [
+      1.0,
+      0.77880078,
+      0.36787944,
+      0.10539922
+    ]
+  },
+  "battery-data-alliance": {
+    "duration_s": 120,
+    "missing_current_refused": true,
+    "required_columns": [
+      "Current / A",
+      "Test Time / s",
+      "Voltage / V"
+    ],
+    "samples": 3
+  },
+  "cds-customer-data": {
+    "energy_kwh": 1800.0,
+    "interval_s": 900,
+    "missing_interval_refused": true,
+    "readings_kwh": [
+      420.0,
+      450.0,
+      480.0,
+      450.0
+    ]
+  },
+  "cds-power-systems-data": {
+    "duration_s": 3600,
+    "energy_kwh": 1800.0,
+    "mean_w": 1800000.0,
+    "missing_zone_refused": true
+  },
+  "cds-registration": {
+    "capabilities": [
+      "coverage"
+    ],
+    "missing_coverage_refused": true,
+    "required": [
+      "capabilities",
+      "cds_metadata_url",
+      "cds_metadata_version",
+      "created",
+      "description",
+      "documentation",
+      "name",
+      "support",
+      "updated",
+      "website"
+    ],
+    "version": "v1"
+  },
+  "citrineos": {
+    "constant_hour_kwh": 1.8,
+    "invalid_value_refused": true,
+    "message": "MeterValues",
+    "ocpp": "2.0.1",
+    "request": {
+      "evseId": 1,
+      "meterValue": [
+        {
+          "sampledValue": [
+            {
+              "measurand": "Power.Active.Import",
+              "unitOfMeasure": {
+                "unit": "W"
+              },
+              "value": 1800.0
+            }
+          ],
+          "timestamp": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "citylearn": {
+    "energy_kwh": [
+      6000,
+      4000,
+      12000,
+      16000,
+      8000,
+      4000,
+      6000
+    ],
+    "lossy_cycle_kwh": [
+      6000,
+      6900,
+      6000
+    ],
+    "power_kw": [
+      -2000,
+      8000,
+      4000,
+      -8000,
+      -4000,
+      2000
+    ]
+  },
+  "compas": {
+    "edition": "2007B4",
+    "nominal_v": 10000,
+    "substations": 1,
+    "wrong_multiplier_refused": true,
+    "wrong_release_refused": true,
+    "xpath_rules": 2
+  },
+  "covxtreme": {
+    "empirical": [
+      0,
+      0.25,
+      0.25,
+      0.75,
+      1
+    ],
+    "singleton": [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "threshold_a": [
+      89,
+      96,
+      110,
+      120,
+      153
+    ],
+    "weighted": [
+      0,
+      0.1,
+      0.1,
+      0.8,
+      1
+    ]
+  },
+  "cupid": {
+    "load_var": 650000,
+    "load_w": 1800000,
+    "namespace": "urn:ieee:std:2030.5:ns"
+  },
+  "data-services": {
+    "api": {
+      "audit_failure_rollback": true,
+      "clean_shutdown": true,
+      "commit_failure_rollback": true,
+      "concurrency": 4,
+      "cross_instance_revocation": true,
+      "distinct_receipts": 1,
+      "excess_grants_refused": 7,
+      "idle_and_absolute_expiry": true,
+      "libpq": 180007,
+      "old_schema_refused": true,
+      "retry_after_restart": true,
+      "stale_snapshot_refused": true,
+      "tenant_isolation": true,
+      "unix_socket_only": true
+    },
+    "journal": {
+      "backends": [
+        "sqlite",
+        "postgres"
+      ],
+      "broker": "kafka",
+      "clean_shutdown": true,
+      "consumer_offsets_verified": true,
+      "deliveries": 4,
+      "events": 2,
+      "measurement_rows_verified": true,
+      "postgres_restart": true,
+      "redelivery_deduplicated": true,
+      "replayed_deliveries": 4,
+      "sqlite_reopen": true,
+      "topic": "mog.lfe.synthetic.v1"
+    }
+  },
+  "dynawo": {
+    "benchmark": {
+      "final_excitation_pu": 1.049566,
+      "final_voltage_pu": 1.049998,
+      "peak_voltage_pu": 1.057152,
+      "points": 327,
+      "seconds": 2.0
+    },
+    "frequency_hz": [
+      50.0,
+      49.9,
+      50.0
+    ],
+    "missing_time_refused": true,
+    "seconds": [
+      0.0,
+      1.0,
+      2.0
+    ],
+    "voltage_v": [
+      10000.0,
+      9900.0,
+      10000.0
+    ]
+  },
+  "energnn": {
+    "addresses": 3,
+    "branch_r_ohm": [
+      [
+        0.12,
+        0.4
+      ],
+      [
+        0.12,
+        0.6
+      ]
+    ],
+    "graphs": 2
+  },
+  "everest": {
+    "message": "MeterValues",
+    "missing_id_refused": true,
+    "ocpp": "2.0.1",
+    "request": {
+      "evseId": 1,
+      "meterValue": [
+        {
+          "sampledValue": [
+            {
+              "measurand": "Power.Active.Import",
+              "unitOfMeasure": {
+                "unit": "W"
+              },
+              "value": 1800.0
+            }
+          ],
+          "timestamp": "2025-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "fidopower": {
+    "branches": 4,
+    "buses": 4,
+    "demand_mw": 500.0,
+    "generation_mw": 504.80908,
+    "losses_mw": 4.80908
+  },
+  "flexmeasures": {
+    "imported": {
+      "cases": [
+        "constrained",
+        "headroom",
+        "low-supply"
+      ],
+      "clean_shutdown": true,
+      "csv_roundtrip_after_restart": true,
+      "default_resample_refused": true,
+      "event_resolution_minutes": 60,
+      "flexmeasures": "1.2.2",
+      "records": 9,
+      "sensor_count": 3,
+      "source_count": 3,
+      "timely_beliefs": "5.0.2",
+      "timezone": "UTC",
+      "unit": "kW",
+      "unix_socket_only": true
+    },
+    "optimization": {
+      "backends": [
+        "highspy",
+        "appsi_highs"
+      ],
+      "clean_shutdown": true,
+      "infeasible_refused": true,
+      "interval_minutes": 60,
+      "matched_after_restart": true,
+      "prices_eur_per_mwh": [
+        100,
+        10,
+        20,
+        120,
+        90,
+        40
+      ],
+      "recorded_beliefs": 0,
+      "relaxed_shortfall_kwh": 2000,
+      "schedules": [
+        {
+          "energy_kwh": [
+            6000,
+            4000,
+            12000,
+            16000,
+            8000,
+            4000,
+            6000
+          ],
+          "lower_bound_eur": -1280,
+          "net_cost_eur": -1280,
+          "power_kw": [
+            -2000,
+            8000,
+            4000,
+            -8000,
+            -4000,
+            2000
+          ],
+          "reserve_kwh": 4000
+        },
+        {
+          "energy_kwh": [
+            6000,
+            6000,
+            14000,
+            16000,
+            8000,
+            6000,
+            6000
+          ],
+          "lower_bound_eur": -1020,
+          "net_cost_eur": -1020,
+          "power_kw": [
+            0,
+            8000,
+            2000,
+            -8000,
+            -2000,
+            0
+          ],
+          "reserve_kwh": 6000
+        }
+      ],
+      "utc_start": "2030-01-15T17:00:00+00:00"
+    },
+    "postgresql": "17.12"
+  },
+  "geisa": {
+    "current_a": 7.5,
+    "invalid_phase_refused": true,
+    "power_w": 1800.0,
+    "voltage_v": 240.0
+  },
+  "grid-vantage": {
+    "connected": [
+      [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    ],
+    "directed_agreement": true,
+    "original_lines": 3,
+    "phases": 3,
+    "remaining_lines": 2,
+    "separated": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "C",
+        "D"
+      ]
+    ]
+  },
+  "grid2op": {
+    "branches": 20,
+    "step": 1,
+    "storage_units": 2,
+    "substations": 14,
+    "total_demand_mw": 258.3
+  },
+  "hyphae": {
+    "demand_wh": 1400.0,
+    "final_rsoc_percent": [
+      51.94,
+      54.31
+    ],
+    "negative_controls": 5,
+    "pv_wh": 2500.0,
+    "step_seconds": 900,
+    "ticks": 8,
+    "units": 2
+  },
+  "hyphae-apis": {
+    "cache_replay_wh": 1125,
+    "complete_wh": 1125,
+    "freshness": "unknown",
+    "java": "11.0.33.1+1",
+    "mode": "synthetic",
+    "native_services_tested": true,
+    "operational_authority": false,
+    "recovered_wh": 1250,
+    "rejected_inventories": 3,
+    "services": [
+      "DataCollection",
+      "DataResponding",
+      "EmulatorEmulator"
+    ],
+    "status": "matched",
+    "unit_count": 2,
+    "vertx": "3.7.1"
+  },
+  "node-collective": {
+    "amounts": 1,
+    "authorities": 1,
+    "authority_level": "UtilityServiceProvider",
+    "geographies": 1,
+    "incentives": 1,
+    "missing_administrator_refused": true,
+    "programs": 1,
+    "rejected_examples": 7,
+    "required_tables": 5
+  },
+  "opendsm": {
+    "cvrmse": 0.01756821,
+    "hours": 48,
+    "missing_observation_flagged": true,
+    "rmse_kwh": 7.90569415
+  },
+  "opengridfm": {
+    "injection_var": 661267.856,
+    "injection_w": 1815023.808,
+    "line_loss_var": 11267.856,
+    "line_loss_w": 15023.808,
+    "load_var": 650000.0,
+    "load_w": 1800000.0
+  },
+  "openleadr": {
+    "acknowledgement": "oadrResponse",
+    "distribution": "oadrDistributeEvent",
+    "message": "oadrRequestEvent",
+    "opted": "optOut",
+    "remaining": 0,
+    "reply_limit": 2,
+    "response_code": 200,
+    "stale_response_refused": true,
+    "status": "cancelled",
+    "version": "2.0b"
+  },
+  "openstef": {
+    "forecast_kwh": [
+      450.0,
+      450.0,
+      450.0,
+      450.0
+    ],
+    "history_points": 192,
+    "interval_s": 900,
+    "interval_start_epoch": 1735689600
+  },
+  "opensynth": {
+    "correlations": {
+      "half": -1.0,
+      "hour": 1.0,
+      "quarter": 0.0
+    },
+    "interval_s": 900,
+    "readings_kwh": [
+      420.0,
+      450.0,
+      480.0,
+      450.0
+    ],
+    "samples": 48
+  },
+  "operatorfabric": {
+    "expiry_offset_s": 2700,
+    "next_offset_s": [
+      900,
+      900,
+      1800,
+      2700,
+      null
+    ],
+    "remaining_after_delete": 0,
+    "reminder_offset_s": [
+      870,
+      1770,
+      870
+    ]
+  },
+  "ores": {
+    "gain_150_hz": 1.003485,
+    "gain_50_hz": 6e-06,
+    "sample_hz": 1000
+  },
+  "p-swamp": {
+    "columns": 2,
+    "nominal_v": 10000.0,
+    "sample_hz": 50.0,
+    "width_mismatch_refused": true
+  },
+  "power-grid-model": {
+    "idle": {
+      "current_a": 0,
+      "line_loss_w": 0,
+      "load_var": 0,
+      "load_w": 0,
+      "receiving_v": 10000,
+      "sending_v": 10000
+    },
+    "loaded": {
+      "current_a": 111.892,
+      "line_loss_w": 15023.808,
+      "load_var": 650000,
+      "load_w": 1800000.0,
+      "receiving_v": 9874.811,
+      "sending_v": 9967.512
+    }
+  },
+  "powsybl": {
+    "idle": {
+      "current_a": 0.0,
+      "line_loss_w": 0.0,
+      "load_var": 0.0,
+      "load_w": 0.0,
+      "receiving_v": 10000.0,
+      "sending_v": 10000.0
+    },
+    "loaded": {
+      "current_a": 111.892,
+      "line_loss_w": 15023.808,
+      "load_var": 650000.0,
+      "load_w": 1800000.0,
+      "receiving_v": 9874.811,
+      "sending_v": 9967.512
+    }
+  },
+  "rtc-tools": {
+    "prices_eur_per_mwh": [
+      100,
+      10,
+      20,
+      120,
+      90,
+      40
+    ],
+    "schedules": [
+      {
+        "energy_kwh": [
+          6000,
+          4000,
+          12000,
+          16000,
+          8000,
+          4000,
+          6000
+        ],
+        "net_cost_eur": -1280,
+        "power_kw": [
+          -2000,
+          8000,
+          4000,
+          -8000,
+          -4000,
+          2000
+        ],
+        "reserve_kwh": 4000
+      },
+      {
+        "energy_kwh": [
+          6000,
+          6000,
+          14000,
+          16000,
+          8000,
+          6000,
+          6000
+        ],
+        "net_cost_eur": -1020,
+        "power_kw": [
+          0,
+          8000,
+          2000,
+          -8000,
+          -2000,
+          0
+        ],
+        "reserve_kwh": 6000
+      }
+    ]
+  },
+  "rtdip": {
+    "energy_kwh": 1800.0,
+    "interval_s": 900,
+    "interval_start_epoch": 1735689600,
+    "readings_kwh": [
+      420.0,
+      450.0,
+      480.0,
+      450.0
+    ]
+  },
+  "seapath": {
+    "latency_us": [
+      8,
+      10,
+      9,
+      7
+    ],
+    "matched_latency_us": [
+      8,
+      9,
+      7
+    ],
+    "missing_count": 1,
+    "pacing_us": [
+      250,
+      250,
+      250
+    ]
+  },
+  "sef": {
+    "bindings": 1,
+    "energy_kwh": 1800,
+    "invalid_name_refused": true,
+    "partial_answer_refused": true
+  },
+  "shapeshifter": {
+    "first_isp": 5,
+    "isp_count": 2,
+    "max_power": 3000,
+    "min_power": 1000,
+    "missing_id_refused": true,
+    "response_matched": true,
+    "window_minutes": 30
+  },
+  "smart-hems-benchmark": {
+    "forecast_kwh": [
+      450.0,
+      450.0,
+      450.0,
+      450.0
+    ],
+    "mae_kwh": 15.0,
+    "r2": 0.0,
+    "readings_kwh": [
+      420.0,
+      450.0,
+      480.0,
+      450.0
+    ],
+    "rmse_kwh": 21.21320344
+  },
+  "sogno": {
+    "flow": {
+      "current_a": 111.892,
+      "line_loss_w": 15023.808,
+      "load_var": 650000.0,
+      "load_w": 1800000.0,
+      "receiving_v": 9874.811,
+      "sending_v": 9967.512
+    },
+    "line_r_ohm": 0.4,
+    "line_x_ohm": 0.3,
+    "load_var": 650000.0,
+    "load_w": 1800000.0,
+    "nominal_v": 10000.0
+  },
+  "trolie": {
+    "limits": [
+      {
+        "amps": 120
+      },
+      {
+        "mw": 1.8
+      },
+      {
+        "mvar": 0.65
+      },
+      {
+        "voltage-pu-max": 1.05
+      },
+      {
+        "voltage-pu-min": 0.95
+      }
+    ],
+    "refused": 3,
+    "variants": 9
+  },
+  "urpx": {
+    "ambiguous_price_refused": true,
+    "rate_eur_per_mwh": 125,
+    "rejected_start_days": [
+      0,
+      32
+    ],
+    "type": "BillingCycle",
+    "valid_start_days": [
+      1,
+      31
+    ]
+  },
+  "varen": {
+    "midpoint_m": 10.0,
+    "ordinary_midpoint_m": 10.88292,
+    "sag_m": 5.0,
+    "samples": 51,
+    "span_m": 100
+  }
+}

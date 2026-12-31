@@ -1,0 +1,44 @@
+{
+  "id": "rtdip",
+  "inputs": {
+    "annotated-types-0.9.0": {
+      "sha256": "aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0",
+      "size": 13501,
+      "url": "https://files.pythonhosted.org/packages/55/0d/2169574afa94e34f477ceba1e739ae508ddc920b8a54c9e8fa6427054fda/annotated_types-0.9.0-py3-none-any.whl"
+    },
+    "file-4fc4af118ae09c8b-0e82227": {
+      "format": "file",
+      "sha256": "4fc4af118ae09c8b84f8b15a328437ec5e4f484e4a6d2dcae4086a9a4c9f67cd",
+      "size": 1173,
+      "target": "python/rtdip_sdk/data_models/meters/ami_meter.py",
+      "url": "https://raw.githubusercontent.com/rtdip/core/43f14e97a6a2329ce2f62bea449091b2d790afcd/src/sdk/python/rtdip_sdk/data_models/meters/ami_meter.py"
+    },
+    "file-da1a8f330c3eaa0b-fed9b13": {
+      "format": "file",
+      "sha256": "da1a8f330c3eaa0b0b30fbbda0e351f71cd57912d056adc4737e27620d58193d",
+      "size": 1025,
+      "target": "python/rtdip_sdk/data_models/meters/utils/CreateUsageObject.py",
+      "url": "https://raw.githubusercontent.com/rtdip/core/43f14e97a6a2329ce2f62bea449091b2d790afcd/src/sdk/python/rtdip_sdk/data_models/meters/utils/CreateUsageObject.py"
+    },
+    "pydantic-2.14.4": {
+      "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "size": 494865,
+      "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl"
+    },
+    "pydantic-core-2.50.5": {
+      "sha256": "07a62d44515d674d750cfd86b7ce1dd93111be870f378d7c27b37aeb78d0cb4a",
+      "size": 2131910,
+      "url": "https://files.pythonhosted.org/packages/5d/55/02aacb1a5294a227e44dfba6ae921d1ffe3fd296fad6caceef3ec685d10f/pydantic_core-2.50.5-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    "typing-extensions-4.16.0": {
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "size": 45571,
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+    },
+    "typing-inspection-0.4.5": {
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "size": 14874,
+      "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl"
+    }
+  }
+}

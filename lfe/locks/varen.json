@@ -1,0 +1,17 @@
+{
+  "id": "varen",
+  "inputs": {
+    "file-ed61519256292ebb-1790983": {
+      "format": "file",
+      "sha256": "ed61519256292ebbfa19573e165f857c67e7d232a62c7d726697ec3b53b6838f",
+      "size": 1989,
+      "target": "python/fitting.py",
+      "url": "https://raw.githubusercontent.com/varen-project/varen/b28ee8f3e83bb5d7048a8a7af95d947b1090123c/src/med_algo/fitting.py"
+    },
+    "numpy-2.4.2": {
+      "sha256": "6d82351358ffbcdcd7b686b90742a9b86632d6c1c051016484fa0b326a0a1548",
+      "size": 15663067,
+      "url": "https://files.pythonhosted.org/packages/b1/91/b97fdfd12dc75b02c44e26c6638241cc004d4079a0321a69c62f51470c4c/numpy-2.4.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  }
+}

@@ -75,6 +75,10 @@ python3 -B -S -m capacity study constrained | python3 -B -S -m exchange flexmeas
 
 The first command emits the same input as [the electrical worker](electrical.md). Choose `idle` or `loaded`. Run the separate native solver check to validate a calculation. The second command recomputes a [transfer report](transfer.md) before exporting one CSV metric. Choose `demand_kw`, `deliverable_upper_kw` or `shortfall_lower_kw`. Use a separate hourly kW sensor per metric and a separate source per scenario. The [native FlexMeasures check](native-exchange.md#flexmeasures) verified all nine combinations with resampling disabled.
 
+## Study samples
+
+The [LF Energy study coordinator](lfe.md#exchange-synthetic-samples) also exchanges bounded JSON samples, including RTDIP and CDS meter readings, OCPP measurements and the Power Grid Model input for a verified study.
+
 ## Add a project
 
 Implement an in-memory converter and register an explicit name, project, direction, input format, output format and any fixed choices in `ADAPTERS`. Keep native dependencies in the project's separate qualification path. Include a small invented example, a versioned format, unit and time conventions, and [tests](../tests/test_exchange.py) for both successful conversion and rejected inputs. Verify each project against its own reference files or runtime before claiming compatibility.
