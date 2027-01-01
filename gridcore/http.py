@@ -116,7 +116,7 @@ class Handler:
         state = self.state
         h11 = self.h11
         conn = h11.Connection(h11.SERVER, max_incomplete_event_size=MAX_HEADERS)
-        admitted = False
+        admitted = overloaded = False
         status = 503
         try:
             try:
@@ -129,7 +129,7 @@ class Handler:
                 if not state.ready():
                     raise Refused(503)
                 if state.active >= MAX_ACTIVE:
-                    state.overloaded += 1
+                    overloaded = True
                     raise Refused(503)
                 state.active += 1
                 admitted = True
@@ -157,7 +157,7 @@ class Handler:
         finally:
             if admitted:
                 state.active -= 1
-            state.record(status, time.monotonic() - start)
+            state.record(status, time.monotonic() - start, overloaded=overloaded)
             writer.close()
             try:
                 await asyncio.wait_for(writer.wait_closed(), timeout=2)

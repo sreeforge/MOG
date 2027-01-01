@@ -5,28 +5,14 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
-from contingency import continuity, model
 from contingency.deploy import pinned_digest
-from energy import study
 from lfe import bases, catalog, layers, oci, supply
-from lfe.catalog import ROOT, encode, require, sha
+from lfe.catalog import encode, require, sha
+from .inventory import FILES, application
 from .settings import unique_flags
 
 ENTRY = ["/usr/local/bin/python3", "-I", "-B", "-S", "/opt/mog/gridcore/entry.py"]
 MODES = ("sqlite", "postgres")
-FILES = tuple(sorted(set(model.FILES) | set(continuity.FILES) | set(study.SOURCES) | {
-    "capacity/api.py", "capacity/store.py", "capacity/index.html", "capacity/style.css",
-    "capacity/app.js", "energy/alternatives.py", "energy/api.py", "energy/app.js",
-    "energy/editor.js", "energy/evidence.py", "energy/examples.py", "energy/index.html",
-    "energy/optimization.py", "energy/records.py", "energy/recovery.py", "energy/report.py",
-    "energy/results.js", "energy/schema.py", "energy/storage.py", "energy/style.css",
-    "energy/ui.js", "gridcore/__init__.py", "gridcore/__main__.py", "gridcore/changes.py",
-    "gridcore/http.py", "gridcore/entry.py", "gridcore/local.py", "gridcore/metrics.py",
-    "gridcore/reconcile.py", "gridcore/server.py",
-    "gridcore/settings.py", "gridcore/workspace.py", "lfe/layers.py", "markets/__init__.py",
-    "markets/clock.json", "postgres/__init__.py", "postgres/backend.py", "review/__init__.py",
-    "review/lineage.py", "review/readers.py",
-}))
 
 
 def wheels(arch, mode):
@@ -41,14 +27,6 @@ def wheels(arch, mode):
         for name in names:
             result[name] = available[name]
     return result
-
-
-def application(files=FILES):
-    for name in files:
-        path = ROOT / name
-        require(path.is_file() and path.resolve() == path and path.is_relative_to(ROOT),
-                "untrusted-program")
-        yield name, path.read_bytes()
 
 
 def _pack(cache, output, arch, project, runtime, files, pins, *, database=False):

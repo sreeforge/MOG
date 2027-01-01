@@ -193,6 +193,7 @@ def exercise():
 
         invoke("init", *cfg)
         cases = "/v1/energy/cases"
+        instances = set()
         for attempt in range(3):
             if attempt == 2:
                 backup = str(root / "backup.db")
@@ -212,8 +213,27 @@ def exercise():
             try:
                 wait_ready(run, process)
                 invoke("probe", "ready", "--runtime", str(run))
+                first = decode(invoke("probe", "sample", "--runtime", str(run)).stdout, 2048)
+                require(first["revision"] == server.metrics.SAMPLE
+                        and first["settings_sha256"] == cfg[3]
+                        and first["code_sha256"] == server.inventory.fingerprint()
+                        and first["instance"] not in instances and first["status"]["ready"]
+                        and first["status"]["requests"] == sum(first["success_bins"]) == 0,
+                        "process-sample")
+                instances.add(first["instance"])
                 if attempt == 0:
                     saved, previous, page = test(root, run)
+                    raw = invoke("probe", "sample", "--runtime", str(run)).stdout
+                    final = decode(raw, 2048)
+                    totals = final["status"]
+                    require(first["instance"] == final["instance"] and totals["draining"]
+                            and final["uptime_ms"] > first["uptime_ms"]
+                            and totals["overloaded"] == 1 and totals["storage_failures"] >= 1
+                            and totals["requests"] == sum(final["success_bins"])
+                            + totals["client_errors"] + totals["server_errors"]
+                            and all(word not in raw for word in
+                                    (b"author", b"viewer", b"cookie", b"/v1/", b"example.invalid")),
+                            "private-sample")
                     telemetry = invoke("probe", "prometheus", "--runtime", str(run)).stdout
                     require(b"mog_service_ready 0\n" in telemetry
                             and b"mog_service_draining 1\n" in telemetry
@@ -244,7 +264,7 @@ def exercise():
                         "shutdown-or-log")
     require(not root.exists(), "temporary-material")
     return dict(status="matched", mutual_tls=True, browser_tested=False, offline_loopback=True,
-                postgres=False, cookie_binding=True, drain=True, restart=True, secrets_removed=True,
+                postgres=False, private_samples=True, cookie_binding=True, drain=True, restart=True, secrets_removed=True,
                 readiness_recovered=True, bounded_admission=True, leaf_rotation=True,
                 restored_retry=True, old_cookie_refused=True, cursor_recovered=True)
 

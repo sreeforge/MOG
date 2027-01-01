@@ -18,6 +18,7 @@ def parser():
         return actions.add_parser(name, allow_abbrev=False)
 
     command("version")
+    command("inventory")
     info = command("settings")
     info.add_argument("--bundle", required=True, type=Path)
     for name in ("baseline", "reconcile"):
@@ -40,7 +41,7 @@ def parser():
             cmd.add_argument("--runtime", required=True, type=Path)
             cmd.add_argument("--inside-container", action="store_true")
     probe = command("probe")
-    probe.add_argument("kind", choices=("live", "ready", "metrics", "prometheus", "drain"))
+    probe.add_argument("kind", choices=("live", "ready", "metrics", "sample", "prometheus", "drain"))
     probe.add_argument("--runtime", required=True, type=Path)
     consume = command("consume")
     consume.add_argument("--stream", required=True)
@@ -100,6 +101,11 @@ def execute(opts):
         return dict(revision=doc["revision"], settings_sha256=sha(encode(doc)),
                     stream=changes.stream_id(doc["tenant"], doc["generation"]),
                     backend=doc["backend"], credentials_checked=False, operational_authority=False)
+    if opts.action == "inventory":
+        from . import inventory
+
+        return dict(revision="mog.service-code/v1", code_sha256=inventory.fingerprint(),
+                    authenticated=False, operational_authority=False)
     if opts.action == "version":
         return dict(revision="mog.private-service/v1", settings=settings.REVISION,
                     feed=changes.REVISION, mode="synthetic", operational_authority=False)

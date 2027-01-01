@@ -16,6 +16,25 @@ from postgres import qualification as lab
 from . import qualification, server, settings, transport_lab as tls
 
 
+def check_samples(before, lost, restored, settings_pin):
+    """A healthy endpoint after the retry must retain the interruption in its counters."""
+    same = ("instance", "settings_sha256", "code_sha256")
+    storage = dict(backend="postgres", standby_required=True)
+    require(before["settings_sha256"] == settings_pin
+            and before["code_sha256"] == server.inventory.fingerprint()
+            and all(before[k] == lost[k] == restored[k] for k in same), "changed-service")
+    start, outage, end = (sample["status"] for sample in (before, lost, restored))
+    require(start["ready"] and not outage["ready"] and end["ready"]
+            and start["storage"] == end["storage"] == storage
+            and start["storage_failures"] < outage["storage_failures"] <= end["storage_failures"],
+            "storage-history")
+    # One 503 without a writer, one 503 without a standby, one successful retry.
+    require(end["requests"] - start["requests"] == 3
+            and end["server_errors"] - start["server_errors"] == 2
+            and sum(restored["success_bins"]) - sum(before["success_bins"]) == 1,
+            "request-history")
+
+
 def exercise():
     require(sys.platform == "linux" and os.geteuid() == 65532
             and os.listdir("/sys/class/net") == ["lo"], "isolated-guest-required")
@@ -167,10 +186,12 @@ password_encryption='scram-sha-256'
                     baseline = evidence()
                     require(baseline["sessions"] > 0 and not baseline["matched"], "baseline")
                     flushed()
+                    before = server.probe(run, "sample")
                 # The old process and socket are gone. No attempt to promote an unfenced writer.
                 begin = time.monotonic()
                 require(tls.hit(root, "author", route, request, user)[0] == 503
                         and not server.probe(run, "live")["ready"], "loss-of-writer")
+                lost = server.probe(run, "sample")
                 ctl(replica, "promote")
                 with local("owner", 5433) as db:
                     require(db.execute("SELECT pg_is_in_recovery()").fetchone() == (False,), "promotion")
@@ -200,6 +221,7 @@ password_encryption='scram-sha-256'
                     flushed()
                     with local("owner") as db:
                         require(qualification.count(db)[:2] == (1, 1), "duplicate")
+                    check_samples(before, lost, server.probe(run, "sample"), sha(encode(doc)))
                     # A distinct restore workflow must invalidate sessions before comparing receipts.
                     server.probe(run, "drain")
                     after = evidence()
@@ -222,7 +244,7 @@ password_encryption='scram-sha-256'
                 rebuilt_standby=True, absent_sender_refused=True,
                 checked_base_backup=True, application_tls=True, database_tls=True, fenced=True,
                 observed_interruption_s=elapsed, same_session=True, committed_cases=1, revisions=1,
-                rows_preserved=True, restore_cli=True, automatic_failover=False,
+                rows_preserved=True, restore_cli=True, private_samples=True, automatic_failover=False,
                 cluster_tested=False, operational_authority=False)
 
 

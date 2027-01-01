@@ -1,6 +1,10 @@
 """Fixed, aggregate-only Prometheus text for a private, local collector."""
 from lfe.catalog import require
 
+# Non-cumulative upper bounds for successful responses, plus one overflow bin.
+# These belong to private samples. Keep the original scrape format unchanged.
+SAMPLE = "mog.service-sample/v1"
+BOUNDS_MS = (10, 25, 50, 100, 250, 500, 1000, 2000, 5000)
 GAUGES = (("live", "live"), ("ready", "ready"), ("draining", "draining"),
           ("active", "active_requests"))
 COUNTERS = (("requests", "requests"), ("client_errors", "client_errors"),
