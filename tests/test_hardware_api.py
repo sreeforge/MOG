@@ -7,6 +7,7 @@ from hardware import service
 from hardware.values import MAX_INPUT, digest
 from tests import test_energy_api as fixture
 from tests.test_hardware_import import history
+from tests.test_hardware_series import split
 
 BASE = service.ROOT
 
@@ -87,6 +88,35 @@ class API(unittest.TestCase):
         self.hit(BASE + "replay", doc, 415, CONTENT_TYPE="text/plain")
         self.hit(BASE + "live", {}, 404)
 
+    def test_export_series_uses_analyst_session_and_audits_only_digests(self):
+        exports = split("history")
+        policy = self.hit(BASE+"catalog")[1]["series"]
+        self.assertEqual(policy["revision"], exports["revision"])
+        self.assertIn("history-csv/v1", policy["formats"])
+        self.hit(BASE+"import", exports, 403, HTTP_X_CSRF_TOKEN="")
+        view = self.hit(BASE+"import", exports)[1]
+        self.assertEqual(view["report"]["signals"][0]["alarm_seq"], 2)
+        self.assertEqual(view["record"]["site"]["source_sha256"], digest(exports))
+        self.assertEqual(view, self.hit(BASE+"replay", view["record"])[1])
+        events = self.sql("SELECT tenant,actor,event FROM audit WHERE event LIKE 'hardware-import.%'")
+        self.assertEqual(events, [("north", "author", "hardware-import."+view["report_sha256"])])
+        self.assertNotIn("Temp", str(events))
+        exports["windows"].reverse()
+        self.hit(BASE+"import", exports, 422)
+        self.login("viewer")
+        self.hit(BASE+"import", split("history"), 403)
+
+    def test_history_without_bound_is_unusable_and_retains_reading(self):
+        doc = history("sample,good,82")
+        del doc["clock_error_ms"]
+        view = self.hit(BASE+"import", doc)[1]
+        signal, = view["report"]["signals"]
+        self.assertEqual(signal["latest"]["milli"], 82000)
+        self.assertFalse(signal["usable"])
+        self.assertEqual(signal["state"], "clock-unverified")
+        self.assertFalse(view["report"]["proposals"])
+        self.hit(BASE+"import", dict(doc, clock_error_ms=0), 422)
+
     def test_studies_replay_only_in_actor_tenant(self):
         path, value = self.create()
         use = dict(id=value["id"], head=value["brief"]["head"], end=None)
@@ -135,12 +165,29 @@ class API(unittest.TestCase):
         self.hit(BASE+"import", event("000750"), 422)
         self.hit(BASE+"import", event(), 403, HTTP_X_CSRF_TOKEN="")
 
+    def test_water_station_replays_selected_values_and_refuses_address_drift(self):
+        view = self.hit(BASE+"examples/water")[1]
+        depth, pressure = view["report"]["signals"]
+        self.assertEqual([s["milli"] for s in depth["history"]], [3900, 4125])
+        self.assertTrue(depth["usable"])
+        self.assertEqual([s["milli"] for s in pressure["history"]], [123400, None])
+        self.assertEqual(pressure["state"], "bad")
+        self.assertFalse(pressure["usable"])
+        self.assertEqual(view["report"]["proposals"], [])
+        sensors = [a["ports"][0] for a in view["report"]["inventory"] if a["ports"]]
+        self.assertIn("register-block/v1", sensors[0]["candidates"])
+        self.assertIn("serial-group/v1", sensors[1]["candidates"])
+        doc = view["record"]["site"]
+        self.assertEqual(view, self.hit(BASE+"replay", view["record"])[1])
+        doc["points"][1]["map"]["layout"][-1] += 1
+        self.hit(BASE+"replay", view["record"], 422)
+
     def test_allowlisted_walkthroughs_use_real_readers(self):
         from gridcore.inventory import FILES
         from hardware import training
         directory = self.hit(BASE+"catalog")[1]
-        self.assertEqual(set(directory["imports"]),
-                         {lesson["format"] for lesson in directory["lessons"] if lesson["id"] != "exchange"})
+        formats = {lesson["format"] for lesson in directory["lessons"]}
+        self.assertEqual(set(directory["imports"]), formats - {directory["revision"]})
         self.assertTrue(set(training.FILES) <= set(FILES))
         for lesson in directory["lessons"]:
             self.assertFalse(lesson["writes"] or lesson["transport"] or lesson["hardware_tested"])

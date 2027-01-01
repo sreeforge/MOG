@@ -1,5 +1,6 @@
 {
   "revision": "mog.hardware-import/v1",
+  "clock_error_ms": 100,
   "format": "history-csv/v1",
   "id": "Lab",
   "name": "Training feeder",

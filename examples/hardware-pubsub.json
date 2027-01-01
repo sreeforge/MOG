@@ -1,5 +1,6 @@
 {
   "revision": "mog.hardware-import/v1",
+  "clock_error_ms": 100,
   "format": "ua-pubsub/v1",
   "id": "Bench",
   "name": "Training cooling station",

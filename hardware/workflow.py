@@ -250,8 +250,11 @@ class Trial:
             for port in asset.get("ports", []):
                 matches = [p for p in self.site.points.values()
                            if p["via"] == name and p["port"] == port["id"]]
-                candidates = sorted(k for k, c in CODECS.items() if (c.protocol, c.version)
-                                    == (port["protocol"], port["version"]))
+                # A protocol name alone cannot identify a grouped layout. Keep older reports stable.
+                bound = {p["codec"] for p in matches}
+                candidates = sorted(k for k, c in CODECS.items()
+                                    if (c.protocol, c.version) == (port["protocol"], port["version"])
+                                    and (not c.explicit_layout or k in bound))
                 ports.append(dict(id=port["id"], candidates=candidates, bound=[p["id"] for p in matches],
                                   fragments=[CODECS[p["codec"]].fragment for p in matches],
                                   support="file-only" if matches else "inventory-only"))

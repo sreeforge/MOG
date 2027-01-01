@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from hardware import __main__ as command, edge, examples as ex, workflow
 from lfe.catalog import decode, encode
+from tests.test_hardware_series import split
 
 
 def fixture(n=0):
@@ -39,6 +40,25 @@ class Edge(unittest.TestCase):
 
     def receive(self, op, body=None):
         return edge.operate(self.receiver, op, body)
+
+    def test_consecutive_history_is_scoped_and_survives_offline_handoff(self):
+        doc = cli(["import"], split("history"))
+        view = cli(["replay"], doc)
+        record = view["record"]
+        with self.assertRaises(ValueError):
+            self.send("enqueue", record)
+        path, inbox = self.root / "export", self.root / "arrival"
+        cfg = edge.config("a"*32, doc["owner"], doc["id"], "observed-export", "outbox", 1)
+        edge.create(path, cfg)
+        edge.create(inbox, dict(cfg, role="inbox"))
+        edge.operate(path, "enqueue", record)
+        packet = edge.operate(path, "next")
+        ack = edge.operate(inbox, "receive", packet)
+        self.assertEqual(edge.operate(inbox, "receive", packet), ack)
+        restored = edge.operate(inbox, "backup")["backup"]["packets"][0]["record"]
+        self.assertEqual(cli(["replay"], restored), view)
+        self.assertEqual(view["report"]["signals"][0]["alarm_seq"], 2)
+        self.assertEqual(restored["site"]["series"]["windows"], doc["series"]["windows"])
 
     def test_dropped_receipt_and_reopen(self):
         doc = fixture()

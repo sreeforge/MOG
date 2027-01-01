@@ -254,8 +254,57 @@ function add(u) {
   });
 }
 
+function sequenceFiles(policy) {
+  const pick=control("file");
+  pick.accept=".json"; pick.multiple=true;
+  const list=el("div",[],"stack");
+  const help=hint("Select 2–"+policy.max_windows+" historian CSV, PI or PubSub import envelopes of one format. "+
+    "Review the order, oldest first. Use the same site, source label, point map and clock bound throughout.");
+  const note=hint("");
+  note.setAttribute("role","status");
+  const body=stack(help,field("Export envelopes",pick),list,note);
+  let files=[];
+  function redraw() {
+    list.replaceChildren();
+    files.forEach((file,i)=>{
+      const item=el("bdi",file.name);
+      const line=stack(el("span",[(i+1)+". ",item]));
+      if (i) line.append(button("Move file "+(i+1)+" earlier",()=>{
+        [files[i-1],files[i]]=[files[i],files[i-1]];
+        redraw();
+        note.textContent="File moved to position "+i+". Check the order before opening.";
+        list.querySelectorAll("button")[Math.max(0,i-2)].focus();
+      },"outline"));
+      list.append(line);
+    });
+  }
+  pick.onchange=()=>{
+    files=Array.from(pick.files);
+    note.textContent="";
+    if (files.length<2 || files.length>policy.max_windows) {
+      files=[]; note.textContent="Select 2–"+policy.max_windows+" export files.";
+    }
+    redraw();
+  };
+  return {body,pick,async read(){
+    if (!files.length) throw new Error("series-count");
+    if (files.reduce((n,f)=>n+f.size,0)>96000) throw new Error("body-size");
+    const raw=[];
+    for (const file of files) {
+      const s=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+      // One complete object per file. Send the original tokens for strict server validation.
+      let doc;
+      try { doc=JSON.parse(s); } catch { throw new Error("invalid-json"); }
+      if (doc?.revision!=="mog.hardware-import/v1") throw new Error("series-window");
+      raw.push(s);
+    }
+    return '{"revision":'+JSON.stringify(policy.revision)+',"windows":['+raw.join(",")+']}';
+  }};
+}
+
 function open(u) {
   const mode=select([["record","Site or replay record (JSON)"],["import","Import envelope (JSON)"],
+    ["series","Consecutive SCADA exports (JSON files)"],
     ["history-csv/v1","SCADA historian (MOG CSV)"],["cim16-pair/v1","CIM16 model pair (JSON)"],["tag-inventory/v1","Ignition tag projection (JSON)"],
     ["ua-pubsub/v1","OPC UA PubSub key frames (JSON)"],["cyclonedx-16/v1","CycloneDX 1.6 inventory (JSON)"],
     ["comtrade-1999/v1","COMTRADE 1999 excerpt (CFG and DAT)"],
@@ -266,6 +315,13 @@ function open(u) {
   const file=control("file");
   file.accept=".json,.csv,.xml,.scl,.icd,.scd";
   const upload=field("Local file",file);
+  const series=sequenceFiles(u.catalog.series);
+  const uncertainty=decimal("",1,86400000,1);
+  uncertainty.required=false;
+  // A replacement file never inherits a bound entered for the previous one.
+  file.onchange=()=>{ uncertainty.value=""; };
+  const clock=stack(field("Clock error bound in ms (blank if unknown)",uncertainty),
+    hint("Use a documented upper bound for the whole export. Without one, good readings remain unverified and cannot raise or clear alarms."));
   const cfg=control("file"), dat=control("file"), offset=text("",6);
   cfg.accept=".cfg"; dat.accept=".dat";
   offset.placeholder="±HH:MM";
@@ -296,10 +352,13 @@ function open(u) {
   mode.onchange=()=>{
     const v=mode.value;
     $("dialog-message").textContent="";
+    uncertainty.value="";
+    clock.hidden=uncertainty.disabled=!u.catalog.series.formats.includes(v);
+    series.body.hidden=series.pick.disabled=v!=="series";
     pair.hidden=cfg.disabled=dat.disabled=offset.disabled=error.disabled=v!=="comtrade-1999/v1";
     const selected=u.catalog.lessons.find(t=>v==="lesson-"+t.id);
     lesson.textContent=selected?"Invented data · "+selected.goal:"";
-    upload.hidden=file.disabled=!!selected || !pair.hidden || ["new","energy","example"].includes(v);
+    upload.hidden=file.disabled=!!selected || !pair.hidden || ["new","energy","example","series"].includes(v);
     source.hidden=site.disabled=ref.disabled=evaluation.disabled= !v.endsWith("/v1") && v!=="new";
     initial.hidden=name.disabled=v!=="new";
     saved.hidden=end.disabled=v!=="energy";
@@ -308,13 +367,14 @@ function open(u) {
   mode.onchange();
   dialog(u,"Import site","Open site",[
     hint("Use synthetic, redacted data only. Never include site addresses, credentials or personal details."),
-    field("Source",mode),lesson,upload,pair,source,initial,saved,
+    field("Source",mode),lesson,upload,series.body,pair,source,clock,initial,saved,
     hint("Opening replaces the draft in this tab. Export any work you need first.")
   ],async()=>{
     if (!u.discard()) return;
     const type=mode.value;
     if (type.startsWith("lesson-")) return u.load(await u.api("examples/"+type.slice(7)));
     if (type==="example") return u.load(await u.api("example"));
+    if (type==="series") return u.load(await u.api("import",await series.read()));
     if (type==="energy") {
       if (!caseId.value) throw new Error("choose-study");
       const current=await u.workspace("/v1/energy/cases/"+caseId.value);
@@ -322,6 +382,9 @@ function open(u) {
       return u.load(await u.api("study",data));
     }
     const base={id:"Local",owner:"station",name:site.value,reference:ref.value,now:epoch(evaluation)};
+    if (u.catalog.series.formats.includes(type)) {
+      base.clock_error_ms=uncertainty.value===""?null:Number(uncertainty.value);
+    }
     if (type==="new") {
       const a={id:"Asset1",owner:base.owner,kind:kind.value,name:name.value,parent:null,zone:"station",
         source:base.reference,stage:"planned"};

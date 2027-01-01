@@ -48,10 +48,15 @@ def contact(mapping, unit, raw, at):
     return Reading(1000 if flag(raw) == mapping["closed_means_active"] else 0)
 
 
-def _register(mapping, unit):
-    fields(mapping, "function register signed exponent missing", "register-map")
+def _register(mapping, unit, *, block=False):
+    layout = " count offset" if block else ""
+    fields(mapping, "function register signed exponent missing"+layout, "register-map")
     integer(mapping["function"], 3, 4, "read-function")
     integer(mapping["register"], 0, 65535, "register-index")
+    if block:
+        count = integer(mapping["count"], 2, 125, "register-count")
+        integer(mapping["offset"], 0, count-1, "register-offset")
+        require(mapping["register"] + count <= 65536, "register-range")
     flag(mapping["signed"])
     integer(mapping["exponent"], -6, 6, "decimal-exponent")
     if mapping["missing"] is not None:
@@ -74,9 +79,11 @@ def _pdu(raw, mapping, count):
 
 
 def register(mapping, unit, raw, at):
-    word = _pdu(raw, mapping, 1)
-    if word is None:
+    words = _pdu(raw, mapping, mapping.get("count", 1))
+    if words is None:
         return Reading(None, "bad", "read-exception")
+    start = 2 * mapping.get("offset", 0)
+    word = words[start:start+2]
     if int.from_bytes(word, "big") == mapping["missing"]:
         return Reading(None, "bad", "register-sentinel")
     return Reading(milli(int.from_bytes(word, "big", signed=mapping["signed"]), mapping["exponent"]))
@@ -106,9 +113,10 @@ def analog(mapping, unit, raw, at):
     return Reading(milli(value, mapping["exponent"]))
 
 
-def _asdu(mapping, unit, *, serial=False):
+def _asdu(mapping, unit, *, serial=False, group=False):
     lengths = " cause_bytes station_bytes object_bytes" if serial else ""
-    fields(mapping, "station object type exponent"+lengths, "asdu-map")
+    layout = " layout" if group else ""
+    fields(mapping, "station object type exponent"+lengths+layout, "asdu-map")
     if serial:
         integer(mapping["cause_bytes"], 1, 2, "cause-width")
         integer(mapping["station_bytes"], 1, 2, "address-width")
@@ -117,7 +125,13 @@ def _asdu(mapping, unit, *, serial=False):
     common = mapping.get("station_bytes", 2)
     address = mapping.get("object_bytes", 3)
     integer(mapping["station"], 1, (1 << (common*8))-2, "common-address")
-    integer(mapping["object"], 1, (1 << (address*8))-1, "object-address")
+    maximum = (1 << (address*8))-1
+    integer(mapping["object"], 1, maximum, "object-address")
+    if group:
+        addresses = items(mapping["layout"], 24, "asdu-count", 2)
+        for key in addresses:
+            integer(key, 1, maximum, "object-address")
+        require(len(set(addresses)) == len(addresses) and mapping["object"] in addresses, "asdu-layout")
     require(integer(mapping["type"], 1, 13, "asdu-type") in (1, 11, 13), "asdu-type")
     integer(mapping["exponent"], -6, 6, "decimal-exponent")
     if mapping["type"] == 1:
@@ -127,22 +141,29 @@ def _asdu(mapping, unit, *, serial=False):
 
 
 def asdu(mapping, unit, raw, at):
-    """One spontaneous object, no embedded clock. The point must provide capture time."""
+    """One selected spontaneous object, explicit addresses (SQ=0), capture time supplied separately."""
     kind = mapping["type"]
+    addresses = mapping.get("layout", [mapping["object"]])
     common = 2 + mapping.get("cause_bytes", 2)
     obj = common + mapping.get("station_bytes", 2)
-    payload = obj + mapping.get("object_bytes", 3)
-    data = _octets(raw, payload + {1: 1, 11: 3, 13: 5}[kind])
-    require(data[:common] == bytes((kind, 1, 3, 0))[:common], "asdu-header")
-    require(int.from_bytes(data[common:obj], "little") == mapping["station"] and
-            int.from_bytes(data[obj:payload], "little") == mapping["object"], "asdu-binding")
+    width = mapping.get("object_bytes", 3)
+    stride = width + {1: 1, 11: 3, 13: 5}[kind]
+    data = _octets(raw, obj + len(addresses) * stride)
+    require(data[:common] == bytes((kind, len(addresses), 3, 0))[:common], "asdu-header")
+    require(int.from_bytes(data[common:obj], "little") == mapping["station"], "asdu-binding")
+    # Check even the addresses after the selected object before using any value.
+    for index, expected in enumerate(addresses):
+        start = obj + stride * index
+        require(int.from_bytes(data[start:start+width], "little") == expected, "asdu-binding")
+    start = obj + stride * addresses.index(mapping["object"])
+    payload = data[start+width:start+stride]
     if kind == 1:
-        if data[payload] & 0xfe:
+        if payload[0] & 0xfe:
             return Reading(None, "bad", "indication-quality")
-        return Reading(1000 * data[payload])
-    if data[-1]:
+        return Reading(1000 * payload[0])
+    if payload[-1]:
         return Reading(None, "bad", "measurement-quality")
-    value, = struct.unpack("<h" if kind == 11 else "<f", data[payload:-1])
+    value, = struct.unpack("<h" if kind == 11 else "<f", payload[:-1])
     return Reading(milli(value, mapping["exponent"]))
 
 
@@ -151,10 +172,14 @@ CODECS = {
     "loop/v1": Codec("current-loop", "4-20mA", "Linear microamp sample", _loop, loop),
     "contact/v1": Codec("dry-contact", "binary", "Closed-state boolean", _contact, contact),
     "register/v1": Codec("Modbus", "1.1b3", "03/04 response PDU, one word", _register, register),
+    "register-block/v1": Codec("Modbus", "1.1b3", "03/04 response PDU, one mapped word in a block",
+                               lambda m, u: _register(m, u, block=True), register, explicit_layout=True),
     "solar/v1": Codec("SunSpec Modbus", "103", "AC watts and scale pair, 03 PDU", _solar, inverter),
     "dnp-analog/v1": Codec("DNP3", "1815-2012", "Group 30 variation 1 body", _decimal, analog),
     "serial-asdu/v1": Codec("IEC 60870-5-101", "2003+A1:2015", "Mapped spontaneous ASDU, 1/11/13",
                             lambda m, u: _asdu(m, u, serial=True), asdu),
+    "serial-group/v1": Codec("IEC 60870-5-101", "2003+A1:2015", "Mapped group, spontaneous ASDU 1/11/13",
+                             lambda m, u: _asdu(m, u, serial=True, group=True), asdu, explicit_layout=True),
     "asdu/v1": Codec("IEC 60870-5-104", "2006", "Single spontaneous ASDU, 1/11/13", _asdu, asdu),
 }
 

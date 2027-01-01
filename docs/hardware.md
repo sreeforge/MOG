@@ -78,6 +78,13 @@ reports a held interchange value. See **Audit → Site review**, then choose
 **Unmapped port** to locate the fifth. A matching protocol and edition alone
 leave the port inventory-only.
 
+The [water station](../examples/hardware-water.json) has a passive reservoir,
+a pump and two separate instruments. Open **Signals**. The depth rises from
+3.900 to 4.125 m. The first outlet pressure is 123.4 kPa. The next selected
+object carries a quality warning, so the pressure becomes unknown even though
+its neighbors still report good quality. The files, offsets, units, timestamps
+and 100 ms error bounds are invented. No device mapping has been verified.
+
 The review groups evidence for follow-up by asset and owner. Reasons include
 unresolved inspection outcomes, active alarms, unusable readings, changed
 configuration, supplier claims, identity, interfaces and support. One
@@ -102,6 +109,23 @@ Each [import](../hardware/onboard.py) uses `mog.hardware-import/v1` with
 `format`, `id`, `name`, `owner`, `reference`, `now` and `data`.
 Preserve the original sanitized envelope alongside the site. Its canonical
 JSON digest travels with the result. No remote reference is resolved.
+
+**Clock evidence for imported telemetry.** The historian CSV, PI snapshot
+and PubSub formats accept a top-level `clock_error_ms` on the envelope. Use
+a documented upper bound for uncertainty between source and evaluation
+clocks, rounded up to a whole millisecond (1–86,400,000). With mixed
+instruments, use a bound covering all of them or split the study. Leave it
+absent or null when unknown. Good readings then remain visible in history
+but unusable for freshness or alarm transitions. Bad or uncertain quality
+still applies. Millisecond precision alone says nothing about synchronization.
+
+The three bundled exports explicitly assume 100 ms for illustration. When
+opening one raw file the form starts blank. When opening a complete envelope
+the bound comes from the file. Older converted sites may contain a zero
+introduced by an earlier importer. Their original records still replay as
+declared. Preserve that evidence and reimport the source with a documented
+bound or unknown timing before making comparisons. A newly imported file
+may therefore yield a different receipt and alarm history.
 
 * [Historian](../examples/hardware-history.json) uses `history-csv/v1`. Keep
   the exact header, stable tag metadata, explicit units, source and receipt
@@ -155,6 +179,52 @@ JSON digest travels with the result. No remote reference is resolved.
   and ending Wh. Grid import and battery discharge are positive. Unserved
   power and requested cooling remain distinct from power served. Start
   another window to inspect a different interval range.
+
+### Replay consecutive SCADA exports
+
+To follow a point across files, choose **Consecutive SCADA exports** and
+select 2–8 complete JSON import envelopes. Review the displayed order.
+**Move file earlier** changes the order before submission. The browser sends
+the contents only. **Signals** shows the combined history. **Audit** lists
+the inclusive receipt cutoff, event count and source digest for every file.
+
+Use one format from the three timed exports above. Keep the same site ID,
+name, owner, source label, clock bound, point set, units, lifetimes and alarm
+policy. PubSub also requires the same writer, metadata and ordered field
+map. For each envelope set `now` to a strictly later cutoff. Every receipt
+must follow the previous cutoff and fall at or before its own. Export the
+same tag set in each file. Never invent a sample to fill a hole.
+
+For the CLI or the existing import API use
+`{"revision":"mog.hardware-series/v1","windows":[...]}` with the original
+envelopes in order. This example splits the bundled historian exchange
+after the disconnect. The second file contains a reconnect and an uncertain
+low value. The alarm from sequence 2 remains active across the boundary.
+
+~~~sh
+python3 -IBS - <<'PY' > "$work/series.json"
+import json
+with open("examples/hardware-history.json") as original:
+    site = json.load(original)
+header, *events = site["data"].splitlines()
+first = dict(site, now=site["now"]-88000, data="\n".join([header]+events[:3]))
+last = dict(site, data="\n".join([header]+events[3:]))
+print(json.dumps(dict(revision="mog.hardware-series/v1", windows=[first, last])))
+PY
+python3 -B -S -m hardware import < "$work/series.json" > "$work/joined.json"
+python3 -B -S -m hardware replay < "$work/joined.json" > "$work/combined.json"
+python3 -B -S -m hardware verify < "$work/combined.json"
+~~~
+
+A complete series shares the same size and event limits as one import.
+The [series reader](../hardware/series.py) preserves sequence numbers and
+rechecks all PubSub frames together before replay. Neither file boundaries
+nor retransmission reset freshness, alarms or quarantine. No automatic
+sorting, de-duplication of files or recovery from a writer restart is
+performed. Resolve inconsistent metadata, missing points or overlapping
+windows independently. Starting a separate study drops the previous context.
+Keep all originals, including any chronology you could not reconcile.
+Hashes cannot establish completeness, equipment identity or authenticity.
 
 ### Replay a disturbance
 
@@ -268,6 +338,33 @@ IEC 60870-5-104 ASDUs use a restricted header and single-object mapping.
 SCL inventory is separate from MMS, GOOSE and sampled values. Credentials,
 live subscriptions, write functions and active device discovery are unsupported.
 
+#### Select one measurement from an archived group
+
+Use these readers only with a verified external layout and source time.
+They require an explicit point binding. The catalog marks them with
+`explicit_layout`. A port alone does not advertise them as candidates.
+
+* `register-block/v1` selects one 16-bit word in a Modbus 1.1b3 function
+  03 or 04 response. Map `register` to the zero-based capture start, `count`
+  to 2–125 words and `offset` to 0 through count minus one. The last register
+  must fit 16 bits. The capture must repeat the start and supply exactly
+  those bytes in `pdu`. Compare an optional unsigned `missing` sentinel
+  before interpreting the selected word with `signed` and decimal `exponent`.
+  In the example, the second word at offset 1 is 0x101d in the last sample.
+  At exponent −3 it yields 4.125 m. Do not infer multiword values.
+* `serial-group/v1` takes a restricted IEC 60870-5-101 spontaneous ASDU.
+  Declare the cause, station and object widths in bytes (1–2, 1–2, 1–3),
+  station, type, exponent, ordered `layout` of 2–24 unique explicit addresses
+  and selected `object`. Only types 1, 11 and 13 with SQ=0, cause 3 and
+  zero originator where present are accepted. Every address must match in
+  order. Only the selected object's quality and value are decoded. In the
+  example, object 8 has 1234 counts at exponent −1, then invalid quality.
+  Its neighbors have no independent point bindings.
+* The single-object readers retain their exact length checks. No reader
+  guesses a layout from a longer response. A rejected capture needs review.
+  No request, frame transport, authentication or per-device scaling is
+  inferred. Enter the declared unit exactly, including `m` versus `mm`.
+
 The [interchange readers](../hardware/exchange.py) use local JSON projections.
 These require a trusted process outside MOG to resolve, verify and redact
 the original traffic and context. SHA-256 labels are supplied claims.
@@ -319,7 +416,7 @@ does not take a user or role from a file. Use JSON under `/v1/energy/hardware/`.
 | GET `catalog` | Equipment kinds, exact file readers, flags and import IDs |
 | GET `example` | Fresh invented station and initial report |
 | GET `examples/{id}` | An invented lesson listed in `catalog`, run through its reader |
-| POST `import` | Import envelope |
+| POST `import` | Import envelope or ordered series of timed exports |
 | POST `replay` | Raw site or `mog.hardware-record/v1` |
 | POST `study` | Saved case `id`, current `head` and `end` as a 1-based interval or null |
 | POST `actions` | `record` and `action` with `X-MOG-Head` and `Idempotency-Key` headers |

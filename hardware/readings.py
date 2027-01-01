@@ -20,11 +20,12 @@ class Codec:
     fragment: str
     check: Callable
     read: Callable
+    explicit_layout: bool = False
 
     def describe(self):
         return dict(protocol=self.protocol, version=self.version, fragment=self.fragment,
                     mode="offline-fragment", conformance=False, hardware_tested=False,
-                    writes=False, transport=False)
+                    writes=False, transport=False, explicit_layout=self.explicit_layout)
 
 
 def result(reading, unit, supplied):

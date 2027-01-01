@@ -58,10 +58,14 @@ def vectors():
         "loop/v1": ("C", LOOP, 8000, -25000),
         "contact/v1": ("state", CONTACT, False, 1000),
         "register/v1": ("C", WORD, dict(register=7, pdu="0302ff9c"), -1000),
+        "register-block/v1": ("C", dict(WORD, count=3, offset=1),
+                              dict(register=7, pdu="03068000fee20004"), -2860),
         "solar/v1": ("W", PV, dict(register=20, pdu="030404d2ffff"), 123400),
         "dnp-analog/v1": ("W", dict(exponent=-1), "01f1ffffff", -1500),
         "serial-asdu/v1": ("V", dict(OBJECT, cause_bytes=1, station_bytes=1, object_bytes=2),
                            "0b0103022c01f6ff00", -1000),
+        "serial-group/v1": ("V", dict(OBJECT, cause_bytes=1, station_bytes=1, object_bytes=2,
+                                      layout=[50, 300, 9]), "0b03030232000500802c010d00000900f6ff00", 1300),
         "asdu/v1": ("V", OBJECT, "0b01030002002c0100f6ff00", -1000),
         "cosem/v1": ("Wh", READ, dict(obis=OBIS, data="0600000100"), 2560000),
         "building/v1": ("C", dict(instance=5), dict(instance=5, present_value="443fc00000"), 1500),
@@ -191,6 +195,63 @@ class Codecs(unittest.TestCase):
                 read("asdu/v1", data)
         with self.assertRaises(ValueError):
             read("asdu/v1", "0d01030002002c01000000807f00", dict(OBJECT, type=13))
+
+    def test_selected_word_has_its_own_sign_sentinel_and_span(self):
+        name = "register-block/v1"
+        _, mapping, raw, _ = vectors()[name]
+        self.assertTrue(CODECS[name].describe()["explicit_layout"])
+        self.assertEqual(read(name, mapping=dict(mapping, offset=0)).detail, "register-sentinel")
+        self.assertEqual(read(name, mapping=dict(mapping, offset=2)).milli, 40)
+        self.assertEqual(read(name, dict(raw, pdu="8302")).detail, "read-exception")
+        end = dict(mapping, register=65536-125, count=125, offset=124, function=4)
+        full = dict(register=end["register"], pdu="04fa" + "0000"*124 + "ffff")
+        self.assertEqual(read(name, full, end).milli, -10)
+        with self.assertRaisesRegex(ValueError, "register-range"):
+            read(name, full, dict(end, register=end["register"]+1))
+        for patch in (dict(offset=-1), dict(count=126), dict(offset=3), dict(offset=False),
+                      dict(count=1, offset=0), dict(count=2), dict(register=6)):
+            with self.assertRaises(ValueError):
+                read(name, raw, dict(mapping, **patch))
+        for data in ("03020001", "03028000fee20004", "04068000fee20004", raw["pdu"]+"00"):
+            with self.assertRaises(ValueError):
+                read(name, dict(raw, pdu=data))
+        with self.assertRaisesRegex(ValueError, "object-length"):
+            read("register/v1", raw)
+        with self.assertRaisesRegex(ValueError, "register-map"):
+            read("register/v1", raw, mapping)
+
+    def test_selected_group_checks_every_address_and_only_its_quality(self):
+        name = "serial-group/v1"
+        _, mapping, raw, _ = vectors()[name]
+        self.assertTrue(CODECS[name].describe()["explicit_layout"])
+        self.assertEqual(read(name, mapping=dict(mapping, object=50)).detail, "measurement-quality")
+        self.assertEqual(read(name, mapping=dict(mapping, object=9)).milli, -1000)
+        for layout in ([300], [], [50, 9], [50, 300, 300], [50, 300, 0], [50, 300, 65536],
+                       [True, 300, 9], [[], 300], [50, 300, 10], [300, 50, 9], list(range(1, 26))):
+            with self.assertRaises(ValueError):
+                read(name, raw, dict(mapping, layout=layout))
+        for data in (raw[:2]+"83"+raw[4:], raw[:2]+"02"+raw[4:], raw[:6]+"03"+raw[8:],
+                     raw[:-2], raw+"00", raw.replace("0900", "0a00"), raw.replace("3200", "0900")):
+            with self.assertRaises(ValueError):
+                read(name, data)
+        with self.assertRaisesRegex(ValueError, "object-length"):
+            read("serial-asdu/v1", raw)
+        with self.assertRaisesRegex(ValueError, "asdu-map"):
+            read("serial-asdu/v1", raw, mapping)
+
+    def test_group_types_preserve_per_object_quality_across_widths(self):
+        name = "serial-group/v1"
+        mapping = dict(station=259, object=8, layout=[8, 1], type=1, exponent=0,
+                       cause_bytes=2, station_bytes=2, object_bytes=3)
+        bits = "0102030003010800000101000080"
+        self.assertEqual(read(name, bits, mapping, "state").milli, 1000)
+        self.assertEqual(read(name, bits, dict(mapping, object=1), "state").detail, "indication-quality")
+        mapping.update(type=13, object_bytes=1)
+        values = "0d0203000301080000c03f00010000004080"
+        self.assertEqual(read(name, values, mapping).milli, 1500)
+        self.assertIsNone(read(name, values, dict(mapping, object=1)).milli)
+        with self.assertRaises(ValueError):
+            read(name, values.replace("c03f", "807f"), mapping)
 
     def test_serial_widths_and_station_identity(self):
         name = "serial-asdu/v1"

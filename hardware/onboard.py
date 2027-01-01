@@ -4,9 +4,9 @@ import io
 import re
 
 from lfe.catalog import encode, require
-from . import cim, components, disturbance, examples as ex
+from . import cim, components, disturbance, examples as ex, series
 from .markup import tree
-from .site import Site
+from .site import CODECS, Site
 from .values import (MAX_ASSETS, MAX_INPUT, MAX_POINTS, MAX_SAMPLES, choice, code, digest, fields, flag,
                      integer, items, label, milli, timestamp)
 
@@ -24,11 +24,17 @@ def _asset(doc, key, name, kind, parent=None, **extra):
     return asset
 
 
-def _historian_port(codec):
-    return dict(ex.port(codec, clock="export"), security="unknown")
+def _historian_port(codec, error):
+    # File timestamp precision does not establish synchronization accuracy.
+    reader = CODECS[codec]
+    port = dict(id="signal", link="file", protocol=reader.protocol, version=reader.version,
+                clock="export", security="unknown")
+    if error is not None:
+        port["uncertainty_ms"] = integer(error, 1, 86_400_000, "export-clock-bound")
+    return port
 
 
-def history(doc, data):
+def history(doc, data, *, clock_error_ms=None):
     """Repeated tag metadata must agree exactly. Never interpolate gaps or sort out late data."""
     require(type(data) is str and len(data) <= 60000 and data.isascii() and "\x00" not in data,
             "history-text")
@@ -37,7 +43,7 @@ def history(doc, data):
     except csv.Error:
         raise ValueError("invalid-csv") from None
     require(2 <= len(rows) <= MAX_SAMPLES + 1 and tuple(rows[0]) == COLUMNS, "history-header")
-    _asset(doc, "Historian", "Historian", "historian", ports=[_historian_port("historian/v1")])
+    _asset(doc, "Historian", "Historian", "historian", ports=[_historian_port("historian/v1", clock_error_ms)])
     tags, targets = {}, {}
     for row in rows[1:]:
         require(len(row) == len(COLUMNS), "history-row")
@@ -67,11 +73,11 @@ def history(doc, data):
         doc["samples"].append(event)
 
 
-def snapshots(doc, data):
+def snapshots(doc, data, *, clock_error_ms=None):
     """One explicit out-of-band stream map for previously exported historian samples."""
     fields(data, "tag name unit ttl_ms samples", "stream-snapshot")
     tag = code(data["tag"])
-    _asset(doc, "Historian", "Historian", "historian", ports=[_historian_port("snapshot/v1")])
+    _asset(doc, "Historian", "Historian", "historian", ports=[_historian_port("snapshot/v1", clock_error_ms)])
     doc["points"].append(ex.point(tag, data["name"], "Historian", "snapshot/v1",
                                   data["unit"], dict(tag=tag), ttl=data["ttl_ms"]))
     for row in items(data["samples"], MAX_SAMPLES, "stream-count", 1):
@@ -89,13 +95,13 @@ def _configuration(obj):
     return obj
 
 
-def pubsub(doc, data):
+def pubsub(doc, data, *, clock_error_ms=None):
     """One explicitly mapped OPC UA Part 14 JSON writer. No delta frames or live subscription."""
     fields(data, "publisher writer metadata points frames", "ua-capture")
     publisher = code(data["publisher"], "ua-publisher")
     writer = integer(data["writer"], 1, 65535, "ua-writer")
     version = _configuration(data["metadata"])
-    port = _historian_port("ua/v1")
+    port = _historian_port("ua/v1", clock_error_ms)
     port.update(transport="PubSub JSON key frames", model="DataValue",
                 vendor_profile=f"Writer {writer} metadata {version['MajorVersion']}.{version['MinorVersion']}")
     source = _asset(doc, "Publisher", publisher, "gateway", ports=[port])
@@ -258,12 +264,23 @@ FORMATS = {disturbance.FORMAT: lambda doc, data: disturbance.convert(doc, data, 
            "tag-inventory/v1": tags, "scl-2007b4/v1": scl}
 
 
-def convert(envelope):
-    fields(envelope, "revision format id name owner reference now data", "import-fields")
+def _window(envelope):
+    fields(envelope, "revision format id name owner reference now data", "import-fields", "clock_error_ms")
     require(envelope["revision"] == REVISION and len(encode(envelope)) <= MAX_INPUT,
             "import-revision-or-size")
     doc = ex.empty(envelope["name"], envelope["id"], "observed-export", envelope["now"])
     doc.update(reference=label(envelope["reference"], 96), owner=code(envelope["owner"]),
                source_sha256=digest(envelope))
-    FORMATS[choice(envelope["format"], FORMATS, "unsupported-import")](doc, envelope["data"])
+    fmt = choice(envelope["format"], FORMATS, "unsupported-import")
+    if fmt in series.FORMATS:
+        FORMATS[fmt](doc, envelope["data"], clock_error_ms=envelope.get("clock_error_ms"))
+    else:
+        require("clock_error_ms" not in envelope, "export-clock-format")
+        FORMATS[fmt](doc, envelope["data"])
     return Site(doc).doc
+
+
+def convert(envelope):
+    if type(envelope) is dict and envelope.get("revision") == series.REVISION:
+        return Site(series.join(envelope, _window)).doc
+    return _window(envelope)

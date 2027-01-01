@@ -22,7 +22,8 @@ FILES = tuple(sorted(set(model.FILES) | set(continuity.FILES) | set(study.SOURCE
     "hardware/assurance.py", "hardware/cim.py", "hardware/markup.py", "hardware/profiles.py",
     "hardware/components.py", "hardware/disturbance.py",
     "hardware/exchange.py", "hardware/field.py", "hardware/fleet.py", "hardware/messages.py", "hardware/onboard.py",
-    "hardware/readings.py", "hardware/response.py", "hardware/service.py", "hardware/site.py", "hardware/telemetry.py",
+    "hardware/readings.py", "hardware/response.py", "hardware/series.py",
+    "hardware/service.py", "hardware/site.py", "hardware/telemetry.py",
     "hardware/training.py", "hardware/values.py", "hardware/workflow.py",
 }))
 

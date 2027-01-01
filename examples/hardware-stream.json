@@ -1,5 +1,6 @@
 {
   "revision": "mog.hardware-import/v1",
+  "clock_error_ms": 100,
   "id": "Cabinet",
   "name": "Training cabinet",
   "owner": "planning",

@@ -1,11 +1,12 @@
 """Allowlisted, invented recordings delivered with the same application as their readers."""
 from lfe.catalog import ROOT, decode, require
-from . import examples, onboard, site
+from . import examples, onboard, series, site
 from .values import MAX_INPUT, REVISION, choice
 
 # Keys are constants included in the application manifest. Files are never supplied by URL.
 LESSONS = {
     "exchange": (REVISION, "Control center exchanges", "See a held tie reading and an unmapped port."),
+    "water": (REVISION, "Water station", "Check the selected depth and a held pressure reading."),
     "disturbance": ("comtrade-1999/v1", "Disturbance recording", "Align a contact edge and voltage gap."),
     "history": ("history-csv/v1", "Historian outage", "Follow disconnection and uncertain recovery."),
     "scl": ("scl-2007b4/v1", "Substation inventory", "Trace an IED and its logical nodes."),
@@ -22,7 +23,9 @@ def directory():
     profiles = [dict(id=k, format=fmt, title=name, goal=goal, synthetic=True,
                      conformance=False, hardware_tested=False, transport=False, writes=False)
                 for k, (fmt, name, goal) in LESSONS.items()]
-    return dict(site.directory(), imports=list(onboard.FORMATS), lessons=profiles)
+    return dict(site.directory(), imports=list(onboard.FORMATS), lessons=profiles,
+                series=dict(revision=series.REVISION, formats=list(series.FORMATS),
+                            max_windows=series.MAX_WINDOWS, clock_field="clock_error_ms"))
 
 
 def load(key):

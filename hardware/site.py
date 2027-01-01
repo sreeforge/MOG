@@ -1,6 +1,6 @@
 """Validate immutable site declarations. Interface identity, semantics and wiring are separate."""
 from lfe.catalog import encode, require
-from . import assurance, catalog, components, disturbance, exchange, field, messages, profiles, response
+from . import assurance, catalog, components, disturbance, exchange, field, messages, profiles, response, series
 from .values import (LANES, MAX_POINTS, MAX_SAMPLES, MAX_SITE, REVISION, UNITS, choice, code,
                      digest, fields, flag, hash_value, instant, integer, interchange, items, label, scaled)
 
@@ -75,7 +75,7 @@ class Site:
     """Compiled view of a single bounded document. No external discovery or dynamic plugins."""
 
     def __init__(self, doc):
-        fields(doc, SITE_FIELDS, "site-fields", "inspection study_sha256 source_sha256 response bill disturbance")
+        fields(doc, SITE_FIELDS, "site-fields", "inspection study_sha256 source_sha256 response bill disturbance series")
         require(doc["revision"] == REVISION, "site-revision")
         self.doc = doc
         self.owner = code(doc["owner"])
@@ -106,6 +106,7 @@ class Site:
             require(self.lane == "modeled", "study-lane")
             hash_value(doc["study_sha256"])
         require(len(encode(doc)) <= MAX_SITE, "site-size")
+        series.validate(self)
         components.validate(self)
         self.disturbance = disturbance.validate(self)
         self.hash = digest(interchange(doc))

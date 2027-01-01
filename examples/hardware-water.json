@@ -1,0 +1,174 @@
+{
+  "revision": "mog.hardware/v1",
+  "id": "Water",
+  "name": "Water station",
+  "owner": "training",
+  "lane": "observed-export",
+  "now": 1800000000000,
+  "reference": "Invented water station · assumed 100 ms clocks · no devices",
+  "assets": [
+    {
+      "id": "Reservoir",
+      "name": "Intake basin",
+      "kind": "reservoir",
+      "zone": "plant",
+      "owner": "training",
+      "parent": null,
+      "source": "Invented water station · assumed 100 ms clocks · no devices",
+      "stage": "unverified"
+    },
+    {
+      "id": "Level",
+      "name": "Level transmitter",
+      "kind": "level-sensor",
+      "zone": "plant",
+      "owner": "training",
+      "parent": "Reservoir",
+      "source": "Invented water station · assumed 100 ms clocks · no devices",
+      "stage": "unverified",
+      "ports": [
+        {
+          "id": "file",
+          "link": "file",
+          "clock": "export",
+          "security": "unknown",
+          "uncertainty_ms": 100,
+          "protocol": "Modbus",
+          "version": "1.1b3"
+        }
+      ]
+    },
+    {
+      "id": "Pump",
+      "name": "Transfer pump",
+      "kind": "pump",
+      "zone": "plant",
+      "owner": "training",
+      "parent": null,
+      "source": "Invented water station · assumed 100 ms clocks · no devices",
+      "stage": "unverified"
+    },
+    {
+      "id": "Pressure",
+      "name": "Pressure transmitter",
+      "kind": "pressure-sensor",
+      "zone": "plant",
+      "owner": "training",
+      "parent": "Pump",
+      "source": "Invented water station · assumed 100 ms clocks · no devices",
+      "stage": "unverified",
+      "ports": [
+        {
+          "id": "file",
+          "link": "file",
+          "clock": "export",
+          "security": "unknown",
+          "uncertainty_ms": 100,
+          "protocol": "IEC 60870-5-101",
+          "version": "2003+A1:2015"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "Level",
+      "to": "Reservoir",
+      "relation": "measures"
+    },
+    {
+      "from": "Pressure",
+      "to": "Pump",
+      "relation": "measures"
+    }
+  ],
+  "points": [
+    {
+      "id": "Depth",
+      "name": "Basin depth",
+      "asset": "Reservoir",
+      "via": "Level",
+      "port": "file",
+      "codec": "register-block/v1",
+      "unit": "m",
+      "map": {
+        "function": 4,
+        "register": 34,
+        "signed": false,
+        "exponent": -3,
+        "missing": 65535,
+        "count": 3,
+        "offset": 1
+      },
+      "ttl_ms": 30000
+    },
+    {
+      "id": "Outlet",
+      "name": "Outlet pressure",
+      "asset": "Pump",
+      "via": "Pressure",
+      "port": "file",
+      "codec": "serial-group/v1",
+      "unit": "kPa",
+      "map": {
+        "type": 11,
+        "cause_bytes": 1,
+        "station_bytes": 1,
+        "object_bytes": 1,
+        "station": 4,
+        "layout": [
+          1,
+          8,
+          13
+        ],
+        "object": 8,
+        "exponent": -1
+      },
+      "ttl_ms": 30000
+    }
+  ],
+  "samples": [
+    {
+      "point": "Depth",
+      "seq": 1,
+      "at": 1799999989800,
+      "received": 1799999989900,
+      "op": "sample",
+      "quality": "good",
+      "raw": {
+        "register": 34,
+        "pdu": "0406004a0f3cffff"
+      }
+    },
+    {
+      "point": "Outlet",
+      "seq": 1,
+      "at": 1799999989800,
+      "received": 1799999989900,
+      "op": "sample",
+      "quality": "good",
+      "raw": "0b0303040165000008d204000d0a0000"
+    },
+    {
+      "point": "Depth",
+      "seq": 2,
+      "at": 1799999999800,
+      "received": 1799999999900,
+      "op": "sample",
+      "quality": "good",
+      "raw": {
+        "register": 34,
+        "pdu": "0406004b101dffff"
+      }
+    },
+    {
+      "point": "Outlet",
+      "seq": 2,
+      "at": 1799999999800,
+      "received": 1799999999900,
+      "op": "sample",
+      "quality": "good",
+      "raw": "0b0303040164000008df04800d090000"
+    }
+  ]
+}

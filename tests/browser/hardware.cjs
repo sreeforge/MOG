@@ -390,6 +390,91 @@ async function exercise(makeContext) {
       }
       assert.equal(current.site.lane,filename==="cim"?"modeled":"observed-export");
     }
+    const source=JSON.parse(fs.readFileSync(path.join(__dirname,"../../examples/hardware-history.json")));
+    const [header,...samples]=source.data.split("\n");
+    const choose=async bound=>{
+      await click("Import site");
+      await label("Source").selectOption("history-csv/v1");
+      await label("Local file").setInputFiles({name:"private.csv",mimeType:"text/csv",
+        buffer:Buffer.from([header,...samples.slice(0,2)].join("\n"))});
+      await label("Source label").fill("Invented clock");
+      await label("Evaluate at UTC").fill("2027-01-15T07:59");
+      const clock=label("Clock error bound in ms (blank if unknown)");
+      assert.equal(await clock.inputValue(),"");
+      if (bound) {
+        await clock.fill("999");
+        await label("Local file").setInputFiles({name:"replacement.csv",mimeType:"text/csv",
+          buffer:Buffer.from([header,...samples.slice(0,2)].join("\n"))});
+        assert.equal(await clock.inputValue(),"");
+        await clock.fill(bound);
+      }
+      await click("Open site");
+      await p.locator("#dialog").waitFor({state:"hidden"});
+      await click("Signals");
+    };
+    await choose("100");
+    await has("Error bound 100 ms · Lifetime 120 s · Fresh");
+    await has("Alarm history");
+    await choose("");
+    await has("Missing clock evidence");
+    assert.equal(await p.getByRole("table",{name:"Alarm history"}).count(),0);
+    const unbounded=JSON.parse(await save("Export record"));
+    assert(!Object.hasOwn(unbounded.site.assets[0].ports[0],"uncertainty_ms"));
+    const envelopeFile=(name,rows,now)=>({name,mimeType:"application/json",buffer:Buffer.from(
+      JSON.stringify({...source,now,data:[header,...rows].join("\n")}))});
+    const early=envelopeFile("private-early.json",samples.slice(0,3),source.now-88000);
+    const late=envelopeFile("private-late.json",samples.slice(3),source.now);
+    await click("Import site");
+    await label("Source").selectOption("series");
+    const files=label("Export envelopes");
+    await files.setInputFiles([late,early]);
+    await click("Open site");
+    await has("strictly increasing evaluation order");
+    await click("Move file 2 earlier");
+    await has("File moved to position 1");
+    await click("Open site");
+    await p.locator("#dialog").waitFor({state:"hidden"});
+    await click("Signals");
+    await has("2 consecutive exports");
+    await has("Uncertain");
+    await has("Alarm history");
+    await click("Audit");
+    const windows=p.getByRole("table",{name:"Export windows"});
+    assert.equal(await windows.locator("tbody tr").count(),2);
+    assert.match(await windows.innerText(),/07:58:32Z/);
+    const report=await save("Download report");
+    assert(!report.includes("private-early") && !report.includes("private-late"));
+    const joined=JSON.parse(report);
+    assert.equal(joined.report.signals[0].alarm_seq,2);
+    assert.deepEqual(joined.record.site.series.windows.map(w=>w.events),[3,2]);
+    await capture("windows",1480,1190);
+    await capture("windows-mobile",360,1380);
+    await p.setViewportSize({width:1536,height:1184});
+    await openFile(Buffer.from(JSON.stringify(joined.record)));
+    await p.locator("#dialog").waitFor({state:"hidden"});
+    await click("Audit");
+    assert.deepEqual(JSON.parse(await save("Download report")),joined);
+    await click("Import site");
+    await label("Source").selectOption("lesson-water");
+    await has("Check the selected depth");
+    await click("Open site");
+    await has("4.125 m");
+    await click("Signals");
+    await has("Selected register 35");
+    await p.getByRole("button",{name:/Outlet pressure/}).click();
+    await has("Selected object 8");
+    await has("123.4 kPa");
+    await has("Measurement quality");
+    assert.equal(await button("Simulate event").count(),0);
+    await capture("water",1420,1090);
+    await click("Audit");
+    const water=JSON.parse(await save("Download report"));
+    assert.equal(water.report.signals[0].latest.milli,4125);
+    assert.equal(water.report.signals[1].state,"bad");
+    await openFile(Buffer.from(JSON.stringify(water.record)));
+    await p.locator("#dialog").waitFor({state:"hidden"});
+    await click("Audit");
+    assert.deepEqual(JSON.parse(await save("Download report")),water);
     await click("Import site");
     await label("Source").selectOption("lesson-exchange");
     await has("See a held tie reading");
@@ -428,9 +513,9 @@ async function exercise(makeContext) {
     await click("End session");
     await p.locator("#login").waitFor();
     assert.equal(await p.locator("#board").textContent(),"");
-    assert.deepEqual(invalid,[422,422]);
+    assert.deepEqual(invalid,[422,422,422]);
     assert.deepEqual(errors,[]);
-    console.log("hardware inventory, keyboard, guards, inspection, frame, review, replay, held dog, onboarding, saved study and logout verified");
+    console.log("hardware inventory, keyboard, guards, inspection, frame, review, replay, held dog, onboarding, clock evidence, consecutive history, saved study and logout verified");
   } catch(e) {
     const info=await p.evaluate(()=>({notice:document.querySelector("#notice")?.textContent,
       error:document.querySelector("#dialog-message")?.textContent, fragment:document.body.innerText.slice(-320)})).catch(()=>({}));

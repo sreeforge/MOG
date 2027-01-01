@@ -19,7 +19,7 @@ TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[
                   r"(?:\.[0-9]{1,3}0{0,6})?(?:Z|[+-](?:0[0-9]|1[0-4]):[0-5][0-9])")
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 UNITS = ("C", "%", "W", "Wh", "var", "ohm", "VA", "V", "A", "Hz", "state", "kPa", "L/s", "rpm",
-         "mm/s", "m/s", "ppm", "dB", "kWh/m2", "W/m2", "mm", "s", "count")
+         "mm/s", "m/s", "ppm", "dB", "kWh/m2", "W/m2", "m", "mm", "s", "count")
 QUALITIES = ("good", "uncertain", "bad")
 LANES = ("simulated", "modeled", "observed-export")
 

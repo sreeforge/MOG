@@ -24,8 +24,9 @@ ROW = "Oil,TX,transformer,Temperature,C,60000,80,73,{0},2027-01-15T08:00:00Z,202
 
 
 def envelope(fmt, payload):
+    clock = dict(clock_error_ms=10) if fmt in ("history-csv", "pi-snapshot") else {}
     return dict(revision=onboard.REVISION, format=fmt + "/v1", id="station", name="Training",
-                owner="staff", reference="Bench export", now=ex.NOW, data=payload)
+                owner="staff", reference="Bench export", now=ex.NOW, data=payload, **clock)
 
 
 def snapshot(**patch):

@@ -379,6 +379,20 @@ export function signals(u) {
       hint("File only · "+u.catalog.codecs[p.codec].fragment+" · "+p.codec),
       hint("Clock "+port.clock+" · "+(port.uncertainty_ms==null ? "No error bound" :
         "Error bound "+fmt(port.uncertainty_ms)+" ms")+" · Lifetime "+fmt(p.ttl_ms/1000)+" s · "+title(s.state)));
+    if (u.doc.lane==="observed-export" && port.uncertainty_ms==null) {
+      body.append(warning("Missing clock evidence. Readings cannot raise or clear alarms."));
+    } else if (u.doc.lane==="observed-export" && port.uncertainty_ms===0) {
+      body.append(warning("This file assumes an exact clock. Reimport with a verified error bound before relying on time comparisons."));
+    }
+    if (p.codec==="register-block/v1") {
+      body.append(hint("Selected register "+(p.map.register+p.map.offset)+" · Zero-based start "+
+        p.map.register+" · Offset "+p.map.offset+" of "+p.map.count+" words"));
+    } else if (p.codec==="serial-group/v1") {
+      body.append(hint("Selected object "+p.map.object+" · Ordered addresses "+p.map.layout.join(", ")+
+        " · Quality applies to this object only"));
+    }
+    if (u.doc.series) body.append(hint(u.doc.series.windows.length+
+      " consecutive exports · See Audit for cutoffs and source receipts."));
     if (p.alarm) body.append(row(el("span","Review at "+format(p.alarm.high_milli,p.unit)),
       el("span","Reset at "+format(p.alarm.reset_milli,p.unit))));
     if (u.doc.lane==="simulated") {
@@ -530,9 +544,18 @@ export function audit(u) {
     digest(r.site_sha256),el("h3","Record head"),digest(r.head),el("h3","Report receipt"),
     digest(u.view.report_sha256),button("Download report",u.download,"outline"),
     button("Compare configuration",u.compare,"outline"));
+  if (u.doc.source_sha256) side.append(el("h3","Source receipt"),digest(u.doc.source_sha256));
   const comparison=el("div");
   comparison.id="comparison";
-  const body = stack(review(u,true),comparison,el("h2","Decision history"),
+  const evidence=[];
+  if (u.doc.series) {
+    const index=u.doc.series;
+    evidence.push(el("h2","Export windows"),hint(index.format+" · Times are inclusive receipt cutoffs."),
+      table("Export windows",["File","Through UTC","Events","Receipt prefix"],
+        index.windows.map((w,i)=>[i+1,time(w.through),w.events,w.source_sha256.slice(0,12)])),
+      details("Full export receipts",json(index)));
+  }
+  const body = stack(...evidence,review(u,true),comparison,el("h2","Decision history"),
     hint("Decisions in an imported file are assertions. Compare receipts with a trusted workspace audit."),
     r.audit.length ? table("Decisions",["Key","Action","Role","Outcome","Head"],
       r.audit.map(a=>[a.key,title(a.kind),a.role,title(a.outcome),a.head.slice(0,12)])) :
