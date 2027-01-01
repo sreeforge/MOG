@@ -20,6 +20,12 @@ A [separate electrical worker](electrical.md) checks a fully specified two-bus c
 
 The [file exchange](exchange.md) reads Hyphae APIS snapshots and complete simulator runs. It also exports electrical inputs and study CSVs. Separate [native checks](native-exchange.md) compare simulator output, exercise the Java APIS inventory path, import CSVs through FlexMeasures and verify synthetic battery schedules. Each runs in its own disposable guest. The inventory check compares the response with a separately supplied roster. The scheduling check uses the built-in battery and invented prices. Neither path changes a study template or grants permission to share power.
 
+## Local contingency studies
+
+The [single-outage command](contingency.md) expands a versioned, invented site into bounded cases. The kW screen and AC calculation share one set of equipment IDs and active demands. Only the screen uses the separate assumed kW caps. The electrical reference reduces parallel series impedances. It never assigns impedances to the Harbor model. The isolated solver image can cross-check the original parallel network with Power Grid Model.
+
+The command writes only to its output streams. A caller can retain a transcript and replay it without the numerical libraries. A separate local response refers to both the record and the calculated result. Sequence numbers and checksums provide comparison points. An independent system would have to protect records and establish the reviewer, execution environment and time. The optional Job generator requires separate approval, isolation checks and evidence collection by the operator. There is no connection from the agent tools, local browser, or Job output to equipment.
+
 ## Deterministic project studies
 
 The [LF Energy coordinator](lfe.md) compiles a selection into a sorted study, a dependency order and a minimal request for each worker. Individual upstream dependencies never enter the coordinator's Python process. Verified producers can supply downstream fields in explicit units. Workers without a selected producer use the same independent projection from the study. The verifier checks all supplied results and rejects inconsistent shared fields before reporting or storage.

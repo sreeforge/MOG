@@ -12,6 +12,16 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 [Study guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [API contract](docs/openapi.json) · [Roadmap](ROADMAP.md)
 
+## Compare single outages
+
+Run a [two-circuit contingency study](docs/contingency.md) on a CPU with Python 3.10 or newer. Compare three compute loads, their cooling demand and three auxiliary-demand samples. The default example shows a case where a lossless screen reports zero gap and AC current exceeds a line rating.
+
+~~~sh
+python3 -B -S -m contingency
+~~~
+
+The same study fits in [one offline Linux container](docs/contingency.md#one-container). Choose a closed-form reference or add a pinned Power Grid Model check. Inspect every input, replay the result, save a human response or prepare a suspended Kubernetes Job. These are invented planning cases with no equipment access.
+
 ## Combine LF Energy projects
 
 Pick one operation from the [42-project catalog](docs/lfe-projects.md), combine several, or select all. For example, reconcile meter intervals, run four AC solvers on the same feeder, or compare two storage optimizers and check the schedule against [AC feeders](docs/lfe.md#check-a-storage-schedule-on-ac-feeders) or Harbor. Each project has its own pinned Linux OCI recipe. The catalog distinguishes native solvers, simulations, validators and specification readers.
