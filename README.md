@@ -61,6 +61,15 @@ python3 -B -S -m agents evaluate
 
 The optional [stdio tools](docs/agents.md#connect-a-host) have configuration generators for OpenClaw, Hermes and both harnesses under NemoClaw v1. The reviewer runs offline, including in a [Linux image or suspended Kubernetes Job](docs/agents.md#package-the-reviewer). No tool can operate equipment or authorize a change.
 
+## Review a service update
+
+[Compare a candidate API image](docs/service-review.md) with a baseline on the same synthetic workload. Check a resource budget, see why a slowdown matters even when all requests succeed, and replay the result as JSON, text or a printable local page. Optional read-only tools can explain a frozen comparison. Changes require an independent operator.
+
+~~~sh
+python3 -B -S -m gridcore.advisor example |
+  python3 -B -S -m gridcore.advisor review --text
+~~~
+
 ## Reconcile market intervals
 
 Use an existing CDS Customer Data or RTDIP study to [check one synthetic hour](docs/markets.md). Compare scheduled and metered energy on a local or fixed clock, including short and long trading days. Recompute the account from verified receipts or a private SQLite event. All amounts are illustrative.

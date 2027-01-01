@@ -579,6 +579,10 @@ python3 -B -S -m gridcore probe prometheus --runtime "$RUNTIME"
   client and server errors, response delivery errors, storage failures, check age,
   hold and backend details. Counters reset on process replacement. Count deltas
   and measure tail latency independently. No public scrape endpoint is exposed.
+* `probe sample` adds process identity and latency counts for [bounded offline
+  trials](service-review.md). A trusted supervisor can collect samples while
+  admission is closed. Keep the socket owner-only. The reviewer and any
+  assistant use saved data in a separate context.
 * `probe prometheus` writes one sample in the
   [Prometheus text format](https://prometheus.io/docs/instrumenting/exposition_formats/).
   No monitoring package runs inside MOG. A private supervisor may collect

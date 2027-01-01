@@ -75,6 +75,16 @@ workspace. Measure queue time before adding replicas. Separate independent tenan
 by origin, keys, volume or database, deployment and backup custody. A future
 multi-writer design needs an explicit conflict model and new tests for causality.
 
+## Service change review
+
+The owner can retain [bounded process samples](service-review.md#inspect-one-process)
+outside the service. A separate offline process checks one window or compares
+two rehearsals of an API image replacement. It reuses the application inventory
+and deployment resource declarations. Text, HTML, JSON and optional stdio tools
+share one evaluation. No extra service runs in the request path. Keep operator
+access, client identity, release custody and the assistant separate. See the
+[scope and evidence limits](service-review.md#interpret-a-result).
+
 ## Transactions and compatibility
 
 1. A client presents a trusted, pinned TLS leaf. The service owns the subject.

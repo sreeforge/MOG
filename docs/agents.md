@@ -121,6 +121,13 @@ python3 -B -S -m agents compare --host hermes --inventory "$inventory" \
 
 MOG scores both raw submissions again. The output identifies each score by digest and gives two tables, one over all 384 trials and one over the 181 with a feasible choice. In `outcomes` the outer keys identify the left result and the inner keys identify the right. `both_answered` excludes missing responses. `same_pair` counts identical nominations and `same_veto` counts identical nominations that failed. `avoidable_veto_trials` lists those common failures where at least one pair fit. Replay the numbered trials to inspect what the pair missed. Giving both sides the same inventory can also test repeatability.
 
+## Review a service change
+
+The [service comparison tools](service-review.md#optional-read-only-tools)
+use a separate session with one frozen report. They cannot query an active
+server or nominate a change. Keep the service socket and identity bundle away
+from the host. The synthetic feeder tools below retain their original scope.
+
 ## Connect a host
 
 Run the tools only in a clean, disposable host with the MOG files available locally. The default interpreter is `/usr/local/bin/python3` and the script is `/opt/mog/agents/entry.py`. For a local checkout specify absolute paths visible **inside that host**. Use trusted, read-only paths without spaces or shell expansions.
