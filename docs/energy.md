@@ -62,6 +62,11 @@ python3 -B -S -m capacity web --planning --database "$lab/plan.sqlite3"
    a proposal, or withdraw a source. A second analyst is needed to respond to a
    proposal. The demo identity can never provide two independent reviewers.
    Save the case and its current head separately. Export a CSV for convenience.
+   After checking worker files under **Compare**, open **Evidence** and choose **Save
+   linked case** and **Save linked head**. Keep the head separately. This creates
+   a [portable review of the exact study and reports](review.md#link-checked-reports).
+   Changing a file drops its attachment. Changing or reloading the study clears all
+   checked files. Review notes in the workspace also change the revision.
    A saved input starts a new draft. The original study stays in history.
 6. End the session and stop the development server with Ctrl+C. Reuse the dedicated
    path to reopen the workspace on the same revision. Export any draft before

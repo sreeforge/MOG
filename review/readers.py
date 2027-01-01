@@ -123,6 +123,9 @@ def recover(raw, head):
     case = package["case"]
     base = case["base"]
     b = base["binding"]
+    if b["kind"] == "energy-evidence":
+        from energy import evidence
+        return evidence.restore(package, head)
     if b["kind"] in ("energy", "energy-economic", "energy-ac"):
         from energy import records
         return records.restore(package, head)

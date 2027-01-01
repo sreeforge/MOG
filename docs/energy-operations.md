@@ -81,6 +81,7 @@ only for the identical operation after an uncertain response.
 | POST `/cases/{id}/reviews` | Analyst | `head`, `action` and `reason` from the [review contract](review.md). Requires a current head and rejects self-response |
 | POST `/cases/{id}/compare` | Analyst | Candidate `head`, `reference_id` and `reference_head`. Returns `comparison` and separately retainable `receipt`. Rechecks both cases under one lock |
 | POST `/cases/{id}/economic-check` or `/ac-check` | Analyst | Compact detached worker report up to 96 KiB plus mandatory `X-MOG-Head` and `X-MOG-Receipt`. Replays the file and records the digest in audit without saving the uploaded report |
+| POST `/cases/{id}/packet` | Analyst | With `X-MOG-Head`, recheck and link an economic report, AC report or both to this exact revision. Download a separate [review file](review.md#link-checked-reports) |
 | GET `/cases/{id}/export` | Analyst | Portable full case. Usable with `python3 -B -S -m review read` and an independently retained head |
 | GET `/cases/{id}/events` or `/lineage` | Analyst | Arrays of CloudEvents or OpenLineage records. No transmission or receiver |
 | GET `/cases/{id}/intervals.csv` | Analyst | Rounded dispatch intervals if available. Includes units in column names. JSON is the complete record |
@@ -91,6 +92,29 @@ acknowledged head. A newer review can change the current head. Recheck both befo
 continuing. Comparison audit entries link the two local case IDs by the shared comparison
 digest. Capture and annotation audit, case and notification writes commit together.
 There is no broker or external delivery guarantee.
+
+### Link worker evidence
+
+Clients send an object with one or both keys `ac` and `economic` to the packet endpoint.
+For each key supply exactly `content` (the UTF-8 worker JSON as a string) and `receipt`
+(the corresponding retained SHA-256). For example, use `JSON.stringify({ac: {content,
+receipt}})` with the original file text. Keep numerical tokens intact. Each file is
+limited to 96 KiB. The enclosing request allows 385 KiB including JSON string escapes.
+The usual session, origin and CSRF requirements apply.
+
+The application replays both the study and the submitted reports in the same transaction.
+It withholds the whole file on stale heads, held sources, failed checks or failed audit.
+A successful request records `energy-packet.` followed by the linked head against the
+original case. It returns a portable case with that head at `case.head`. Save the
+response bytes directly. The database retains no new case or uploaded file. Each request
+is a new export, including its assessment time, with no idempotency key. Capturing an
+export in audit does not establish its delivery.
+
+Treat the file as sensitive. It contains the original case and all its review history.
+Protect the original, worker reports and independently retained heads from replacement.
+Check authorization, the current original head and any source withdrawals separately
+each time the file is used. The exported history cannot observe later changes. The
+standalone review does not update the workspace.
 
 ### Failures and monitoring
 
@@ -285,5 +309,7 @@ Node and a local Chromium-family browser. Run `node tests/browser/energy.cjs` wi
 `MOG_TEST_BROWSER` set to the executable and `MOG_TEST_PYTHON` to the Python
 interpreter. Optionally provide `MOG_ECONOMIC_FILE` and `MOG_ECONOMIC_RECEIPT` or
 `MOG_AC_FILE` and `MOG_AC_RECEIPT` paths for the matching default home economic and
-compute AC outputs. Its private browser context intercepts application requests
+compute AC outputs. With AC enabled, supply `MOG_COMPUTE_FILE` and `MOG_COMPUTE_RECEIPT`
+from the compute economic worker to exercise the combined download and offline reader.
+Its private browser context intercepts application requests
 and passes them to the real WSGI app over a pipe. It needs no listening service.

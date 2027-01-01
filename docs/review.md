@@ -46,6 +46,48 @@ a source containing a single boolean `alternate` for numeric examples, or a sour
 receipts for independent inspection. Example inputs cannot replace an event.
 Canonical JSON here means UTF-8 from [lfe.catalog.encode](../lfe/catalog.py), without line break.
 
+## Link checked reports
+
+Use **Save linked case** in the [workspace](energy.md#browser-walkthrough) after
+checking one or both worker files. The new file includes the complete original planner
+case, its existing human responses, the checked reports and their receipts. It has its
+own review head and starts a separate annotation history. Original challenges and
+pending proposals are visible as cited facts. The original history is unchanged.
+
+To do this offline, first retain the planner case, its head and the [worker outputs](energy-operations.md#one-offline-worker)
+from the same request, method revision and assessment instant. Use a protected
+directory with the names below and fresh output paths. Set `at` to the assessment
+time for the handoff, in UTC Unix seconds. Omit either complete file and receipt
+pair if only one was run.
+
+~~~sh
+set -eu
+umask 077
+python3 -B -S -m energy.evidence --head "$(cat original.head)" --actor analyst --at "$at" \
+  --ac observations.json --ac-receipt "$(cat observations.sha)" \
+  --economic schedule.json --economic-receipt "$(cat schedule.sha)" \
+  < original.json > linked.json 2> linked.head
+python3 -B -S -m review read --head "$(cat linked.head)" --at "$at" < linked.json
+python3 -B -S -m review lineage --head "$(cat linked.head)" < linked.json > lineage.json
+~~~
+
+Use the [review commands above](#carry-an-evidence-case-between-offline-readers)
+with the new file and retained head to propose or challenge a finding. Read the
+original study and all its limitations too. The original AC observations apply only
+to its dispatch. The candidate uses a separate analytical feeder screen, when configured.
+An economic comparison fixes load service and turbine output. Review the cited cost
+difference, unmet demand, available evidence and sudden loss exposure together.
+A lower modeled cost alone does not establish a safer or acceptable alternative.
+
+The [verifier](../energy/evidence.py) accepts exactly one original planner case and
+one or two reports, up to 96 KiB each. It rebuilds the original review, checks both
+source windows and report arithmetic, then reconstructs the links, facts and outer
+review. A stale or withdrawn source prevents creating a new linked case. A file made
+earlier remains historical evidence. The first OpenLineage event references the exact
+original revision dataset and each included report digest. Linkability increases with
+every export. Verify current access and the latest original head independently.
+Receipts cannot authenticate participants or prove execution.
+
 ## Read and respond
 
 The v1 case commits to the report, model, method, local asset identifiers, assertions and

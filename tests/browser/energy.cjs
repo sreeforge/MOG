@@ -1,7 +1,7 @@
 // Optional offline browser check. Use an existing Playwright and a local Chromium-family browser.
 "use strict";
 const { chromium } = require("playwright");
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -15,6 +15,7 @@ const options = {
         "--no-first-run", "--host-resolver-rules=MAP * ~NOTFOUND"]
 };
 const reports = [];
+const packets = [];
 const errors = [];
 
 async function run() {
@@ -45,6 +46,7 @@ async function run() {
     if (request.method() === "POST" && url.pathname === "/v1/energy/cases" && answer.status < 300) {
       reports.push(JSON.parse(body));
     }
+    if (url.pathname.endsWith("/packet") && answer.status === 200) packets.push(body);
     await route.fulfill({...answer, body});
   };
   try {
@@ -69,6 +71,38 @@ async function exercise(context, browser) {
     const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(width <= 1, file + " page overflow " + width);
     if (shots) await page.screenshot({path:path.join(shots, file + ".png"), animations:"disabled"});
+  }
+  async function linked(original, files) {
+    await click("#tab-evidence");
+    const [download] = await Promise.all([page.waitForEvent("download"),button("Save linked case").click()]);
+    const raw = fs.readFileSync(await download.path());
+    assert.deepEqual(raw, packets.at(-1));
+    const packet = JSON.parse(raw);
+    assert.deepEqual(packet.artifact.original, original.package);
+    assert.equal(packet.artifact.original_head, original.brief.head);
+    assert.deepEqual(Object.keys(packet.artifact.checks).sort(), Object.keys(files).sort());
+    for (const [key,receipt] of Object.entries(files)) {
+      assert.equal(packet.artifact.checks[key].receipt, receipt);
+    }
+    const [file] = await Promise.all([page.waitForEvent("download"),button("Save linked head").click()]);
+    assert.equal(file.suggestedFilename(),download.suggestedFilename().replace(/\.json$/, ".head"));
+    const head = fs.readFileSync(await file.path(),"utf8").trim();
+    assert.equal(head,packet.case.head);
+    const replay = spawnSync(process.env.MOG_TEST_PYTHON || "python3",
+      ["-B","-S","-m","review","read","--head",head,"--at",String(original.brief.as_of)],
+      {cwd:path.resolve(__dirname,"../.."), input:raw, timeout:10000});
+    assert.equal(replay.status,0,replay.stderr?.toString());
+    const read = JSON.parse(replay.stdout);
+    assert.equal(read.kind,"energy-evidence");
+    assert.equal(read.operational_authority,false);
+    assert.equal(read.facts.find(f => f.label === "original-head").value,original.brief.head);
+    if (files.ac) assert.equal(read.facts.find(f => f.label === "original-ac-flagged").value,3);
+    if (files.ac && files.economic && shots) {
+      await button("Save linked case").scrollIntoViewIfNeeded();
+      await page.screenshot({path:path.join(shots,"linked.png")});
+    }
+    await click("#tab-compare");
+    console.log("linked case replayed", Object.keys(files).join("+"));
   }
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", msg => {
@@ -199,6 +233,23 @@ async function exercise(context, browser) {
       assert.equal(checked.checked,native.checked);
       assert.equal(checked.execution_attested,false);
       console.log("detached AC replay and download", checked.checked);
+      await linked(station,{ac:receipt});
+      if (process.env.MOG_COMPUTE_FILE) {
+        const economic = fs.readFileSync(process.env.MOG_COMPUTE_FILE);
+        const proof = fs.readFileSync(process.env.MOG_COMPUTE_RECEIPT,"utf8").trim();
+        await page.getByText("Compare a detached economic schedule").click();
+        await page.getByLabel("Economic JSON").setInputFiles({
+          name:"economic.json",mimeType:"application/json",buffer:economic});
+        await page.getByLabel("Separate report SHA-256").fill(proof);
+        await button("Check schedule").click();
+        await page.getByRole("heading",{name:"Replayed schedule"}).waitFor();
+        await linked(station,{ac:receipt,economic:proof});
+        await page.getByLabel("Separate report SHA-256").fill("");
+        await linked(station,{ac:receipt});
+      }
+      await page.getByLabel("Separate AC SHA-256").fill("");
+      await click("#tab-evidence");
+      assert.equal(await button("Save linked case").count(),0);
     }
     await click("#tab-site");
     await button("Edit feeder").click();
@@ -256,11 +307,14 @@ async function exercise(context, browser) {
       assert.equal(comparison.delta_cost_micro,economic.delta_cost_micro);
       assert.equal(comparison.optimality_verified, false);
       console.log("detached economic replay and download",economic.delta_cost_micro);
+      await linked(primary,{economic:receipt});
     }
     await click("#tab-evidence");
     await shot("mobile-evidence");
     await selector("#recent button").last().click();
     await selector("#dispatch .metrics").first().waitFor();
+    await click("#tab-evidence");
+    assert.equal(await button("Save linked case").count(),0);
     await click("#leave");
     await selector("#login").waitFor();
     assert.equal(await selector("#dispatch").textContent(), "");

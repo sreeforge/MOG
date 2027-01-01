@@ -185,7 +185,7 @@ function feederPanel(f, calendar) {
       list(f.network.assumptions), json(f.network))]);
 }
 
-function workerPanel(kind, current, checkWorker) {
+function workerPanel(kind, current, checkWorker, attach) {
   const ac = kind === "ac";
   const r = current.package.artifact;
   const box = details(ac ? "Check detached AC observations" : "Compare a detached economic schedule");
@@ -210,17 +210,22 @@ function workerPanel(kind, current, checkWorker) {
   controls.append(field(ac ? "AC JSON" : "Economic JSON", file),
     field(ac ? "Separate AC SHA-256" : "Separate report SHA-256", receipt));
   const output = el("div");
-  file.onchange = receipt.oninput = () => output.replaceChildren();
-  const buttonCheck = button(ac ? "Check AC file" : "Check schedule", () => {
+  function reset() {
     output.replaceChildren();
+    attach(kind, null);
+  }
+  file.onchange = receipt.oninput = reset;
+  const buttonCheck = button(ac ? "Check AC file" : "Check schedule", () => {
+    reset();
     checkWorker(kind, file.files[0], receipt.value.trim(), display);
   }, "accent");
   box.append(hint("Run a separate, isolated " + (ac ? "Power Grid Model" : "HiGHS") +
-      " worker with the arguments below. Pass this input on standard input. Keep the receipt from standard error separately. The page checks the returned file."),
+      " worker with the arguments below. Pass this input on standard input. Keep the receipt from standard error separately. After checking a file, open Evidence to save it with this case."),
     actions(button(ac ? "Save AC input" : "Save worker input", () => saveFile("mog-input.json", JSON.stringify(r.request)))),
     el("pre", (ac ? "check-ac" : "optimize") + " --input --expect " + r.request_sha256 + " --as-of " + r.as_of + " --output json"),
     controls, actions(buttonCheck), output);
-  function display(v) {
+  function display(v, attachment) {
+    attach(kind, attachment);
     if (ac) {
       output.replaceChildren(el("h3", "AC observations replayed"),
         hint(v.checked + " snapshots matched the analytical reference within tolerance. " +
@@ -330,7 +335,7 @@ function savedPanel(state, compareSaved) {
   return box;
 }
 
-function compare(state, checkWorker, compareSaved) {
+function compare(state, checkWorker, compareSaved, attach) {
   const current = state.current;
   const r = current.package.artifact;
   const root = $("compare");
@@ -345,7 +350,7 @@ function compare(state, checkWorker, compareSaved) {
     hint("One-time estimates in " + r.request.policy.currency + " are separate from operating costs. Screening requires utility and engineering review. It grants no approval."));
   if (r.selected) {
     const p = r.request.policy;
-    if (r.feeder) root.append(feederPanel(r.feeder, r.calendar), workerPanel("ac", current, checkWorker));
+    if (r.feeder) root.append(feederPanel(r.feeder, r.calendar), workerPanel("ac", current, checkWorker, attach));
     root.append(el("h3", "Unexpected loss of one supply"),
       hint("Each loss lasts one interval. Other sources hold their scheduled output. Export and charging stop first. These independent snapshots do not predict frequency, voltage or later battery state."),
       table("Sudden loss screen", ["Lost supply", "Most exposed UTC start", "Extra load shed", "Extra unserved energy", "Affected loads"],
@@ -375,7 +380,7 @@ function compare(state, checkWorker, compareSaved) {
             fmt(c.terminal_deficit_milliwh/1000), kw(c.peak_import_w), money(c.cost_micro)])),
         json(r.selected.dispatch)));
   } else root.append(failure(r));
-  root.append(workerPanel("economic", current, checkWorker), el("h3", "One-step forecasts"),
+  root.append(workerPanel("economic", current, checkWorker, attach), el("h3", "One-step forecasts"),
     hint("The previous interval predicts the next base load or available solar potential before derating. The seed predicts the first. Positive error is overprediction. Dispatch uses supplied profiles. This is an in-sample diagnostic."),
     table("Forecast metrics", ["Resource", "Scored pairs", "Missing inputs", "Mean absolute error", "Bias"],
       r.forecasts.map(f => [f.id, f.pairs, f.missing_input_indices.length,
@@ -397,7 +402,35 @@ export function brief(root, b) {
   }
 }
 
-function evidence(current, setup, annotate, refresh, download) {
+// Checked files live only as long as this particular rendering of a saved revision.
+function packetPanel(exportPacket) {
+  const root = el("div");
+  const files = {};
+  function attach(kind, attachment) {
+    if (attachment) files[kind] = attachment;
+    else delete files[kind];
+    root.replaceChildren();
+    if (!Object.keys(files).length) return;
+    const receipt = el("p");
+    receipt.setAttribute("role", "status");
+    function showHead(head, stem) {
+      receipt.replaceChildren("Linked review head · ", el("code", head),
+        actions(button("Save linked head", () => saveFile(stem + ".head", head + "\n", "text/plain"))));
+    }
+    root.append(el("h3", "Linked case for offline review"),
+      hint("Includes this case, its review history and the checked reports below. AC observations apply only to the original dispatch. Any candidate feeder screen is analytical."),
+      ...Object.entries(files).map(([name, file]) => el("p", [
+        name === "ac" ? "Original AC · " : "Economic schedule · ", el("code", file.receipt)])),
+      button("Save linked case", () => {
+        receipt.replaceChildren();
+        exportPacket(files, showHead);
+      }, "accent"), receipt,
+      hint("Keep the linked head separately. New reviews of that file stay offline. Editing inputs, changing a file or reopening a case clears the corresponding attachments."));
+  }
+  return {root, attach};
+}
+
+function evidence(current, setup, annotate, refresh, download, packet) {
   const r = current.package.artifact;
   const c = current.package.case;
   const b = current.brief;
@@ -426,7 +459,7 @@ function evidence(current, setup, annotate, refresh, download) {
       }
     }, "primary"));
   root.replaceChildren(row(el("h2", "Evidence and review"),
-    button("Recheck saved case", refresh, "accent")), save,
+    button("Recheck saved case", refresh, "accent")), save, packet,
     hint("Input JSON starts a new draft. Case JSON includes the frozen inputs, full result and review history. Keep the head separately for offline verification. CSV contains rounded interval summaries."),
     hint("Review events and OpenLineage describe captured records. Neither format proves solver execution. Protect identifiers in both exports."),
     el("p", ["Case ID · ", el("code", current.id)]),
@@ -449,7 +482,7 @@ function evidence(current, setup, annotate, refresh, download) {
     details("Inspect the full case", json(current.package)));
 }
 
-export function results(state, annotate, refresh, download, checkWorker, compareSaved) {
+export function results(state, annotate, refresh, download, checkWorker, compareSaved, exportPacket) {
   const saved = state.current;
   if (!saved) {
     for (const id of ["dispatch","compare","evidence"]) {
@@ -464,6 +497,7 @@ export function results(state, annotate, refresh, download, checkWorker, compare
     return;
   }
   dispatch(saved.package.artifact);
-  compare(state, checkWorker, compareSaved);
-  evidence(saved, state.setup, annotate, refresh, download);
+  const packet = packetPanel(exportPacket);
+  compare(state, checkWorker, compareSaved, packet.attach);
+  evidence(saved, state.setup, annotate, refresh, download, packet.root);
 }

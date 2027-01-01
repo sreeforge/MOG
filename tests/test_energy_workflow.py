@@ -134,3 +134,133 @@ class Workflow(unittest.TestCase):
             alternatives.compare(a, package(request), at)
         with self.assertRaisesRegex(ValueError, "evidence-held"):
             alternatives.compare(a, a, examples.EXPIRES)
+
+    def test_linked_export_can_be_replayed_and_challenged_without_forking_original_notes(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from energy import evidence, records
+        base = study.plan(examples.example("compute"))
+        package = records.capture(base, "first", "local")
+        numeric = feeder.verify(base, solver=lambda grid, plan: ac.reference(grid))
+        at = examples.RECORDED + 10
+        original = package["case"]
+        package["case"] = core.annotate(original, original["head"], "first", at,
+                                         "propose", "request-evidence")
+        head = package["case"]["head"]
+        args = ["--head", head, "--at", str(at), "--actor", "one"]
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve() / "observations.json"
+            path.write_bytes(encode(numeric) + b"\n")
+            parts = ["--ac", str(path), "--ac-receipt", core.digest(numeric)]
+            file, receipt = self.invoke(evidence.main, args + parts, encode(package))
+            self.assertEqual(self.invoke(evidence.main, args + parts, encode(package)), (file, receipt))
+            alias = path.with_name("alias")
+            alias.symlink_to(path)
+            for options in ([], parts[:2], parts[2:], parts + parts,
+                            [*parts[:-1], "0"*64], ["--ac", str(alias), *parts[2:]]):
+                self.invoke(evidence.main, args + options, encode(package), 2)
+            self.invoke(evidence.main, args + parts, file, 2)
+            self.invoke(evidence.main, ["--head", original["head"], *args[2:], *parts],
+                        encode(package), 2)
+            path.write_bytes(b" " * (evidence.MAX_FILE + 1))
+            self.invoke(evidence.main, args + parts, encode(package), 2)
+        root = readers.recover(file, receipt)
+        self.assertEqual(root["artifact"]["original"], package)
+        self.assertEqual(root["case"]["notes"], [])
+        self.assertTrue(root["artifact"]["findings"]["original_response_pending"])
+        view = decode(self.invoke(review_cli.main, ["read", "--head", receipt, "--at", str(at)], file)[0])
+        self.assertIn(["ac", "checked-against", "original"], view["graph"]["edges"])
+        self.assertNotIn("economic", [n["id"] for n in view["graph"]["vertices"]])
+        self.assertFalse(view["engineering_signoff"] or view["operational_authority"])
+        for fact in view["facts"]:
+            value = root["artifact"]
+            for key in fact["path"]:
+                value = value[key]
+            self.assertEqual(fact["value"], value)
+        proposal, h1 = self.invoke(review_cli.main, ["append", "propose", "retain-for-study",
+            "--head", receipt, "--at", str(at), "--actor", "one"], file)
+        changed, h2 = self.invoke(review_cli.main, ["append", "respond", "challenge",
+            "--head", h1, "--at", str(at), "--actor", "two"], proposal)
+        self.assertEqual(readers.recover(changed, h2)["artifact"], root["artifact"])
+        self.invoke(review_cli.main, ["read", "--head", receipt, "--at", str(at)], changed, 2)
+        brief = decode(self.invoke(review_cli.main, ["brief", "--at", str(examples.EXPIRES),
+            "--head", h2], changed)[0])
+        self.assertEqual(brief["status"], "needs-evidence")
+        self.assertEqual(len(brief["current_holds"]), 5)
+        events = decode(self.invoke(review_cli.main, ["lineage", "--head", h2], changed)[0])
+        self.assertEqual(len(events), 6)
+        origin = decode(self.invoke(review_cli.main, ["lineage", "--head", head], encode(package))[0])
+        self.assertIn(origin[-1]["outputs"][0], events[0]["inputs"])
+        self.assertEqual(events[0]["inputs"], events[1]["inputs"])
+        self.assertIn("ac-report/" + core.digest(numeric), [a["name"] for a in events[0]["inputs"]])
+        self.assertEqual(events[1]["outputs"], events[2]["inputs"])
+
+    def test_packet_replay_rejects_false_facts_and_reissued_origins(self):
+        from copy import deepcopy
+        from energy import evidence, records
+        base = study.plan(examples.example("compute"))
+        package = records.capture(base, "analyst", "local")
+        numeric = feeder.verify(base, solver=lambda grid, plan: ac.reference(grid))
+        checks = dict(ac=dict(report=numeric, receipt=core.digest(numeric)))
+        with self.assertRaisesRegex(ValueError, "evidence-held"):
+            evidence.assemble(package, checks, "reviewer", examples.EXPIRES)
+        with self.assertRaisesRegex(ValueError, "clock-regressed"):
+            evidence.assemble(package, checks, "reviewer", examples.RECORDED - 1)
+        packet = evidence.assemble(package, checks, "reviewer", examples.RECORDED + 1)
+        # A newly computed outer digest cannot legitimize incompatible evidence.
+        for action in ("source", "scope", "stamp", "units", "receipt", "terminal", "summary",
+                       "original", "nested", "authority"):
+            value = deepcopy(packet)
+            case = value["case"]
+            artifact = value["artifact"]
+            report = artifact["checks"]["ac"]
+            if action == "source":
+                case["base"]["sources"][0]["expires"] += 1
+            elif action == "scope":
+                case["base"]["scope"] = "different"
+            elif action == "stamp":
+                case["base"]["captured"] += 1
+            elif action == "units":
+                report["report"]["units"]["p"] = "MW"
+                report["receipt"] = core.digest(report["report"])
+            elif action == "receipt":
+                report["receipt"] = "0" * 64
+            elif action == "terminal":
+                report["report"]["measurements"][0]["values"]["31"]["q_to"] += 1
+                report["receipt"] = core.digest(report["report"])
+            elif action == "summary":
+                artifact["findings"]["original_ac_flagged"] = 0
+            elif action == "original":
+                artifact["original"]["artifact"]["selected"]["summary"]["cost_micro"]["net"] = 0
+            elif action == "nested":
+                artifact["original"] = packet
+            else:
+                artifact["operational_authority"] = True
+            case["head"] = core.digest(case["base"])
+            with self.subTest(action=action), self.assertRaises(ValueError):
+                readers.recover(encode(value), case["head"])
+
+    def test_packet_checks_are_independent_of_attachment_order(self):
+        from energy import evidence, records
+        base = study.plan(examples.example("compute"))
+        package = records.capture(base, "local", "lab")
+        steps = base["selected"]["intervals"]
+        choices = [dict(charge_w=[b["charge_w"] for b in s["storage"]],
+                        discharge_w=[b["discharge_w"] for b in s["storage"]],
+                        solar_sale_w=sum(a["export_w"] for a in s["solar"])) for s in steps]
+        feasible = optimization.assessment(base, choices)
+        numeric = feeder.verify(base, solver=lambda grid, plan: ac.reference(grid))
+        files = {k:dict(report=v, receipt=core.digest(v))
+                 for k, v in (("economic", feasible), ("ac", numeric))}
+        case = evidence.assemble(package, files, "observer", base["as_of"])
+        other = evidence.assemble(package, dict(reversed(files.items())), "observer", base["as_of"])
+        self.assertEqual(encode(case), encode(other))
+        from review import lineage
+        inputs = [item["name"] for item in next(lineage.events(case["case"]))["inputs"]]
+        self.assertIn("economic-report/" + core.digest(feasible), inputs)
+        self.assertIn("ac-report/" + core.digest(numeric), inputs)
+        self.assertEqual(readers.recover(encode(case), case["case"]["head"]), case)
+        bad = dict(feasible, original_sha256="d"*64)
+        with self.assertRaisesRegex(ValueError, "different-baseline"):
+            evidence.assemble(package, dict(files, economic=dict(report=bad, receipt=core.digest(bad))),
+                              "observer", base["as_of"])

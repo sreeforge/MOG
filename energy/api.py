@@ -10,7 +10,7 @@ from capacity.store import Deny, need
 from lfe.catalog import decode, encode
 from markets import clock
 from review import core, lineage
-from . import alternatives, examples, model, records, report, schema, storage, study
+from . import alternatives, evidence, examples, model, records, report, schema, storage, study
 
 STATIC = {"/energy": ("index.html", "text/html"), "/energy.js": ("app.js", "text/javascript"),
           "/energy.css": ("style.css", "text/css"),
@@ -20,7 +20,8 @@ STATIC = {"/energy": ("index.html", "text/html"), "/energy.js": ("app.js", "text
 PREFIX = "/v1/energy/"
 CASES = PREFIX + "cases"
 CHECK = re.compile(CASES + r"/([a-f0-9]{32})/(economic|ac)-check")
-MAX_CHECK = 96 * 1024
+PACKET = re.compile(CASES + r"/([a-f0-9]{32})/packet")
+MAX_CHECK = evidence.MAX_FILE
 
 
 def view(uid, package, now):
@@ -62,6 +63,8 @@ class Application(api.Application):
             return model.MAX_INPUT
         if CHECK.fullmatch(path):
             return MAX_CHECK
+        if PACKET.fullmatch(path):
+            return evidence.MAX_BODY
         return 2048
 
     def payload(self, env, path):
@@ -71,7 +74,8 @@ class Application(api.Application):
         need(env.get("CONTENT_TYPE") == api.JSON and not env.get("HTTP_TRANSFER_ENCODING"),
              415, "json-required")
         length = env.get("CONTENT_LENGTH", "")
-        need(re.fullmatch("[0-9]{1,5}", length) and 0 < int(length) <= limit, 413, "body-size")
+        size = "[0-9]{1,6}" if limit == evidence.MAX_BODY else "[0-9]{1,5}"
+        need(re.fullmatch(size, length) and 0 < int(length) <= limit, 413, "body-size")
         raw = env["wsgi.input"].read(int(length))
         need(len(raw) == int(length), 400, "truncated")
         return raw
@@ -166,6 +170,17 @@ class Application(api.Application):
             tx.audit("energy-reference." + receipt, other)
             tx.audit("energy-candidate." + receipt, uid)
             return 200, dict(comparison=comparison, receipt=receipt), []
+
+        packet = PACKET.fullmatch(path)
+        if packet and post:
+            need(analyst, 403, "analyst-required")
+            uid = packet[1]
+            original = storage.read(tx, uid)
+            need(env.get("HTTP_X_MOG_HEAD") == original["case"]["head"], 409, "stale-head")
+            checks = evidence.attachments(decode(payload, evidence.MAX_BODY))
+            result = evidence.assemble(original, checks, storage.person(tx.tenant, tx.actor), tx.now)
+            tx.audit("energy-packet." + result["case"]["head"], uid)
+            return 200, result, download(uid + "-packet.json")
 
         detached = CHECK.fullmatch(path)
         if detached and post:

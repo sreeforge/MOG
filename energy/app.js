@@ -14,6 +14,8 @@ const messages = {
   "stale-reference":"The reference has changed. Reopen it and review its evidence before using it again.",
   "dispatch-required":"Choose two planning studies with dispatch results.",
   "economic-receipt":"Check the economic JSON report and its separately retained SHA-256.",
+  "packet-mismatch":"Could not match the exported file to this review and its reports.",
+  "large-case":"The combined file is too large. Export the reports separately.",
   "report-size":"Choose a compact report from the bounded worker, up to 96 KiB.",
   "ac-receipt":"Check the AC observation file and its separately retained SHA-256.",
   "feeder-pairs":"Use 1–64 independent identical pairs of parallel circuits.",
@@ -67,7 +69,7 @@ function clear() {
   $("login").hidden = false;
 }
 
-async function call(path, payload, key, headers={}) {
+async function call(path, payload, key, headers={}, binary=false) {
   const options = {cache:"no-store", mode:"same-origin", redirect:"error", headers};
   if (payload !== undefined) {
     options.method = "POST";
@@ -77,6 +79,7 @@ async function call(path, payload, key, headers={}) {
     options.body = typeof payload === "string" ? payload : JSON.stringify(payload);
   }
   const response = await fetch(path, options);
+  if (binary && response.ok) return response.arrayBuffer();
   const value = await response.json();
   if (!response.ok) {
     if ([401,403].includes(response.status)) clear();
@@ -153,7 +156,7 @@ function load(draft, template, saved=null) {
   }
   if (template === "custom") $("template").add(new Option(draft.name, "custom"));
   render();
-  results(state, annotate, () => work(() => open(saved.id, "evidence")), download, checkWorker, compareSaved);
+  results(state, annotate, () => work(() => open(saved.id, "evidence")), download, checkWorker, compareSaved, exportPacket);
 }
 function show(saved, view) {
   const report = saved.package.artifact;
@@ -250,11 +253,30 @@ function checkWorker(kind, file, receipt, showComparison) {
         checked[kind + "_sha256"] !== receipt || checked.operational_authority !== false ||
         checked.original_sha256 !== saved.package.case.base.binding.result_sha256)
       throw new Error(kind + "-mismatch");
-    showComparison(checked);
+    showComparison(checked, {receipt, content:raw});
     notice((kind === "ac" ? "AC observations checked." : "Candidate schedule replayed.") +
-      " The saved study and its reviews are unchanged.");
+      " Open Evidence to save a linked case. The original remains unchanged.");
   });
 }
+function exportPacket(checks, showHead) {
+  work(async () => {
+    const saved = state.current;
+    const raw = await call(cases + "/" + saved.id + "/packet", checks, null,
+      {"X-MOG-Head":saved.brief.head}, true);
+    // Save the original bytes. Parsing and re-serializing can alter numerical tokens.
+    const {artifact, case:review} = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(raw));
+    if (artifact.revision !== "mog.energy-evidence/v1" || artifact.original_head !== saved.brief.head ||
+        artifact.operational_authority !== false || !/^[a-f0-9]{64}$/.test(review.head) ||
+        Object.keys(artifact.checks).length !== Object.keys(checks).length ||
+        Object.entries(checks).some(([kind, file]) => artifact.checks[kind]?.receipt !== file.receipt))
+      throw new Error("packet-mismatch");
+    const stem = saved.id + "-" + review.head.slice(0,12);
+    saveFile(stem + ".json", raw);
+    showHead(review.head, stem);
+    notice("Linked case prepared. Keep the new head and original receipts separately.");
+  });
+}
+
 function annotate(data) {
   work(() => write(cases + "/" + state.current.id + "/reviews", data, "evidence"));
 }

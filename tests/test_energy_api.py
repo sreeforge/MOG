@@ -459,3 +459,91 @@ class Workspace(unittest.TestCase):
         self.hit("/v1/logout", {})
         self.hit(api.CASES, expected=401)
         self.hit("/v1/studies", expected=401)
+
+    def test_packet_retains_both_reports_and_the_original_review(self):
+        from contingency import study as ac
+        from energy import evidence, feeder, storage
+        from review import core
+        self.request = examples.example("compute")
+        url, saved, candidate, headers = self.economic()
+        base = saved["package"]["artifact"]
+        measured = feeder.verify(base, solver=lambda grid, plan: ac.reference(grid))
+        payload = {key: dict(content=encode(v).decode() + "\n", receipt=core.digest(v))
+                   for key, v in (("economic", candidate), ("ac", measured))}
+        proposal = dict(head=saved["brief"]["head"], action="propose", reason="request-evidence")
+        active = self.hit(url + "/reviews", proposal, 201, KEY + "1")[1]
+        self.login("peer")
+        response = dict(head=active["brief"]["head"], action="respond", reason="challenge")
+        reviewed = self.hit(url + "/reviews", response, 201, KEY + "2")[1]
+        self.hit(url + "/packet", payload, 409, **headers)
+        head = reviewed["brief"]["head"]
+        _, bundle, meta = self.hit(url + "/packet", payload, HTTP_X_MOG_HEAD=head)
+        self.assertIn("-packet.json", meta["Content-Disposition"])
+        artifact, packet_head = bundle["artifact"], bundle["case"]["head"]
+        self.assertEqual(artifact["revision"], evidence.REVISION)
+        self.assertEqual(artifact["original"], reviewed["package"])
+        self.assertEqual(artifact["original_head"], head)
+        self.assertEqual(artifact["checks"]["economic"]["report"], candidate)
+        self.assertEqual(artifact["checks"]["ac"]["report"], measured)
+        self.assertEqual(bundle["case"]["base"]["actor"], storage.person("north", "peer"))
+        self.assertEqual(readers.recover(encode(bundle), packet_head), bundle)
+        f = artifact["findings"]
+        self.assertEqual((f["original_notes"], f["original_challenges"]), (2, 1))
+        self.assertEqual((f["original_ac_checked"], f["original_ac_flagged"]), (18, 3))
+        self.assertEqual((f["candidate_screen_checked"], f["delta_cost_micro"]), (18, 0))
+        self.assertFalse(any(artifact[k] for k in ("optimality_verified", "execution_attested",
+                                                   "engineering_signoff", "operational_authority")))
+        self.assertEqual(self.sql("SELECT event, study_id FROM audit WHERE event LIKE 'energy-packet.%'"),
+                         [("energy-packet." + packet_head, saved["id"])])
+        self.assertEqual(self.hit(url)[1]["package"], reviewed["package"])
+        self.assertEqual(self.sql("SELECT count(*) FROM energy_revisions"), [(3,)])
+
+    def test_packet_is_scoped_and_withheld_on_expiry_or_withdrawal(self):
+        self.request["sources"][0]["expires"] = self.now + 10
+        url, saved, record, headers = self.economic()
+        target = url + "/packet"
+        request = dict(economic=dict(content=encode(record).decode(), receipt=headers["HTTP_X_MOG_RECEIPT"]))
+        headers = dict(HTTP_X_MOG_HEAD=saved["brief"]["head"])
+        self.hit(target, request, 409)
+        self.hit(target, request, 403, HTTP_X_CSRF_TOKEN="", **headers)
+        for who, status in (("viewer", 403), ("advisor", 403), ("other", 404)):
+            self.login(who)
+            self.hit(target, request, status, **headers)
+        self.user = "author"
+        self.now += 10
+        self.assertEqual(self.hit(target, request, 422, **headers)[1]["error"], "evidence-held")
+        self.request["sources"][0]["expires"] += 100
+        another = self.hit(api.CASES, self.request, 201, KEY + "new")[1]
+        second = api.CASES + "/" + another["id"]
+        self.hit(second + "/packet", request, 422, HTTP_X_MOG_HEAD=another["brief"]["head"])
+        change = dict(head=another["brief"]["head"], action="withdraw", reason="inventory")
+        newer = self.hit(second + "/reviews", change, 201, KEY + "remove")[1]
+        self.assertEqual(self.hit(second + "/packet", request, 422,
+                         HTTP_X_MOG_HEAD=newer["brief"]["head"])[1]["error"], "evidence-held")
+        self.assertEqual(self.sql("SELECT count(*) FROM audit WHERE event LIKE 'energy-packet.%'"), [(0,)])
+
+    def test_packet_requires_matching_bounded_files_and_atomic_audit(self):
+        from energy import evidence
+        from review.core import digest
+        url, saved, candidate, headers = self.economic()
+        path = url + "/packet"
+        headers = dict(HTTP_X_MOG_HEAD=saved["brief"]["head"])
+        altered = dict(candidate, delta_cost_micro=-1)
+        file = dict(content=encode(candidate).decode(), receipt=digest(candidate))
+        self.hit(path, b" " * (evidence.MAX_BODY + 1), 413, **headers)
+        for obj in (None, {}, [], dict(other=file), dict(ac=file), dict(economic=[]),
+                    dict(economic=dict(file, content=None)), dict(economic=dict(file, receipt="0"*64)),
+                    dict(economic=dict(file, content=" " * (evidence.MAX_FILE + 1))),
+                    dict(economic=dict(content=encode(altered).decode(), receipt=digest(altered))),
+                    dict(economic=file, ac=dict(content='{"p":1,"p":2}', receipt="0"*64))):
+            self.hit(path, encode(obj), 422, **headers)
+        self.sql("CREATE TRIGGER fail_packet BEFORE INSERT ON audit WHEN new.event LIKE "
+                 "'energy-packet.%' BEGIN SELECT RAISE(ABORT,'fixture'); END")
+        self.hit(path, dict(economic=file), 503, **headers)
+        self.sql("DROP TRIGGER fail_packet")
+        self.assertEqual(self.sql("SELECT count(*) FROM audit WHERE event LIKE 'energy-packet.%'"), [(0,)])
+        # The escaped transport may exceed the usual five-digit Content-Length.
+        padded = b" " * 100_000 + encode(dict(economic=file))
+        bundle = self.hit(path, padded, **headers)[1]
+        self.assertEqual(bundle["artifact"]["checks"]["economic"]["report"], candidate)
+        self.assertEqual(self.hit(url)[1], {k: saved[k] for k in saved if k != "acknowledged_head"})
