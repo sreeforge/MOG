@@ -2,12 +2,16 @@
 
 ![Local browser and disconnected paths with proposed enterprise additions](architecture.svg)
 
+The figure describes the original local and disconnected paths. See the
+[private service diagram](private-cloud.md#request-and-evidence-paths) for the
+optional listener, stores, recovery boundaries and Kubernetes modules.
+
 ## Follow a transfer request
 
-1. **Interface.** The browser starts a same-origin session. The local lab assigns one demo identity to every caller. A hosted deployment would need to authenticate both the user and device. Another client such as voice could propose the same typed input after confirming units and scope.
-2. **Access.** The local browser calls the Python application directly. On a hosted path, send both manual and assisted requests through a single authenticated API gateway. The application always checks the acting identity, initiator, tenant, role, session, request budget and write requirements. The server supplies the model and limits which assumptions can change.
+1. **Interface.** The browser starts a same-origin session. The local lab assigns one demo identity to every caller. The private service requires an approved TLS client certificate for each subject. Device posture and interactive user verification remain site responsibilities. Another client such as voice could propose the same typed input after confirming units and scope.
+2. **Access.** The local browser calls the Python application directly. The private listener derives identity at the TLS endpoint. It accepts human clients only. Delegation needs a separately trusted host. The application always checks the acting identity, initiator, tenant, role, session, request budget and write requirements. The server supplies the model and limits which assumptions can change.
 3. **Study.** The application validates the versioned template, resolves synthetic inputs, and computes a transfer bound on CPU. No agent, accelerator or message bus participates. The [standalone command](transfer.md) runs this pure computation without the web persistence layer.
-4. **Evidence.** The web path writes one study, audit event and outbox entry in one SQLite transaction. A storage failure withholds the response. The API recomputes a saved result before returning the report or a CSV series. The browser shows the input snapshot, assumptions and calculation limits.
+4. **Evidence.** The web path writes one study, audit event and outbox entry in a single SQLite or PostgreSQL transaction. A storage failure withholds the result. The API recomputes a saved result before returning the report or a CSV series. The browser shows the input snapshot, assumptions and calculation limits.
 5. **Review.** A report is a planning artifact. No API endpoint authorizes field action. A human can run a fresh study independently of any proposed result. The browser study has no electronic approval workflow. The separate Kubernetes handoff uses detached release approvals.
 
 The [OpenAPI document](openapi.json) covers the transfer interface. Keep the calculation independent of the browser, the gateway and the deployment substrate. Start with one versioned application whose modules have explicit contracts. Split off computation when runtime isolation, a native dependency or load justifies another service. A distributed transaction across small services would currently add failure modes without improving this study.
@@ -19,7 +23,7 @@ The opt-in [planner](energy.md) adds a second workflow to the same web applicati
 * The CLI and the application call [the same planner](../energy/study.py). It enumerates dispatch policies and reports unmet constraints. The loss screen, feeder calculations, forecasts and alternative-site runs answer separate questions. They never feed commands to equipment.
 * A numerical worker takes a frozen input and exits. One engine checks a feeder. Another optimizes storage for fixed service and generation. The [workspace](energy-operations.md) verifies a returned file against an exact saved result without loading numerical packages or launching a job. Only the operator can transfer files.
 * [Evidence](review.md) connects the scenario, calculation, source declarations and cited quantities. Annotations form a separate history. Comparisons recheck both saved heads. Reader access to the planning API is limited to the local tenant's history index and checked brief. Delegated advisors cannot use the planning routes.
-* The SQLite extension is separate from the transfer-only PostgreSQL implementation. The offline container and suspended Job run finite studies. Neither hosts a web service. Self-hosting requires a trusted checkout and dedicated data directory. External authentication, record custody and cluster controls remain operator responsibilities.
+* Keep the offline container and suspended Job finite. The separate [private service](private-cloud.md) hosts the web application. Its [operator guide](private-operations.md) covers private volumes, additive PostgreSQL migration, certificate provisioning and restore drills.
 
 ## Additional qualification paths
 
@@ -45,16 +49,16 @@ After verification, an optional SQLite journal stores a comparison and its outbo
 
 ## Enterprise target
 
-These are design choices for future qualification. There is no production stack in the bundle.
+The service and deployment generators implement part of this design. The final column describes work for each site. No production installation is included.
 
 | Boundary | Initial choice and reason | Required evidence |
 |---|---|---|
-| Client and edge | HTTPS origin, identity provider, server-side session and Gateway API with Envoy Gateway. Keep route ownership distinct from authorization of a study. | MFA policy, issuer, audience, token expiry and logout, stripped spoofed headers, denial logs, resource quotas and safe retry behavior |
-| Application | Stateless API Deployment after moving sessions, rate limits and study transactions to shared storage. Carry subject and request correlation separately. | Multiple replicas, cross-tenant denial, in-flight drain and duplicate requests across upgrades |
+| Client and edge | One HTTPS origin, local client certificate verification and server-side sessions. The optional gateway forwards opaque TLS. | Device and human identity, revocation latency, trust rotation, connection limits and off-path denial |
+| Application | SQLite has one owner. PostgreSQL shares sessions, budget, evidence and retry decisions across stateless serving processes. | Live rollout, node loss, cross-host retry, queue latency and graceful drain under load |
 | Study compute | Bounded Jobs, digest-pinned images, dedicated identities and restricted pods. Keep a CPU path available. | Admission, image resolution, effective isolation, time and memory bounds, duplicate execution and recovery |
-| Persistent data | PostgreSQL for multi-writer transactions, an object store for large immutable artifacts, encrypted backups and an independently protected audit destination. | Tenant policies under non-owner roles, restore drills, retention and hash verification, migration compatibility and loss tests |
-| Messaging | Keep the database outbox authoritative. Add a deduplicating relay, then Kafka for retained partitioned streams only if replay volume warrants it. | Crash before and after delivery, duplicate events, order per key, backpressure, lag alerts and recovery |
-| Service identity | Consider a mesh for workload mTLS and service authorization after separating workloads. Application authorization and browser sessions remain explicit. | Trusted workloads, key rotation, direct-path denial, measured overhead and operability when dependencies fail |
+| Persistent data | PostgreSQL transactions serialize per tenant. SQLite uses a private local volume. Both have offline recovery checks. | Fencing, recovery time, independent archives, immutable audit, loss tests and retention |
+| Messaging | Committed review rows support authenticated pull. An optional Kafka adapter can replay the same pages. | Broker authentication, multiple failures, ordering, retry bounds, retention, lag alarms and replay drills |
+| Service identity | Optional Istio gateway and strict workload mTLS. The application separately authenticates the client. | Injection, network enforcement, key rotation, direct-path denial, failure isolation and overhead |
 | Energy interfaces | Use explicit formats for Hyphae snapshots, Power Grid Model cases and CSVs for matching FlexMeasures sensors. Keep native checks project-specific. | Native imports, replay against known references, matching dimensions and timestamps, unsupported-state rejection |
 
 ### Delegated decisions

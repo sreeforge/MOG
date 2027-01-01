@@ -10,7 +10,7 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 **Synthetic planning preview.** Run energy and network studies on a local CPU. MOG has no equipment interface, operational authority or field validation.
 
-[Transfer guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [Transfer API](docs/openapi.json) · [Planning API](docs/energy-operations.md#planning-api) · [Roadmap](ROADMAP.md)
+[Private cloud](docs/private-cloud.md) · [Operator guide](docs/private-operations.md) · [Transfer guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [Transfer API](docs/openapi.json) · [Planning API](docs/energy-operations.md#planning-api) · [Roadmap](ROADMAP.md)
 
 ## Plan supply, storage and demand
 
@@ -88,7 +88,7 @@ The [native Linux ARM64 checks](docs/native-exchange.md) cover the Hyphae Python
 
 - **AC benchmark.** Run a [balanced two-bus reference](docs/electrical.md) independently of the transfer model. Power Grid Model matched both synthetic cases in a Linux ARM64 lab. Missing dependencies withhold the native result.
 - **OCI qualification.** Build a [restricted finite worker](docs/runtime-check.md#optional-finite-worker) and compare saved execution records. A successful calculation does not qualify the launcher or the host.
-- **Hosted data.** The [PostgreSQL API adapter](docs/postgres.md) shares the study and session contract with the local lab. The isolated PostgreSQL 17.12 lab on Linux ARM64 verified concurrent retries, rollback, restart and session revocation. No production hosting or field integration is included.
+- **Private hosting.** Run the [same transfer and planning workspace](docs/private-cloud.md) with client certificates on a physical server. Choose one SQLite writer or a shared PostgreSQL database. [Prepare an image and recovery drill](docs/private-operations.md), render a local Compose file or combine a Kubernetes Deployment with persistent storage and optional Istio. All cluster handoffs require operator review and qualification.
 
 ~~~sh
 python3 -B -S -m electrical reference

@@ -2,6 +2,11 @@
 
 The [PostgreSQL application](../postgres/backend.py) serves the same [HTTP contract](openapi.json) as the [SQLite browser lab](transfer.md). It passed the synthetic integration suite on Linux ARM64 with PostgreSQL 17.12 and Psycopg 3.3.11. The ordinary offline tests simulate the driver. Run the separate suite below to check a specific database and runtime.
 
+The [private service](private-cloud.md) can mount both workflows. Its
+[planning extension](../gridcore/planning.sql) is a separate, additive migration
+after transfer v2. See [database preparation and recovery](private-operations.md#postgresql).
+The base application described below continues to work independently.
+
 ## Schema version 2
 
 Use the [initial schema](../postgres/schema.sql) once in an empty, dedicated database. The adapter rejects version 1. This release provides no upgrade script. Create a dedicated non-owner login named `mog_api` first, with no elevated privileges, role memberships or extra grants. Run the script as a separate migration owner. Block untrusted schema creation and unauthorized session settings.

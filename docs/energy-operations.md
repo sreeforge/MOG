@@ -1,11 +1,12 @@
 # Operate the synthetic planning lab
 
-Choose one of three paths. They use the same validated input and CPU planner.
+Choose a path. They use the same validated input and CPU planner.
 
 | Need | Minimum path | Boundary |
 |---|---|---|
 | Offline studies and portable evidence | [Python command](energy.md) from a trusted checkout | Reads local input, writes standard streams, runs no service |
 | Editable site, saved designs and human review | [Opt-in workspace](energy.md#browser-walkthrough) with SQLite | Single instance. The local development listener gives every local caller one demo identity |
+| Private team access | [Hosted workspace](private-operations.md) with enforced client certificates | One tenant per service. SQLite volume or PostgreSQL extension. Separate operator credentials and infrastructure required |
 | Isolated computation | [Finite Linux worker](#one-offline-worker), optionally a [suspended Job](#kubernetes-handoff) | No web listener, database, installer, remote input, equipment access or registry client in the study command |
 
 All data must be synthetic. Keep files, archives and databases outside the source tree.
@@ -30,7 +31,7 @@ anchors, or supply immutable external retention.
 * The example server uses [wsgiref](https://docs.python.org/3/library/wsgiref.html)
   on 127.0.0.1 only. It is for a trusted user on an isolated machine. Do not share
   or proxy this listener. The transfer-only command remains the default.
-* A separate hosted evaluation would instantiate [energy.api.Application](../energy/api.py)
+* A custom embedded host can instantiate [energy.api.Application](../energy/api.py)
   once with `path`, one HTTPS `origin`, server-owned `grants` and an optional
   `case_limit`. The host must authenticate each request, set `REMOTE_USER` from
   trusted server context and supply `subject -> (tenant, role)`. Strip untrusted
@@ -47,7 +48,8 @@ anchors, or supply immutable external retention.
   audit or session state. Use a single application instance and bound the request
   queue outside it. Multi-process authorization, high availability, encrypted
   storage, external audit custody and production identity services are separate
-  work. The existing PostgreSQL API covers transfer studies only.
+  work for this embedded profile. The [private service](private-cloud.md) adds a
+  PostgreSQL planning path and a separate [review feed](private-cloud.md#review-notifications).
 * Reader access includes the tenant's history IDs, creation times, checked summary
   facts, paths, evidence state, review count, pending status and digests. In the
   reader view, **Recheck brief** loads the latest verified revision and current
