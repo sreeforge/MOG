@@ -88,7 +88,8 @@ def person(tenant, actor):
 def _write(tx, uid, case, key, operation):
     entry = case["notes"][-1] if case["notes"] else case["base"]
     notice = list(core.events(case))[-1]
-    tx.db.execute("INSERT INTO energy_revisions VALUES(?,?,?,?,?,?,?,?,?)",
+    tx.db.execute("INSERT INTO energy_revisions(tenant,id,seq,actor,nonce,operation,entry,head,"
+                  "notification) VALUES(?,?,?,?,?,?,?,?,?)",
                   (tx.tenant, uid, len(case["notes"]), tx.actor, key, operation,
                    encode(entry), case["head"], encode(notice)))
     tx.audit("energy-annotated" if case["notes"] else "energy-captured", uid)
@@ -118,7 +119,8 @@ def _check(tx, row, artifact):
             expected, at, name = case["base"], row["created"], "energy-captured"
             need(actor == row["actor"] and at == artifact["as_of"], 409, "unverifiable-case")
             operation = core.digest(["new", artifact["request"]])
-        need(tuple(event) == (at, actor, "analyst", actor, name)
+        columns = ("at", "actor", "role", "initiator", "event")
+        need(tuple(event[k] for k in columns) == (at, actor, "analyst", actor, name)
              and rev["entry"] == encode(expected) and rev["seq"] == i
              and rev["head"] == case["head"] and rev["operation"] == operation,
              409, "unverifiable-case")
@@ -143,11 +145,11 @@ def read(tx, uid):
 
 def usage(tx, limit):
     """Cheap tenant-local counters only. Reading a case still requires a full replay."""
-    totals = tx.db.execute("SELECT count(*),coalesce(sum(length(artifact)),0) "
+    totals = tx.db.execute("SELECT count(*) AS cases,coalesce(sum(length(artifact)),0) AS bytes "
                            "FROM energy_cases WHERE tenant=?", (tx.tenant,)).fetchone()
-    entries = tx.db.execute("SELECT count(*) FROM energy_revisions WHERE tenant=?",
-                            (tx.tenant,)).fetchone()[0]
-    return dict(cases=totals[0], case_limit=limit, artifact_bytes=totals[1],
+    entries = tx.db.execute("SELECT count(*) AS n FROM energy_revisions WHERE tenant=?",
+                            (tx.tenant,)).fetchone()["n"]
+    return dict(cases=totals["cases"], case_limit=limit, artifact_bytes=totals["bytes"],
                 revisions=entries, verification="per-read")
 
 
@@ -160,7 +162,7 @@ def recent(tx, before=None):
                             (tx.tenant, before)).fetchone()
         need(row, 404, "missing-case")
         where += " AND (created,rowid) < (?,?)"
-        params.extend(row)
+        params.extend([row["created"], row["rowid"]])
     rows = [dict(r) for r in tx.db.execute("SELECT id,created FROM energy_cases WHERE " + where +
                                            " ORDER BY created DESC,rowid DESC LIMIT 21", params)]
     return dict(cases=rows[:20], before=rows[19]["id"] if len(rows) > 20 else None)
@@ -187,13 +189,14 @@ def write(tx, uid, payload, key, case_limit):
         package["case"] = core.annotate(package["case"], payload["head"], identity,
                                         tx.now, payload["action"], payload["reason"])
     else:
-        count = tx.db.execute("SELECT count(*) FROM energy_cases WHERE tenant=?",
-                              (tx.tenant,)).fetchone()[0]
+        count = tx.db.execute("SELECT count(*) AS n FROM energy_cases WHERE tenant=?",
+                              (tx.tenant,)).fetchone()["n"]
         need(count < case_limit, 409, "case-quota")
         artifact = study.plan(payload, tx.now)
         uid = secrets.token_hex(16)
         package = records.capture(artifact, identity, scope(tx.tenant, uid))
-        tx.db.execute("INSERT INTO energy_cases VALUES(?,?,?,?,?,?)",
+        tx.db.execute("INSERT INTO energy_cases(tenant,id,created,actor,artifact,checksum) "
+                      "VALUES(?,?,?,?,?,?)",
                       (tx.tenant, uid, tx.now, tx.actor, encode(artifact), core.digest(artifact)))
     _write(tx, uid, package["case"], nonce, operation)
     return 201, uid, package, package["case"]["head"]
