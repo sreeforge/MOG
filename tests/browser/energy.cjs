@@ -8,6 +8,13 @@ const path = require("node:path");
 const readline = require("node:readline");
 
 const base = "https://workspace.example.invalid";
+const backend = process.argv.slice(2);
+const guest = backend[0] === "--guest";
+assert(backend.length === 0 || (backend.length === 1 && (guest || backend[0] === "--gridcore")));
+if (guest) {
+  assert(path.isAbsolute(process.env.MOG_TEST_GUEST));
+  assert(["sqlite","postgres"].includes(process.env.MOG_TEST_BACKEND));
+}
 const shots = process.env.MOG_SHOTS;
 const options = {
   headless:true, chromiumSandbox:true, executablePath:process.env.MOG_TEST_BROWSER,
@@ -33,12 +40,34 @@ async function run() {
 }
 
 async function workspace(browser, flow) {
-  const python = spawn(process.env.MOG_TEST_PYTHON || "python3",
-    ["-I", "-B", "-S", path.join(__dirname, "energy_wsgi.py")],
-    {stdio:["pipe", "pipe", "inherit"]});
+  // A guest launcher owns one isolated, finite lab per flow. It must forward only stdio.
+  const program = guest ? process.env.MOG_TEST_GUEST : process.env.MOG_TEST_PYTHON || "python3";
+  const args = guest ? [] : ["-I", "-B", "-S", path.join(__dirname, "energy_wsgi.py"), ...backend];
+  const python = spawn(program, args, {stdio:["pipe", "pipe", "inherit"]});
   const pending = [];
-  readline.createInterface({input:python.stdout}).on("line", line => pending.shift()(JSON.parse(line)));
+  let exitCode;
+  let receipt;
+  let requests = 0;
+  let closed = false;
+  let failed = false;
+  python.stdin.on("error", () => { failed = true; });
+  python.on("error", () => { failed = true; });
+  readline.createInterface({input:python.stdout}).on("line", line => {
+    const reply = JSON.parse(line);
+    if (guest && reply.revision === "mog.private-lab/v1") {
+      assert.equal(receipt, undefined);
+      receipt = reply;
+    } else {
+      assert(pending.length && !receipt);
+      pending.shift()(reply);
+    }
+  });
   const done = new Promise(resolve => python.once("close", code => {
+    closed = true;
+    if (code !== 0 || pending.length) {
+      failed = true;
+      console.error("Workspace transport stopped", {exitCode:code, outstanding:pending.length});
+    }
     for (const fn of pending) fn({status:503,headers:{},body:""});
     resolve(code);
   }));
@@ -51,7 +80,9 @@ async function workspace(browser, flow) {
     }
     const payload = JSON.stringify([slot, {path:url.pathname, headers:await request.allHeaders(),
       method:request.method(), body:request.postDataBuffer()?.toString("base64") ?? ""}]);
+    if (closed || failed || python.stdin.writableEnded) return route.abort();
     const answer = await new Promise(resolve => {
+      requests++;
       pending.push(resolve);
       python.stdin.write(payload + "\n");
     });
@@ -69,8 +100,20 @@ async function workspace(browser, flow) {
       return context;
     });
   } finally {
-    python.stdin.end();
-    assert.equal(await done,0);
+    if (!closed) python.stdin.end(guest ? '{"finish":true}\n' : undefined);
+    exitCode = await done;
+  }
+  assert.equal(exitCode,0);
+  assert(!failed);
+  if (guest) {
+    assert(receipt?.result, "Guest ended without a receipt");
+    assert.equal(receipt.test, "browser-" + process.env.MOG_TEST_BACKEND);
+    assert.equal(receipt.result.status, "matched");
+    assert.equal(receipt.result.requests,requests);
+    assert.equal(receipt.result.mutual_tls,true);
+    assert.equal(receipt.result.tenants,2);
+    assert.equal(receipt.result.browser_tls,false);
+    console.log("guest",receipt.test,requests,"relayed requests via mutual TLS");
   }
 }
 
@@ -91,7 +134,7 @@ async function reviewRoles(makeContext) {
         errors.push(msg.text());
       }
     });
-    await p.goto(base + "/energy");
+    await p.goto(base + "/energy", guest ? {timeout:30000} : {});
     await p.locator("#history").waitFor();
     await ready(p);
     return p;
@@ -250,13 +293,15 @@ async function exercise(context, browser) {
     if (msg.type() === "error" && !/Failed to load resource.*422/.test(msg.text())) errors.push(msg.text());
   });
   try {
-    await page.goto(base + "/");
+    // A fresh guest may need to initialize a disposable database before the first page.
+    await page.goto(base + "/", guest ? {timeout:30000} : {});
     await click("#planning");
     await button("Edit Essentials").waitFor();
     assert.equal(await page.title(),"MOG · Energy planning");
     assert.equal(page.url(),base + "/energy");
     assert.equal(await page.getByRole("heading",{level:1}).innerText(),"Energy planning");
     assert.equal(await page.getByRole("tab").count(),4);
+    assert.equal(await page.locator("vite-error-overlay, nextjs-portal, #webpack-dev-server-client-overlay").count(),0);
     await shot("desktop");
     const initial = page.viewportSize();
     for (const [width,height] of [[1024,768],[768,1024],[320,640]]) {
@@ -480,12 +525,17 @@ async function exercise(context, browser) {
     assert.deepEqual(errors, []);
     assert.deepEqual(invalid,[422]);
     assert.equal(reports.length,7);
+    console.log("calculation digests", reports.map(r => r.package.case.base.binding.result_sha256).join(" "));
     console.log("import, remove, island, calendar, compute, missing data, keyboard, mobile, reopen, logout",
       reports.length, "runs, only expected reserve rejection");
   } catch (e) {
-    console.error("At", page.url(), "notice", await selector("#notice").textContent({timeout:400}),
-      "errors",errors, "last report", reports.at(-1)?.package.artifact.status);
-    if (shots) await page.screenshot({path:path.join(shots,"error.png")});
+    // Navigation or the guest itself may have failed before the page existed.
+    // Best-effort diagnostics must preserve that failure for the caller.
+    const notice = await selector("#notice").textContent({timeout:400}).catch(() => "unavailable");
+    console.error("At", page.url(), "notice", notice, "errors", errors,
+      "last report", reports.at(-1)?.package?.artifact?.status);
+    if (shots) await page.screenshot({path:path.join(shots,"error.png"), timeout:2000})
+      .catch(() => console.error("Screenshot unavailable"));
     throw e;
   }
 }

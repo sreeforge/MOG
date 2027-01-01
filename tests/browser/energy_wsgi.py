@@ -1,5 +1,6 @@
 """Private pipe for the browser test. No sockets or HTTP identity headers."""
 import base64
+from contextlib import ExitStack
 import io
 import json
 from pathlib import Path
@@ -17,7 +18,25 @@ GRANTS = {"demo": ("test", "analyst"), "peer": ("test", "analyst"),
           "observer": ("test", "reader"), "other": ("separate", "analyst")}
 
 
-def reply(app, slot, request):
+def hosted(root, stack):
+    """Use independent volume leases. The TLS lab separately tests binding a certificate."""
+    from gridcore import local, settings
+
+    apps = {}
+    for i, tenant in enumerate(("test", "separate"), 1):
+        doc = dict(revision=settings.REVISION, tenant=tenant, backend="sqlite", database=None,
+                   generation=f"{i:032x}", origin="https://workspace.example.invalid", case_limit=256,
+                   clients=[dict(subject=actor, role=role, sha256=f"{index:064x}") for index,
+                            (actor, (t, role)) in enumerate(GRANTS.items(), 1) if t == tenant])
+        path = root / tenant
+        local.provision(path, doc)
+        db = stack.enter_context(local.lease(path, doc))
+        apps[tenant] = local.Local(db, doc, lambda: examples.RECORDED)
+        apps[tenant].ready()
+    return [apps[GRANTS[actor][0]] for actor in SUBJECTS]
+
+
+def reply(apps, slot, request):
     if type(slot) is not int or slot not in range(len(SUBJECTS)):
         raise ValueError("unknown test context")
     headers = request["headers"]
@@ -31,14 +50,20 @@ def reply(app, slot, request):
         if name in headers:
             env["HTTP_" + name.upper().replace("-", "_")] = headers[name]
     response = {}
-    raw, = app(env, lambda code, h: response.update(status=int(code[:3]), headers=dict(h)))
+    raw, = apps[slot](env, lambda code, h: response.update(status=int(code[:3]), headers=dict(h)))
     return dict(response, body=base64.b64encode(raw).decode())
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as tmp:
-        workspace = api.Application(Path(tmp) / "lab.db", "https://workspace.example.invalid",
-                                    GRANTS, lambda: examples.RECORDED)
+    with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+        if sys.argv[1:] == ["--gridcore"]:
+            applications = hosted(Path(tmp).resolve(), stack)
+        elif not sys.argv[1:]:
+            workspace = api.Application(Path(tmp) / "lab.db", "https://workspace.example.invalid",
+                                        GRANTS, lambda: examples.RECORDED)
+            applications = [workspace] * len(SUBJECTS)
+        else:
+            raise ValueError("unknown test profile")
         for line in sys.stdin.buffer:
             context, http = json.loads(line)
-            print(json.dumps(reply(workspace, context, http)), flush=True)
+            print(json.dumps(reply(applications, context, http)), flush=True)
