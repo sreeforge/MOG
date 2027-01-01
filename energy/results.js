@@ -390,16 +390,22 @@ function compare(state, checkWorker, compareSaved, attach) {
       r.calendar.map((t, i) => [t.utc_start, fmt(f.predicted_w[i]), fmt(f.actual_input_w[i]), fmt(f.error_w[i])]))));
 }
 
-export function brief(root, b) {
-  root.replaceChildren(el("h2", "Study brief"), hint(stamp(b.as_of) + " · " + pretty(b.status)),
-    table("Historical facts", ["Fact", "Value", "Unit", "Report path"],
-      b.facts.map(f => [pretty(f.label), f.value, f.unit, f.path.join(" / ")])),
-    el("p", ["Result SHA-256 · ", el("code", b.facts[0].result_sha256)]),
-    el("p", ["Review head · ", el("code", b.head)]),
-    hint("Historical results only. No engineering signoff or equipment authority."));
+export function brief(root, b, refresh) {
+  const title = el("h2", "Study brief");
+  title.tabIndex = -1;
+  root.replaceChildren(row(title, button("Recheck brief", refresh, "accent")),
+    hint("Checked " + stamp(b.as_of)));
   for (const [label, holds] of [["At capture", b.at_capture], ["Current", b.current_holds]]) {
     if (holds.length) root.append(el("p", label + " · " + holds.map(x => x.join(" ")).join(", "), "warning"));
   }
+  const history = b.notes + (b.notes === 1 ? " review entry" : " review entries");
+  root.append(el("p", history + " · " + (b.response_pending ? "Response pending" : "No pending response"),
+      b.response_pending ? "warning" : "message"),
+    hint("Only analysts can inspect responses and challenges. No engineering signoff or equipment authority."),
+    table("Historical facts", ["Fact and report path", "Value", "Unit"],
+      b.facts.map(f => [el("div", [pretty(f.label), el("code", f.path.join(" / "))]), f.value, f.unit])),
+    el("p", ["Result SHA-256 · ", el("code", b.facts[0].result_sha256)]),
+    el("p", ["Review head · ", el("code", b.head)]));
 }
 
 // Checked files live only as long as this particular rendering of a saved revision.

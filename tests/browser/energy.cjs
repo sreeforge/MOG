@@ -20,24 +20,37 @@ const errors = [];
 
 async function run() {
   const browser = await chromium.launch(options);
+  try {
+    await workspace(browser, async makeContext => {
+      const context = await makeContext(0,{width:1440,height:1080});
+      await exercise(context, browser);
+      await context.close();
+    });
+    await workspace(browser, reviewRoles);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function workspace(browser, flow) {
   const python = spawn(process.env.MOG_TEST_PYTHON || "python3",
     ["-I", "-B", "-S", path.join(__dirname, "energy_wsgi.py")],
     {stdio:["pipe", "pipe", "inherit"]});
   const pending = [];
   readline.createInterface({input:python.stdout}).on("line", line => pending.shift()(JSON.parse(line)));
-  python.on("exit", code => {
-    if (code) errors.push("WSGI pipe ended");
+  const done = new Promise(resolve => python.once("close", code => {
     for (const fn of pending) fn({status:503,headers:{},body:""});
-  });
-  const origin = async route => {
+    resolve(code);
+  }));
+  const origin = slot => async route => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin !== base || url.search) {
       errors.push("unexpected request");
       return route.abort();
     }
-    const payload = JSON.stringify({path:url.pathname, headers:await request.allHeaders(),
-      method:request.method(), body:request.postDataBuffer()?.toString("base64") ?? ""});
+    const payload = JSON.stringify([slot, {path:url.pathname, headers:await request.allHeaders(),
+      method:request.method(), body:request.postDataBuffer()?.toString("base64") ?? ""}]);
     const answer = await new Promise(resolve => {
       pending.push(resolve);
       python.stdin.write(payload + "\n");
@@ -50,14 +63,140 @@ async function run() {
     await route.fulfill({...answer, body});
   };
   try {
-    const context = await browser.newContext({viewport:{width:1440,height:1080}, serviceWorkers:"block"});
-    await context.route("**/*", origin);
-    await exercise(context, browser);
-    await context.close();
+    await flow(async (slot, viewport) => {
+      const context = await browser.newContext({viewport, serviceWorkers:"block"});
+      await context.route("**/*", origin(slot));
+      return context;
+    });
   } finally {
     python.stdin.end();
-    await browser.close();
+    assert.equal(await done,0);
   }
+}
+
+// Separate, disposable workspace. Context slots are assigned by the harness, outside HTTP.
+async function reviewRoles(makeContext) {
+  const invalid = [];
+  const ready = p => p.waitForFunction(() => !document.querySelector("#run").hasAttribute("aria-busy"));
+  const button = (p, name) => p.getByRole("button", {name, exact:true});
+  async function open(slot) {
+    const viewport = slot === 2 ? {width:390,height:844} : {width:1320,height:990};
+    const context = await makeContext(slot, viewport);
+    const p = await context.newPage();
+    p.setDefaultTimeout(5000);
+    p.on("pageerror", e => errors.push(e.message));
+    p.on("response", r => { if (r.status() >= 400) invalid.push(r.status()); });
+    p.on("console", msg => {
+      if (msg.type() === "error" && !/Failed to load resource.*(401|409|422)/.test(msg.text())) {
+        errors.push(msg.text());
+      }
+    });
+    await p.goto(base + "/energy");
+    await p.locator("#history").waitFor();
+    await ready(p);
+    return p;
+  }
+  async function logout(p) {
+    await p.locator("#leave").click();
+    await p.locator("#login").waitFor();
+    for (const id of ["#evidence","#reader","#recent","#dispatch"]) {
+      assert.equal(await p.locator(id).textContent(), "");
+    }
+    await p.context().close();
+  }
+  async function capture(p, file) {
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    if (shots) await p.screenshot({path:path.join(shots, file + ".png")});
+  }
+  async function review(p, action, reason, expected) {
+    await p.locator("#evidence").getByRole("combobox", {name:"Action",exact:true}).selectOption(action);
+    await p.getByLabel("Reason or response").selectOption(reason);
+    if (action === "withdraw") p.once("dialog", d => d.accept());
+    const [r] = await Promise.all([p.waitForResponse(r => r.url().endsWith("/reviews")),
+      button(p,"Record review").click()]);
+    await ready(p);
+    const value = await r.json();
+    assert.equal(r.status(),expected);
+    return value;
+  }
+  const analyst = await open(0);
+  await analyst.locator("#run").click();
+  await ready(analyst);
+  await analyst.locator("#tab-evidence").click();
+  const original = reports.at(-1);
+  const peer = await open(1);
+  await peer.locator("#recent button").click();
+  await ready(peer);
+  await peer.locator("#tab-evidence").click();
+  const proposed = await review(analyst, "propose", "request-evidence", 201);
+  assert.equal(proposed.package.case.notes[0].previous,original.brief.head);
+  assert.match(await analyst.locator("#notice").innerText(), /response pending/);
+  assert.equal((await review(analyst, "respond", "agree", 422)).error,"different-reviewer-required");
+  assert.match(await analyst.locator("#notice").innerText(), /different analyst/);
+  assert.equal((await review(peer, "note", "assumptions", 409)).error,"stale-head");
+  assert.match(await peer.locator("#notice").innerText(), /Another reviewer/);
+  const reader = await open(2);
+  assert(!(await reader.locator("#workspace").isVisible()));
+  assert.equal(await reader.locator("#usage").textContent(),"");
+  async function briefFrom(control, saved) {
+    const [r] = await Promise.all([reader.waitForResponse(r => r.url().endsWith("/brief")), control.click()]);
+    await ready(reader);
+    await reader.locator("#reader h2:focus").waitFor();
+    const data = await r.json();
+    assert.deepEqual(data,saved.brief);
+    for (const k of ["actor","sources","package","history","request"]) assert(!Object.hasOwn(data,k));
+    assert.equal(await button(reader,"Case JSON").count(),0);
+    assert.equal(await reader.getByRole("table",{name:"Historical facts"}).count(),1);
+    assert((await reader.locator("#reader").innerText()).includes(data.head));
+    assert(await reader.locator("#reader .scroll").evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+  }
+  await briefFrom(reader.locator("#recent button"), proposed);
+  assert.match(await reader.locator("#reader").innerText(), /1 review entry · Response pending/);
+  await capture(reader,"reader");
+  await button(peer,"Recheck saved case").click();
+  await ready(peer);
+  const challenged = await review(peer, "respond", "challenge", 201);
+  assert(!challenged.brief.response_pending);
+  const notes = challenged.package.case.notes;
+  assert.equal(notes[1].previous,proposed.brief.head);
+  assert.notEqual(notes[0].actor,notes[1].actor);
+  assert.deepEqual(challenged.package.artifact,original.package.artifact);
+  assert.match(await peer.locator("#notice").innerText(), /challenge in review history/);
+  await peer.getByRole("heading",{name:"Human review"}).evaluate(e => e.scrollIntoView({block:"start"}));
+  await capture(peer,"challenge");
+  await logout(peer);
+  await briefFrom(button(reader,"Recheck brief"), challenged);
+  assert.match(await reader.locator("#reader").innerText(), /2 review entries · No pending response/);
+  await button(analyst,"Recheck saved case").click();
+  await ready(analyst);
+  const withdrawn = await review(analyst, "withdraw", "profiles", 201);
+  assert.deepEqual(withdrawn.brief.current_holds,[["profiles","withdrawn"]]);
+  assert.equal(withdrawn.package.case.notes[2].previous,challenged.brief.head);
+  await briefFrom(button(reader,"Recheck brief"), withdrawn);
+  assert.deepEqual(withdrawn.brief.facts,challenged.brief.facts);
+  const panel = await reader.locator("#reader").innerText();
+  assert(panel.includes("profiles withdrawn") && panel.indexOf("profiles withdrawn") < panel.indexOf("Fact"));
+  await capture(reader,"withdrawn");
+  assert.equal((await review(analyst,"propose","retain-for-study",422)).error,"evidence-held");
+  // A lost session must clear the last brief, including the retained head.
+  await reader.context().clearCookies();
+  await button(reader,"Recheck brief").click();
+  await reader.locator("#login").waitFor();
+  assert.equal(await reader.locator("#reader").textContent(),"");
+  assert.equal(await reader.locator("#recent").textContent(),"");
+  assert(!(await reader.locator("body").textContent()).includes(withdrawn.brief.head));
+  await reader.locator("#login").click();
+  await reader.locator("#history").waitFor();
+  await briefFrom(reader.locator("#recent button"), withdrawn);
+  await logout(reader);
+  await logout(analyst);
+  const other = await open(3);
+  assert.equal(await other.locator("#recent button").count(),0);
+  assert.match(await other.locator("#recent").innerText(), /No studies/);
+  await logout(other);
+  assert.deepEqual(invalid,[422,409,422,401]);
+  assert.deepEqual(errors,[]);
+  console.log("four contexts, pending review, challenge, reader recheck, withdrawal, session loss and tenant isolation");
 }
 
 async function exercise(context, browser) {
@@ -104,18 +243,37 @@ async function exercise(context, browser) {
     await click("#tab-compare");
     console.log("linked case replayed", Object.keys(files).join("+"));
   }
+  const invalid = [];
   page.on("pageerror", e => errors.push(e.message));
+  page.on("response", r => { if (r.status() >= 400) invalid.push(r.status()); });
   page.on("console", msg => {
-    if (msg.type() === "error" && !msg.text().includes("422")) errors.push(msg.text());
+    if (msg.type() === "error" && !/Failed to load resource.*422/.test(msg.text())) errors.push(msg.text());
   });
   try {
     await page.goto(base + "/");
     await click("#planning");
     await button("Edit Essentials").waitFor();
+    assert.equal(await page.title(),"MOG · Energy planning");
+    assert.equal(page.url(),base + "/energy");
+    assert.equal(await page.getByRole("heading",{level:1}).innerText(),"Energy planning");
+    assert.equal(await page.getByRole("tab").count(),4);
     await shot("desktop");
+    const initial = page.viewportSize();
+    for (const [width,height] of [[1024,768],[768,1024],[320,640]]) {
+      await page.setViewportSize({width,height});
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      assert(await button("Run study").isVisible());
+    }
+    await page.setViewportSize(initial);
     assert.equal(await selector("#inventory tbody tr").count(), 4);
     console.log("browser", browser.version(), "landing, session, inventory");
     await button("Edit Home battery").click();
+    await selector("#editor").getByLabel("Backup reserve (Wh)").fill("7000");
+    await click("#apply");
+    await page.getByText(/Check minimum, reserve/).waitFor();
+    assert(await selector("#editor").isVisible());
+    assert.equal(reports.length,0);
+    await shot("invalid-reserve");
     await selector("#editor").getByLabel("Backup reserve (Wh)").fill("4100");
     await click("#apply");
     await selector("#editor").waitFor({state:"hidden"});
@@ -266,6 +424,7 @@ async function exercise(context, browser) {
     await click("#run");
     await page.getByText(/Calculation held/).first().waitFor();
     assert.equal(reports.at(-1).package.artifact.status,"missing-data");
+    await shot("held");
     await selector("#template").selectOption("home");
     await click("#series > summary");
     await page.setViewportSize({width:390,height:844});
@@ -319,8 +478,10 @@ async function exercise(context, browser) {
     await selector("#login").waitFor();
     assert.equal(await selector("#dispatch").textContent(), "");
     assert.deepEqual(errors, []);
+    assert.deepEqual(invalid,[422]);
+    assert.equal(reports.length,7);
     console.log("import, remove, island, calendar, compute, missing data, keyboard, mobile, reopen, logout",
-      reports.length, "runs, console clean");
+      reports.length, "runs, only expected reserve rejection");
   } catch (e) {
     console.error("At", page.url(), "notice", await selector("#notice").textContent({timeout:400}),
       "errors",errors, "last report", reports.at(-1)?.package.artifact.status);

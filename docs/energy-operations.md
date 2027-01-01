@@ -49,9 +49,13 @@ anchors, or supply immutable external retention.
   storage, external audit custody and production identity services are separate
   work. The existing PostgreSQL API covers transfer studies only.
 * Reader access includes the tenant's history IDs, creation times, checked summary
-  facts, paths, evidence state and digests. Analysts can see **all** planning cases
-  in their tenant, add annotations and export sensitive records. Advisors have no
-  planning access. Use separate workspaces for independent security domains.
+  facts, paths, evidence state, review count, pending status and digests. In the
+  reader view, **Recheck brief** loads the latest verified revision and current
+  holds. Refreshing the history alone only updates the list. A prior challenge
+  can exist with no pending response. Readers cannot see who responded or how.
+  Analysts can see **all** planning cases in their tenant, add annotations and
+  export sensitive records. Advisors have no planning access. Use separate
+  workspaces for independent security domains.
   There is no finer per-asset policy. Pseudonymous actor hashes can be linkable.
   Authorize and protect every export and offline copy as carefully as the source.
 
@@ -311,5 +315,9 @@ interpreter. Optionally provide `MOG_ECONOMIC_FILE` and `MOG_ECONOMIC_RECEIPT` o
 `MOG_AC_FILE` and `MOG_AC_RECEIPT` paths for the matching default home economic and
 compute AC outputs. With AC enabled, supply `MOG_COMPUTE_FILE` and `MOG_COMPUTE_RECEIPT`
 from the compute economic worker to exercise the combined download and offline reader.
-Its private browser context intercepts application requests
-and passes them to the real WSGI app over a pipe. It needs no listening service.
+The test intercepts application requests and passes them to the real WSGI app
+over a pipe. It needs no listening service. A second temporary database exercises
+four isolated browser contexts with synthetic server-assigned grants. It checks
+a second reviewer, stale writes, reader visibility after a withdrawal, tenant
+separation, session loss and logout. Expected denials are part of this flow.
+This test does not authenticate a user against an external provider.

@@ -10,12 +10,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from energy import api, examples  # noqa: E402
 
 
-def reply(app, request):
+# The test runner binds each isolated browser context to one synthetic principal.
+# No request field or browser header selects the application identity.
+SUBJECTS = ("demo", "peer", "observer", "other")
+GRANTS = {"demo": ("test", "analyst"), "peer": ("test", "analyst"),
+          "observer": ("test", "reader"), "other": ("separate", "analyst")}
+
+
+def reply(app, slot, request):
+    if type(slot) is not int or slot not in range(len(SUBJECTS)):
+        raise ValueError("unknown test context")
     headers = request["headers"]
     uri = request["path"]
     body = base64.b64decode(request["body"], validate=True)
     env = {"REQUEST_METHOD": request["method"], "PATH_INFO": uri,
-           "REMOTE_USER": "demo", "HTTP_HOST": "workspace.example.invalid",
+           "REMOTE_USER": SUBJECTS[slot], "HTTP_HOST": "workspace.example.invalid",
            "wsgi.url_scheme": "https", "wsgi.input": io.BytesIO(body),
            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": headers.get("content-type", "")}
     for name in ("origin", "cookie", "x-csrf-token", "idempotency-key", "x-mog-head", "x-mog-receipt"):
@@ -29,6 +38,7 @@ def reply(app, request):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         workspace = api.Application(Path(tmp) / "lab.db", "https://workspace.example.invalid",
-                                    {"demo": ("test", "analyst")}, lambda: examples.RECORDED)
+                                    GRANTS, lambda: examples.RECORDED)
         for line in sys.stdin.buffer:
-            print(json.dumps(reply(workspace, json.loads(line))), flush=True)
+            context, http = json.loads(line)
+            print(json.dumps(reply(workspace, context, http)), flush=True)

@@ -163,9 +163,15 @@ function show(saved, view) {
   if (report.mode !== "synthetic" || report.operational_authority !== false ||
       report.revision !== "mog.energy-report/v1") throw new Error("revision-or-mode");
   load(report.request, "custom", saved);
-  let warning = report.status !== "modeled" || saved.brief.current_holds.length > 0;
-  const status = saved.brief.current_holds.length ? "current evidence held" : pretty(report.status);
-  notice("Saved study " + saved.id.slice(0,8) + " · " + status + " · " + stamp(saved.brief.as_of), warning);
+  const alerts = [];
+  if (saved.brief.at_capture.length) alerts.push("held at capture");
+  if (saved.brief.current_holds.length) alerts.push("current evidence held");
+  if (saved.brief.response_pending) alerts.push("response pending");
+  if (saved.package.case.notes.some(n => n.action === "respond" && n.reason === "challenge")) {
+    alerts.push("challenge in review history");
+  }
+  notice(["Saved study " + saved.id.slice(0,8), pretty(report.status), ...alerts,
+    stamp(saved.brief.as_of)].join(" · "), report.status !== "modeled" || alerts.length > 0);
   tab(view);
   for (const item of $("recent").children) {
     if (item.dataset.id === saved.id) item.setAttribute("aria-current", "true");
@@ -175,10 +181,18 @@ function show(saved, view) {
 async function open(id, view="dispatch") {
   if (!discard()) return;
   if (state.session.role === "reader") {
+    // A failed recheck must not leave an older brief on display as the current one.
+    const root = $("reader");
+    root.hidden = true;
+    root.replaceChildren();
     const data = await call(cases + "/" + id + "/brief");
-    brief($("reader"), data);
-    $("reader").hidden = false;
-    notice();
+    brief(root, data, () => work(() => open(id)));
+    root.hidden = false;
+    notice("Study " + id.slice(0,8) + " · " + pretty(data.status),
+      data.current_holds.length > 0 || data.at_capture.length > 0);
+    requestAnimationFrame(() => {
+      if (!root.hidden && !busy) root.querySelector("h2")?.focus();
+    });
     return;
   }
   show(await call(cases + "/" + id), view);
