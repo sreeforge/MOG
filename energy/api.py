@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from capacity import api, store
 from capacity.store import Deny, need
+from hardware import service as hardware
 from lfe.catalog import decode, encode
 from markets import clock
 from review import core, lineage
@@ -16,7 +17,13 @@ STATIC = {"/energy": ("index.html", "text/html"), "/energy.js": ("app.js", "text
           "/energy.css": ("style.css", "text/css"),
           "/energy-ui.js": ("ui.js", "text/javascript"),
           "/energy-editor.js": ("editor.js", "text/javascript"),
-          "/energy-results.js": ("results.js", "text/javascript")}
+          "/energy-results.js": ("results.js", "text/javascript"),
+          "/hardware": ("hardware.html", "text/html"),
+          "/hardware.css": ("hardware.css", "text/css"),
+          "/hardware.js": ("hardware.js", "text/javascript"),
+          "/hardware-forms.js": ("hardware-forms.js", "text/javascript"),
+          "/hardware-trace.js": ("hardware-trace.js", "text/javascript"),
+          "/hardware-view.js": ("hardware-view.js", "text/javascript")}
 PREFIX = "/v1/energy/"
 CASES = PREFIX + "cases"
 CHECK = re.compile(CASES + r"/([a-f0-9]{32})/(economic|ac)-check")
@@ -59,6 +66,10 @@ class Application(api.Application):
 
     @staticmethod
     def body_limit(path):
+        if path == hardware.COMPARISON:
+            return hardware.MAX_PAIR
+        if path in hardware.WRITES:
+            return hardware.MAX_INPUT
         if path in (CASES, PREFIX + "validate"):
             return model.MAX_INPUT
         if CHECK.fullmatch(path):
@@ -74,7 +85,7 @@ class Application(api.Application):
         need(env.get("CONTENT_TYPE") == api.JSON and not env.get("HTTP_TRANSFER_ENCODING"),
              415, "json-required")
         length = env.get("CONTENT_LENGTH", "")
-        size = "[0-9]{1,6}" if limit == evidence.MAX_BODY else "[0-9]{1,5}"
+        size = "[0-9]{1,6}" if limit >= 100000 else "[0-9]{1,5}"
         need(re.fullmatch(size, length) and 0 < int(length) <= limit, 413, "body-size")
         raw = env["wsgi.input"].read(int(length))
         need(len(raw) == int(length), 400, "truncated")
@@ -127,6 +138,8 @@ class Application(api.Application):
     def planning(self, tx, env, path, method, payload):
         post = method == "POST"
         analyst = tx.role == "analyst"
+        if path.startswith(hardware.ROOT):
+            return hardware.route(tx, env, path, method, payload)
         history = re.fullmatch(CASES + r"(?:/before/([a-f0-9]{32}))?", path)
         if history and not post:
             page = storage.recent(tx, history[1])

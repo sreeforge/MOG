@@ -103,6 +103,24 @@ def capacity(root, run):
     require(hit(root, "author", "/energy")[0] == 200, "admission-resumed")
 
 
+def hardware(root, author, reader):
+    """Exercise the packaged application at the private TLS boundary, with invented data."""
+    base = "/v1/energy/hardware/"
+    require(hit(root, "author", "/hardware")[0] == 200, "hardware-page")
+    require(hit(root, "viewer", base + "example", session=reader)[0] == 403, "hardware-role")
+    status, entry, _ = hit(root, "author", base + "example", session=author)
+    require(status == 200 and entry["report"]["operational_authority"] is False, "hardware-site")
+    record = entry["record"]
+    decision = dict(record=record, action=dict(kind="control", asset="TX-01"))
+    status, result, _ = hit(root, "author", base + "actions", decision, author,
+                            {"X-MOG-Head": record["head"]})
+    require(status == 200 and result["report"]["audit"][-1]["outcome"] == "no-device-channel"
+            and not result["report"]["jobs"], "hardware-decision")
+    replay = hit(root, "author", base + "replay", result["record"], author)
+    require(replay[0] == 200 and replay[1] == result, "hardware-replay")
+    return record
+
+
 def test(root, run):
     cases = "/v1/energy/cases"
     require(hit(root, "author", "/energy")[0] == 200, "static")
@@ -116,6 +134,7 @@ def test(root, run):
     capacity(root, run)
     author = session(root, "author")
     reader = session(root, "viewer")
+    record = hardware(root, author, reader)
     request = examples.example("home")
     forged = {"Remote-User": "author", "X-Forwarded-User": "author", "X-Role": "analyst"}
     require(hit(root, "viewer", cases, request, reader, forged)[0] == 403, "forged-identity")
@@ -151,6 +170,8 @@ def test(root, run):
     database.rename(parked)
     try:
         require(hit(root, "author", cases, session=author)[0] == 503, "missing-volume")
+        require(hit(root, "author", "/v1/energy/hardware/replay", record, author)[0] == 503,
+                "hardware-without-audit")
         require(not database.exists() and not server.probe(run, "live")["ready"], "degraded")
     finally:
         parked.rename(database)
@@ -161,6 +182,8 @@ def test(root, run):
     else:
         raise ValueError("reattached-volume")
     require(hit(root, "author", route, session=author)[1]["id"] == saved["id"], "resumed")
+    restored = hit(root, "author", "/v1/energy/hardware/replay", record, author)
+    require(restored[0] == 200 and restored[1]["record"] == record, "hardware-recovered")
     server.probe(run, "drain")
     require(not server.probe(run, "live")["ready"], "draining")
     require(hit(root, "author", cases, request, author)[0] == 503, "drain-refusal")

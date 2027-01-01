@@ -1,0 +1,10 @@
+{
+  "revision": "mog.hardware-import/v1",
+  "format": "scl-2007b4/v1",
+  "id": "Lab",
+  "name": "Training feeder",
+  "owner": "planning",
+  "reference": "Synthetic exchange v1",
+  "now": 1800000000000,
+  "data": "<SCL xmlns=\"http://www.iec.ch/61850/2003/SCL\" version=\"2007\" revision=\"B\" release=\"4\">\n  <Header id=\"Synthetic\"/>\n  <IED name=\"Bench\" manufacturer=\"Training\" type=\"Unit\" configVersion=\"v1\"><AccessPoint name=\"Evidence\"><Server>\n    <LDevice inst=\"Lab\">\n      <LN0 lnClass=\"LLN0\" lnType=\"Zero\" inst=\"\"/>\n      <LN lnClass=\"MMXU\" lnType=\"Measure\" inst=\"1\"/>\n    </LDevice>\n  </Server></AccessPoint></IED>\n</SCL>"
+}

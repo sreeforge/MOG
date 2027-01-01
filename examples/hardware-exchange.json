@@ -1,0 +1,277 @@
+{
+  "revision": "mog.hardware/v1",
+  "id": "Interchange",
+  "name": "Training center",
+  "owner": "training",
+  "lane": "observed-export",
+  "now": 1800000000000,
+  "reference": "Invented interchange example · no devices",
+  "assets": [
+    {
+      "id": "Sync",
+      "name": "North PMU",
+      "kind": "pmu",
+      "zone": "station",
+      "owner": "training",
+      "parent": null,
+      "source": "Invented interchange example · no devices",
+      "stage": "unverified",
+      "ports": [
+        {
+          "id": "file",
+          "link": "file",
+          "clock": "export",
+          "security": "unknown",
+          "uncertainty_ms": 100,
+          "protocol": "IEEE C37.118.2",
+          "version": "2011"
+        }
+      ]
+    },
+    {
+      "id": "Swap",
+      "name": "Area interchange",
+      "kind": "ems",
+      "zone": "control-center",
+      "owner": "training",
+      "parent": null,
+      "source": "Invented interchange example · no devices",
+      "stage": "unverified",
+      "ports": [
+        {
+          "id": "file",
+          "link": "file",
+          "clock": "export",
+          "security": "unknown",
+          "uncertainty_ms": 100,
+          "protocol": "ICCP/TASE.2",
+          "version": "Edition 2"
+        }
+      ]
+    },
+    {
+      "id": "Customer",
+      "name": "Campus summary",
+      "kind": "energy-gateway",
+      "zone": "customer",
+      "owner": "training",
+      "parent": null,
+      "source": "Invented interchange example · no devices",
+      "stage": "unverified",
+      "ports": [
+        {
+          "id": "file",
+          "link": "file",
+          "clock": "export",
+          "security": "unknown",
+          "uncertainty_ms": 100,
+          "protocol": "OpenADR",
+          "version": "3.1.0"
+        }
+      ]
+    },
+    {
+      "id": "Station",
+      "name": "Remote RTU",
+      "kind": "rtu",
+      "zone": "station",
+      "owner": "training",
+      "parent": null,
+      "source": "Invented interchange example · no devices",
+      "stage": "unverified",
+      "ports": [
+        {
+          "id": "file",
+          "link": "file",
+          "clock": "export",
+          "security": "unknown",
+          "uncertainty_ms": 100,
+          "protocol": "IEC 60870-5-101",
+          "version": "2003+A1:2015"
+        },
+        {
+          "id": "spare",
+          "link": "serial",
+          "protocol": "Legacy",
+          "version": "unknown",
+          "clock": "unknown",
+          "security": "unknown"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "Sync",
+      "to": "Swap",
+      "relation": "communicates"
+    },
+    {
+      "from": "Customer",
+      "to": "Swap",
+      "relation": "communicates"
+    },
+    {
+      "from": "Station",
+      "to": "Swap",
+      "relation": "communicates"
+    }
+  ],
+  "points": [
+    {
+      "id": "Frequency",
+      "name": "Feeder frequency",
+      "asset": "Sync",
+      "via": "Sync",
+      "port": "file",
+      "codec": "frequency/v1",
+      "unit": "Hz",
+      "map": {
+        "id": 37,
+        "time_base": 1000000,
+        "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frequency_format": "FLOAT"
+      },
+      "ttl_ms": 5000
+    },
+    {
+      "id": "Net",
+      "name": "Tie power",
+      "asset": "Swap",
+      "via": "Swap",
+      "port": "file",
+      "codec": "indication/v1",
+      "unit": "W",
+      "map": {
+        "domain": "South",
+        "point": "Tie",
+        "bilateral_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "ttl_ms": 5000
+    },
+    {
+      "id": "Period",
+      "name": "Campus interval use",
+      "asset": "Customer",
+      "via": "Customer",
+      "port": "file",
+      "codec": "usage/v1",
+      "unit": "Wh",
+      "map": {
+        "client": "VEN",
+        "resource": "Campus",
+        "event": "Hour",
+        "duration": "PT1H"
+      },
+      "ttl_ms": 5000
+    },
+    {
+      "id": "Position",
+      "name": "Auxiliary indication",
+      "asset": "Station",
+      "via": "Station",
+      "port": "file",
+      "codec": "serial-asdu/v1",
+      "unit": "state",
+      "map": {
+        "cause_bytes": 1,
+        "station_bytes": 2,
+        "object_bytes": 2,
+        "station": 100,
+        "object": 33,
+        "type": 1,
+        "exponent": 0
+      },
+      "ttl_ms": 5000
+    }
+  ],
+  "samples": [
+    {
+      "point": "Frequency",
+      "seq": 1,
+      "at": 1800000000000,
+      "received": 1800000000000,
+      "op": "sample",
+      "quality": "good",
+      "raw": {
+        "IDCODE": 37,
+        "SOC": 1800000000,
+        "FRACSEC": 0,
+        "STAT": 0,
+        "FREQ": 49.875,
+        "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "point": "Net",
+      "seq": 1,
+      "at": 1800000000000,
+      "received": 1800000000000,
+      "op": "sample",
+      "quality": "good",
+      "raw": {
+        "domain": "South",
+        "point": "Tie",
+        "bilateral_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "time_ms": 1800000000000,
+        "time_valid": true,
+        "validity": "HELD",
+        "normal": true,
+        "source": "TELEMETERED",
+        "unit": "W",
+        "value": -25000
+      }
+    },
+    {
+      "point": "Period",
+      "seq": 1,
+      "at": 1800000000000,
+      "received": 1800000000000,
+      "op": "sample",
+      "quality": "good",
+      "raw": {
+        "clientName": "VEN",
+        "reportName": "Summary",
+        "eventID": "Hour",
+        "payloadDescriptors": [
+          {
+            "payloadType": "USAGE",
+            "readingType": "DIRECT_READ",
+            "units": "KWH"
+          }
+        ],
+        "resources": [
+          {
+            "resourceName": "Campus",
+            "intervalPeriod": {
+              "start": "2027-01-15T07:00:00Z",
+              "duration": "PT1H"
+            },
+            "intervals": [
+              {
+                "id": 0,
+                "payloads": [
+                  {
+                    "type": "USAGE",
+                    "values": [
+                      12.5
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "point": "Position",
+      "seq": 1,
+      "at": 1800000000000,
+      "received": 1800000000000,
+      "op": "sample",
+      "quality": "good",
+      "raw": "0101036400210001"
+    }
+  ]
+}

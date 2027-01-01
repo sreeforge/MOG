@@ -1,0 +1,133 @@
+{
+  "revision": "mog.hardware-import/v1",
+  "id": "Cart",
+  "name": "Training power monitor",
+  "owner": "planning",
+  "reference": "Invented component inventory",
+  "now": 1800000000000,
+  "format": "cyclonedx-16/v1",
+  "data": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000001",
+    "version": 1,
+    "metadata": {
+      "component": {
+        "type": "device",
+        "bom-ref": "Monitor",
+        "name": "Power monitor",
+        "version": "board-A",
+        "properties": [
+          {
+            "name": "mog:family",
+            "value": "power-meter"
+          }
+        ],
+        "components": [
+          {
+            "type": "device",
+            "bom-ref": "Board",
+            "name": "Measurement board",
+            "version": "board-A",
+            "properties": [
+              {
+                "name": "mog:family",
+                "value": "pcb"
+              }
+            ],
+            "components": [
+              {
+                "type": "device",
+                "bom-ref": "CPU",
+                "name": "Controller",
+                "version": "board-A",
+                "properties": [
+                  {
+                    "name": "mog:family",
+                    "value": "microcontroller"
+                  }
+                ]
+              },
+              {
+                "type": "device",
+                "bom-ref": "Input",
+                "name": "Sensor interface",
+                "version": "board-A",
+                "properties": [
+                  {
+                    "name": "mog:family",
+                    "value": "adc"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "components": [
+      {
+        "type": "firmware",
+        "bom-ref": "Image",
+        "name": "Monitor firmware",
+        "version": "1.0-lab",
+        "hashes": [
+          {
+            "alg": "SHA-256",
+            "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      {
+        "type": "library",
+        "bom-ref": "Scale",
+        "name": "Scale library",
+        "version": "0.8-lab"
+      }
+    ],
+    "dependencies": [
+      {
+        "ref": "Monitor",
+        "dependsOn": [
+          "Board"
+        ]
+      },
+      {
+        "ref": "Board",
+        "dependsOn": [
+          "CPU",
+          "Input"
+        ]
+      },
+      {
+        "ref": "CPU",
+        "dependsOn": [
+          "Image"
+        ]
+      },
+      {
+        "ref": "Image",
+        "dependsOn": [
+          "Scale"
+        ]
+      },
+      {
+        "ref": "Scale",
+        "dependsOn": []
+      }
+    ],
+    "vulnerabilities": [
+      {
+        "id": "LAB-01",
+        "analysis": {
+          "state": "in_triage"
+        },
+        "affects": [
+          {
+            "ref": "Scale"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "revision": "mog.hardware-import/v1",
+  "id": "Cabinet",
+  "name": "Training cabinet",
+  "owner": "planning",
+  "reference": "Synthetic equipment exchange · local file",
+  "now": 1800000000000,
+  "format": "pi-snapshot/v1",
+  "data": {
+    "tag": "Air",
+    "name": "Air temperature",
+    "unit": "C",
+    "ttl_ms": 18000,
+    "samples": [
+      {
+        "seq": 1,
+        "received": "2027-01-15T07:59:30.000Z",
+        "value": {
+          "Timestamp": "2027-01-15T07:59:30.000Z",
+          "UnitsAbbreviation": "C",
+          "Good": true,
+          "Questionable": false,
+          "Substituted": false,
+          "Annotated": false,
+          "Value": 22.5
+        }
+      },
+      {
+        "seq": 2,
+        "received": "2027-01-15T07:59:45.000Z",
+        "value": {
+          "Timestamp": "2027-01-15T07:59:45.000Z",
+          "UnitsAbbreviation": "C",
+          "Good": true,
+          "Questionable": false,
+          "Substituted": false,
+          "Annotated": false,
+          "Value": 23
+        }
+      },
+      {
+        "seq": 3,
+        "received": "2027-01-15T08:00:00.000Z",
+        "value": {
+          "Timestamp": "2027-01-15T08:00:00.000Z",
+          "UnitsAbbreviation": "C",
+          "Good": true,
+          "Questionable": false,
+          "Substituted": true,
+          "Annotated": false,
+          "Value": 23.5
+        }
+      }
+    ]
+  }
+}

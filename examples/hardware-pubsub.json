@@ -1,0 +1,142 @@
+{
+  "revision": "mog.hardware-import/v1",
+  "format": "ua-pubsub/v1",
+  "id": "Bench",
+  "name": "Training cooling station",
+  "owner": "planning",
+  "reference": "Invented writer and field map v1",
+  "now": 1800000000000,
+  "data": {
+    "publisher": "CoolingLab",
+    "writer": 4,
+    "metadata": {
+      "MajorVersion": 12,
+      "MinorVersion": 3
+    },
+    "points": [
+      {
+        "id": "Return",
+        "name": "Return temperature",
+        "asset": "CDU",
+        "family": "coolant-distribution-unit",
+        "unit": "C",
+        "type": 11,
+        "ttl_ms": 30000,
+        "alarm": {
+          "high_milli": 35000,
+          "reset_milli": 32000
+        }
+      },
+      {
+        "id": "Running",
+        "name": "Pump running",
+        "asset": "Pump",
+        "family": "pump",
+        "unit": "state",
+        "type": 1,
+        "ttl_ms": 60000
+      }
+    ],
+    "frames": [
+      {
+        "received": "2027-01-15T07:59:27Z",
+        "message": {
+          "MessageId": "70000000-0000-4000-8000-000000000001",
+          "MessageType": "ua-data",
+          "PublisherId": "CoolingLab",
+          "Messages": [
+            {
+              "MessageType": "ua-keyframe",
+              "DataSetWriterId": 4,
+              "SequenceNumber": 0,
+              "MetaDataVersion": {
+                "MajorVersion": 12,
+                "MinorVersion": 3
+              },
+              "Timestamp": "2027-01-15T07:59:26Z",
+              "Payload": {
+                "Return": {
+                  "UaType": 11,
+                  "Value": 31.5,
+                  "SourceTimestamp": "2027-01-15T07:59:25Z"
+                },
+                "Running": {
+                  "UaType": 1,
+                  "Value": true,
+                  "SourceTimestamp": "2027-01-15T07:59:25Z"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "received": "2027-01-15T07:59:37Z",
+        "message": {
+          "MessageId": "70000000-0000-4000-8000-000000000002",
+          "MessageType": "ua-data",
+          "PublisherId": "CoolingLab",
+          "Messages": [
+            {
+              "MessageType": "ua-keyframe",
+              "DataSetWriterId": 4,
+              "SequenceNumber": 1,
+              "MetaDataVersion": {
+                "MajorVersion": 12,
+                "MinorVersion": 3
+              },
+              "Timestamp": "2027-01-15T07:59:36Z",
+              "Payload": {
+                "Return": {
+                  "UaType": 11,
+                  "Value": 35.62,
+                  "SourceTimestamp": "2027-01-15T07:59:35Z"
+                },
+                "Running": {
+                  "UaType": 1,
+                  "Value": false,
+                  "SourceTimestamp": "2027-01-15T07:59:35Z"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "received": "2027-01-15T07:59:47Z",
+        "message": {
+          "MessageId": "70000000-0000-4000-8000-000000000003",
+          "MessageType": "ua-data",
+          "PublisherId": "CoolingLab",
+          "Messages": [
+            {
+              "MessageType": "ua-keyframe",
+              "DataSetWriterId": 4,
+              "SequenceNumber": 2,
+              "MetaDataVersion": {
+                "MajorVersion": 12,
+                "MinorVersion": 3
+              },
+              "Timestamp": "2027-01-15T07:59:46Z",
+              "Payload": {
+                "Return": {
+                  "UaType": 11,
+                  "Value": 31,
+                  "SourceTimestamp": "2027-01-15T07:59:45Z",
+                  "Status": {
+                    "Code": 1073741824
+                  }
+                },
+                "Running": {
+                  "UaType": 1,
+                  "Value": false,
+                  "SourceTimestamp": "2027-01-15T07:59:45Z"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

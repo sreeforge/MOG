@@ -8,9 +8,9 @@ Local-first · Self-hosted · Built for cooperation
 
 MOG aims to give communities, utilities and power-software teams one open, self-hosted platform for the whole grid. The vision is to bring generation, storage, demand and the networks connecting them into a shared workspace — from local microgrids to enterprise-scale deployments.
 
-**Synthetic planning preview.** Run energy and network studies on a local CPU. MOG has no equipment interface, operational authority or field validation.
+**Synthetic planning preview.** Run energy and network studies on a local CPU. Hardware studies use files and simulation. MOG has no live equipment connection, operational authority or field validation.
 
-[Private cloud](docs/private-cloud.md) · [Operator guide](docs/private-operations.md) · [Transfer guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [Transfer API](docs/openapi.json) · [Planning API](docs/energy-operations.md#planning-api) · [Roadmap](ROADMAP.md)
+[Hardware twins](docs/hardware.md) · [Private cloud](docs/private-cloud.md) · [Operator guide](docs/private-operations.md) · [Transfer guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [Transfer API](docs/openapi.json) · [Planning API](docs/energy-operations.md#planning-api) · [Roadmap](ROADMAP.md)
 
 ## Plan supply, storage and demand
 
@@ -23,6 +23,16 @@ python3 -B -S -m energy run --example compute
 ~~~
 
 Use the [planning workspace](docs/energy.md) to edit a site, inspect the power balance, compare saved alternatives and carry the evidence to a second reviewer. A separate [offline worker](docs/energy-operations.md#one-offline-worker) can solve a bounded economic schedule with HiGHS or check an illustrative AC network with Power Grid Model. The standard planner and replay use only the Python standard library.
+
+## Trace a signal to its equipment
+
+Open **Hardware** from the planning workspace or run an [offline inspection exercise](docs/hardware.md). Follow an oil temperature alarm through the instrument, transformer and shared inspection dock. Compare a drone with a quadruped, inspect a synthetic frame and review a cooling scenario. A dropped link holds the run for a person.
+
+~~~sh
+python3 -B -S -m hardware demo --robot DR-07 --confirm | python3 -B -S -m hardware verify
+~~~
+
+From **Import site**, try the control center example or [replay a disturbance](docs/hardware.md#replay-a-disturbance). The [file imports](docs/hardware.md#bring-an-inventory-or-study) cover selected equipment, component, historian and model fields. Protocol names describe specific file fragments. The workspace sends no device commands.
 
 ## Compare single outages
 

@@ -1,0 +1,10 @@
+{
+  "revision": "mog.hardware-import/v1",
+  "format": "history-csv/v1",
+  "id": "Lab",
+  "name": "Training feeder",
+  "owner": "planning",
+  "reference": "Synthetic exchange v1",
+  "now": 1800000000000,
+  "data": "tag,asset,family,name,unit,ttl_ms,high,reset,sequence,source_time,receipt_time,event,quality,value\nTemp,TX,transformer,Oil temperature,C,120000,80,73,1,2027-01-15T07:57:00Z,2027-01-15T07:57:02Z,sample,good,74\nTemp,TX,transformer,Oil temperature,C,120000,80,73,2,2027-01-15T07:58:00Z,2027-01-15T07:58:02Z,sample,good,82\nTemp,TX,transformer,Oil temperature,C,120000,80,73,3,2027-01-15T07:58:30Z,2027-01-15T07:58:32Z,down,,\nTemp,TX,transformer,Oil temperature,C,120000,80,73,4,2027-01-15T07:59:30Z,2027-01-15T07:59:32Z,up,,\nTemp,TX,transformer,Oil temperature,C,120000,80,73,5,2027-01-15T07:59:50Z,2027-01-15T07:59:52Z,sample,uncertain,72"
+}

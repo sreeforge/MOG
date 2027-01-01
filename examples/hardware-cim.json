@@ -1,0 +1,13 @@
+{
+  "revision": "mog.hardware-import/v1",
+  "format": "cim16-pair/v1",
+  "id": "Lab",
+  "name": "Training feeder",
+  "owner": "planning",
+  "reference": "Synthetic exchange v1",
+  "now": 1800000000000,
+  "data": {
+    "equipment": "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:md=\"http://iec.ch/TC57/61970-552/ModelDescription/1#\" xmlns:cim=\"http://iec.ch/TC57/2013/CIM-schema-cim16#\">\n  <md:FullModel rdf:about=\"urn:uuid:00000000-0000-4000-8000-000000000001\">\n    <md:Model.profile>http://entsoe.eu/CIM/EquipmentCore/3/1</md:Model.profile>\n  </md:FullModel>\n  <cim:BaseVoltage rdf:ID=\"_rated\"><cim:BaseVoltage.nominalVoltage>10</cim:BaseVoltage.nominalVoltage></cim:BaseVoltage>\n  <cim:ACLineSegment rdf:ID=\"_line\">\n    <cim:IdentifiedObject.name>Feeder</cim:IdentifiedObject.name>\n    <cim:ConductingEquipment.BaseVoltage rdf:resource=\"#_rated\"/>\n    <cim:ACLineSegment.r>0.4</cim:ACLineSegment.r><cim:ACLineSegment.x>0.3</cim:ACLineSegment.x>\n  </cim:ACLineSegment>\n  <cim:EnergyConsumer rdf:ID=\"_load\"><cim:IdentifiedObject.name>Study load</cim:IdentifiedObject.name></cim:EnergyConsumer>\n  <cim:ConnectivityNode rdf:ID=\"_junction\"/>\n  <cim:Terminal rdf:ID=\"_T1\"><cim:Terminal.ConductingEquipment rdf:resource=\"#_line\"/><cim:Terminal.ConnectivityNode rdf:resource=\"#_junction\"/></cim:Terminal>\n  <cim:Terminal rdf:ID=\"_T2\"><cim:Terminal.ConductingEquipment rdf:resource=\"#_load\"/><cim:Terminal.ConnectivityNode rdf:resource=\"#_junction\"/></cim:Terminal>\n</rdf:RDF>",
+    "hypothesis": "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:md=\"http://iec.ch/TC57/61970-552/ModelDescription/1#\" xmlns:cim=\"http://iec.ch/TC57/2013/CIM-schema-cim16#\">\n  <md:FullModel rdf:about=\"urn:uuid:00000000-0000-4000-8000-000000000002\">\n    <md:Model.DependentOn rdf:resource=\"urn:uuid:00000000-0000-4000-8000-000000000001\"/>\n    <md:Model.profile>http://entsoe.eu/CIM/SteadyStateHypothesis/1/1</md:Model.profile>\n  </md:FullModel>\n  <cim:EnergyConsumer rdf:about=\"#_load\"><cim:EnergyConsumer.p>1.8</cim:EnergyConsumer.p><cim:EnergyConsumer.q>0.65</cim:EnergyConsumer.q></cim:EnergyConsumer>\n</rdf:RDF>"
+  }
+}

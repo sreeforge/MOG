@@ -1,0 +1,31 @@
+{
+  "revision": "mog.hardware-import/v1",
+  "id": "Cabinet",
+  "name": "Training cabinet",
+  "owner": "planning",
+  "reference": "Synthetic equipment exchange · local file",
+  "now": 1800000000000,
+  "format": "tag-inventory/v1",
+  "data": {
+    "tags": [
+      {
+        "name": "Cooling",
+        "tagType": "Folder",
+        "tags": [
+          {
+            "name": "Temperature",
+            "tagType": "AtomicTag",
+            "dataType": "Float8",
+            "enabled": true
+          },
+          {
+            "name": "Auxiliary",
+            "tagType": "AtomicTag",
+            "dataType": "Boolean",
+            "enabled": false
+          }
+        ]
+      }
+    ]
+  }
+}
