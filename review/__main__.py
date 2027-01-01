@@ -12,13 +12,13 @@ def main(argv=None):
     for cmd in ("open", "read", "events", "lineage", "brief", "append"):
         p = sub.add_parser(cmd, allow_abbrev=False)
         if cmd == "open":
-            p.add_argument("kind", choices=readers.KINDS)
+            p.add_argument("kind", choices=readers.INPUTS)
             p.add_argument("--expected", required=True)
-            p.add_argument("--expires", type=int, required=True)
+            p.add_argument("--expires", type=int, help="required unless energy sources are embedded")
         else:
             p.add_argument("--head", required=True)
         if cmd not in ("events", "lineage"):
-            p.add_argument("--at", type=int, required=True, help="UTC Unix seconds")
+            p.add_argument("--at", type=int, required=cmd != "open", help="UTC Unix seconds, omit for open energy")
         if cmd in ("open", "append"):
             p.add_argument("--actor", required=True, help="fictional local label")
         if cmd == "append":

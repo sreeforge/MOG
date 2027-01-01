@@ -4,6 +4,7 @@ from . import core
 
 MAX_PACKAGE = 2 * 1024 * 1024
 KINDS = ("transfer", "outage", "loop", "shift")
+INPUTS = (*KINDS, "energy")
 
 
 def _grid(data):
@@ -101,6 +102,13 @@ def read(kind, value, expected):
 def capture(kind, raw, expected, at, expires, actor):
     require(type(raw) is bytes and 0 < len(raw) <= MAX_PACKAGE, "artifact-size")
     value = raw.decode("utf-8") if kind == "outage" else decode(raw, MAX_PACKAGE)
+    if kind == "energy":
+        from energy import records
+        report = records.verify_report(value, expected)
+        require(at is None and expires is None, "embedded-source-window")
+        package = records.capture(report, actor, "local")
+        require(len(encode(package)) < MAX_PACKAGE, "package-size")
+        return package
     binding = read(kind, value, expected)
     origin = core.source("artifact", binding["artifact_sha256"], "simulation", at, expires)
     case = core.open_case(binding, [origin], at, actor, "local")
@@ -115,6 +123,9 @@ def recover(raw, head):
     case = package["case"]
     base = case["base"]
     b = base["binding"]
+    if b["kind"] in ("energy", "energy-economic", "energy-ac"):
+        from energy import records
+        return records.restore(package, head)
     binding = read(b["kind"], package["artifact"], b["original_receipt"])
     claim, = base["sources"]
     require(base["scope"] == "local" and claim == core.source(
