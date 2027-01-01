@@ -33,6 +33,11 @@ It never extends the freshness of underlying data or clears the original study's
 | outage | Completed or reviewed `contingency` event lines including final newline | Retained transcript head |
 | loop | [Continuity report](continuity.md) | Canonical report SHA-256 from stderr |
 | shift | Object with settings, source and review | Original `review_sha256` from the agent review |
+| energy | Dispatch, economic or meter AC report from the [site planner](energy.md#offline-round-trip) | Canonical report SHA-256 from stderr |
+
+For `open energy`, omit `--at` and `--expires`. The report carries its assessment time and
+source declarations. A web case export already includes a review history. Read it with
+its retained head. Use `withdraw` with one of the source roles in that case.
 
 A shift record carries settings `profile` and `age_s`, the original full review and either
 a source containing a single boolean `alternate` for numeric examples, or a source with

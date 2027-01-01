@@ -1,0 +1,188 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.48 system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #102631;
+  background: #f0f5f4;
+  --ink: #092f37;
+  --muted: #466066;
+  --accent: #006e60;
+  --rule: #c4d4d3;
+  --line: #8ba6a6;
+}
+* {box-sizing: border-box}
+[hidden], .symbols {display: none !important}
+body, p, h1, h2, h3, h4, figure {margin: 0}
+body {min-width: 300px}
+button, input, select, textarea {font: inherit; color: inherit}
+button, .button, input, select, textarea {background: white; border: 1px solid var(--line); border-radius: .4rem; padding: .48rem .75rem; min-height: 42px}
+button, .button {font-weight: 600; border-color: var(--ink); color: var(--ink); padding-inline: 1.2rem; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; line-height: 1.3; cursor: pointer; text-decoration: none}
+button:hover, .button:hover {background: #e3f3f0}
+button:disabled {opacity: .6; cursor: wait}
+.primary {background: var(--accent); color: white; border-color: transparent}
+.primary:hover {background: #004f46}
+.icon {width: 1.28rem; height: 1.28rem; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none}
+.accent {color: var(--accent); border-color: currentColor}
+.text {font-weight: 650; color: var(--accent); background: none; border: none; padding: .35rem .55rem; min-height: 36px}
+a {color: var(--accent); text-underline-offset: .2em}
+:focus-visible {outline: 3px solid #b55c13; outline-offset: 3px}
+header {background: var(--ink); color: white; display: flex; align-items: center; gap: 3.5rem; padding: 0 max(2.6%, (100% - 92rem)/2)}
+.brand, nav {display: flex; align-items: center}
+.brand strong {font-size: 1.7rem; letter-spacing: .18em; line-height: 1}
+.brand span {font-size: 1.05rem; border-left: 1px solid #cfe3e2; padding-left: 1rem; margin-left: 1rem}
+nav {align-self: stretch; gap: 1.6rem}
+nav a {display: flex; font-size: 1rem; padding: 1.15rem .45rem; text-decoration: none; color: white; align-items: center; border-bottom: 3px solid transparent}
+nav [aria-current] {border-color: #83e2d9; font-weight: 700}
+nav a:hover {color: #83e2d9}
+#leave {font-size: .94rem; margin-left: auto; background: none; color: white; border-color: #d0e6e4; min-height: 38px}
+#leave:hover {background: #155058}
+main {width: min(91%, 84rem); margin: clamp(1.5rem, 3vw, 2.65rem) auto 4rem}
+.heading, .title-row, .actions {display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap}
+.heading {margin: 0 .55rem 1.5rem}
+.actions {justify-content: flex-start; gap: .8rem}
+.actions.end {justify-content: flex-end; margin-top: 1rem}
+.heading button {min-height: 46px; padding-inline: 1.45rem}
+h1, h2, h3 {color: #082931; line-height: 1.16; letter-spacing: -.035em}
+h1 {font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 770}
+.heading p {font-size: 1.09rem; margin-top: .38rem}
+h2 {font-size: clamp(1.5rem, 2.55vw, 2.1rem); font-weight: 730}
+h3 {font-size: 1.28rem; line-height: 1.3; margin: 1.5rem 0 .65rem}
+h4 {margin: .9rem 0 .4rem}
+p, code, .resource {overflow-wrap: anywhere}
+th {white-space: nowrap}
+td {overflow-wrap: break-word}
+h2 span, summary span {font-size: 1rem; color: var(--muted); font-weight: 450; letter-spacing: normal; margin-left: .65rem}
+label {display: block; font-weight: 650; font-size: .925rem; min-width: 0; color: var(--ink)}
+input, select, textarea {width: 100%; min-width: 0; font-weight: 450; font-size: 1rem; display: block; margin-top: .32rem}
+textarea {min-height: 6rem; resize: vertical}
+input[type=checkbox] {width: 1.22rem; min-height: 1.22rem; flex: none; margin: 0; accent-color: var(--accent)}
+.check {display: flex; align-items: center; gap: .58rem; min-height: 42px}
+.fields {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13.5rem),1fr)); align-items: end; gap: 1rem; margin: 1rem 0}
+.controls {margin: 1.35rem 0 .9rem; grid-template-columns: repeat(4,minmax(0,1fr))}
+.controls label {font-size: .98rem}
+[role=tablist] {display: flex; gap: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 1.6rem}
+[role=tab] {background: none; font-size: 1.075rem; padding: .95rem .95rem .8rem; border: 0; border-radius: 0; font-weight: 500; border-bottom: 4px solid transparent; margin-bottom: -1px}
+[role=tab]:hover {background: #e1efec}
+[role=tab][aria-selected=true] {font-weight: 730; color: var(--accent); border-color: var(--accent)}
+section {background: white; border: 1px solid #a4b9b9; border-radius: .65rem; padding: clamp(1rem, 1.9vw, 1.65rem); margin: 1.25rem 0}
+.title-row {gap: .6rem; margin-bottom: 1.15rem}
+#topology {display: flex; align-items: flex-start; justify-content: space-evenly; padding: 1rem 7%; background: #eff6f5; border-radius: .38rem; color: var(--ink); gap: 0}
+.branch {display: flex; flex: 1; align-items: center; flex-direction: column; position: relative; gap: .3rem; line-height: 1.22; text-align: center; font-weight: 500}
+.branch::before {content: ""; position: absolute; left: 0; top: 1.12rem; width: 100%; height: 2px; background: currentColor}
+.branch:first-child::before {width: 50%; left: 50%}
+.branch:last-child::before {width: 50%}
+.branch.island::before {background: transparent}
+.branch .icon {height: 2.25rem; width: 2.55rem; z-index: 1; padding-inline: .16rem; background: #eff6f5; color: var(--ink)}
+.branch.feed::after {content: ""; position: absolute; left: 50%; top: 1.12rem; width: 2px; height: 1.4rem; background: currentColor}
+.branch.feed .icon {margin-top: 2.52rem; background: transparent}
+.branch .bus {border: 3px solid var(--ink); border-radius: 50%; background: #eff6f5; width: 1.15rem; height: 1.15rem; z-index: 1; margin: .61rem 0 1.1rem}
+.scroll {max-width: 100%; overflow-x: auto; padding-block: .24rem; overscroll-behavior-inline: contain}
+.scroll:focus-visible {outline-offset: -2px}
+table {width: 100%; border-collapse: collapse; text-align: left}
+th, td {padding: .72rem .64rem; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle}
+th {font-size: .92rem; font-weight: 670; color: var(--ink)}
+td {font-size: .965rem}
+td > input, td > select {margin-top: 0; min-width: 6.8rem; padding: .3rem .5rem; min-height: 37px}
+td input[type=checkbox] {margin-inline: auto; min-width: 1.18rem}
+td:first-child, th:first-child {padding-left: .45rem}
+td .actions {gap: .15rem; flex-wrap: nowrap}
+#inventory .actions {justify-content: flex-end}
+#inventory th, #inventory td {font-size: 1rem; padding-block: .38rem}
+#inventory th {padding-block: .65rem}
+#inventory tr:last-child td {border-bottom: none}
+.resource {display: flex; align-items: center; gap: 1rem; font-weight: 635}
+.resource .icon {width: 1.9rem; height: 1.9rem}
+details {border-top: 1px solid var(--rule); margin-top: .32rem}
+details[open] {padding-bottom: 1rem}
+summary {display: flex; flex-wrap: wrap; align-items: center; padding: 1rem .5rem; color: #092830; font-size: 1.04rem; font-weight: 670; cursor: pointer; list-style: none}
+summary::-webkit-details-marker {display: none}
+summary::before {content: ""; display: inline-block; width: .54rem; height: .54rem; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); margin: 0 1.35rem 0 .5rem}
+details[open]>summary::before {transform: rotate(45deg)}
+summary:hover {color: var(--accent)}
+#site {padding-bottom: .4rem}
+#compare > h2 {margin-bottom: .9rem}
+#notice:not(:empty), .message, .warning:not(:empty) {background: #e1f1ed; border-left: 4px solid var(--accent); padding: .68rem .92rem; margin-block: 1rem; color: var(--ink)}
+#notice:empty {display: none}
+#notice.warning:not(:empty), .warning:not(:empty) {background: #fff4db; border-color: #b5631a; color: #773809}
+.hint {color: var(--muted); margin: .5rem 0 .85rem; max-width: 90ch}
+#recent {display: flex; gap: .8rem; flex-wrap: wrap}
+#recent button {font-size: .92rem; text-align: left; padding: .6rem .8rem; border-color: var(--line)}
+#recent [aria-current] {border-color: var(--accent); background: #e7f4f2}
+dialog {width: min(55rem, 93%); max-height: 88dvh; overflow: auto; background: white; color: inherit; padding: clamp(1rem,3vw,2rem); border: 1px solid var(--line); border-radius: .8rem}
+dialog::backdrop {background: #07262fc4}
+dialog .title-row {border-bottom: 1px solid var(--rule); padding-bottom: 1rem}
+#cancel {min-height: 38px}
+.metrics {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; margin: 1.4rem 0}
+.metrics div {border-top: 3px solid #34837c; font-size: .92rem; color: var(--muted); padding: .7rem 0; min-width: 0}
+.metrics strong {font-size: clamp(1.2rem, 2.1vw, 1.75rem); display: block; color: var(--ink); letter-spacing: -.025em; overflow-wrap: anywhere}
+.metrics .attention {border-color: #c57a2c}
+.chart {display: block; width: 100%; max-height: 20rem; min-width: 41rem}
+.chart.long {min-width: 68rem}
+.graph {overflow-x: auto}
+.legend {display: flex; gap: 1.25rem; flex-wrap: wrap; margin-block: .75rem; font-size: .91rem}
+.legend span {display: flex; align-items: center; gap: .45rem}
+.legend svg {height: .8rem; width: .8rem}
+pre {background: #f3f6f5; white-space: pre-wrap; overflow-wrap: anywhere; padding: .8rem; max-height: 24rem; overflow-y: auto}
+#evidence p {margin: .65rem 0}
+.actions select {width: auto; max-width: 100%}
+li {margin-block: .28rem}
+tbody tr:hover {background: #f3f8f6}
+@media(max-width: 960px) {
+  header {gap: 1.2rem}
+  nav {gap: .5rem}
+  .brand span {display: none}
+  .controls {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .heading {margin-inline: 0}
+  .heading p {font-size: 1rem}
+  .metrics {grid-template-columns: repeat(2,minmax(0,1fr))}
+  #topology {padding-inline: 1rem}
+}
+@media(max-width: 670px) {
+  header {flex-wrap: wrap; padding: .95rem 4% 0; gap: .5rem}
+  .brand strong {font-size: 1.4rem}
+  .brand span {display: inline; font-size: .85rem; padding-left: .6rem; margin-left: .6rem}
+  #leave {font-size: .8rem; min-height: 34px; padding-inline: .6rem}
+  nav {order: 3; width: 100%; gap: 1.8rem}
+  nav a {font-size: .94rem; padding: .55rem 0 .7rem}
+  main {width: 93%}
+  .heading {margin-bottom: 1rem}
+  .heading button, button, .button {padding-inline: .8rem; font-size: .94rem; min-height: 40px}
+  #primary {display: grid; grid-template-columns: 1fr 1fr; width: 100%}
+  .controls {gap: .7rem}
+  .controls label {font-size: .91rem}
+  select {padding-left: .4rem; padding-right: .2rem}
+  [role=tablist] {gap: 0; justify-content: space-between; margin-bottom: 1rem}
+  [role=tab] {font-size: .91rem; padding: .8rem .22rem; white-space: nowrap}
+  section {margin-top: 1rem; padding: .85rem}
+  h2 {font-size: 1.32rem}
+  h2 span, summary span {font-size: .85rem; display: block; margin: .18rem 0 0}
+  #add {padding-inline: .55rem; gap: .25rem; font-size: .84rem}
+  #topology {padding: .8rem .12rem; font-size: .79rem}
+  .branch .icon {width: 1.98rem}
+  .branch.feed .icon {margin-top: 2rem}
+  .branch.feed::after {height: 1rem}
+  #inventory :is(table, tbody) {display: block}
+  #inventory thead {display: none}
+  #inventory tr {display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--rule); padding-block: .55rem}
+  #inventory td {border: none; padding: .15rem .2rem; font-size: .86rem}
+  #inventory td:first-child {grid-column: span 2; font-size: 1rem}
+  #inventory td:nth-child(4)::before {content: "Available "}
+  #inventory td:last-child {grid-area: 2 / 2 / 4 / 3; align-self: center}
+  .resource {gap: .45rem}
+  .resource .icon {width: 1.5rem; height: 1.5rem}
+  .text {font-size: .88rem; padding-inline: .4rem}
+  summary {font-size: .96rem; padding-inline: .15rem}
+  summary::before {margin: 0 .7rem 0 .25rem}
+  summary span {width: 100%; padding-left: 1.65rem}
+  #dispatch td, #compare td, #evidence td {min-width: 6.25rem}
+  .scroll {scrollbar-width: thin}
+  .metrics div strong {font-size: 1.12rem}
+  .metrics {gap: .7rem}
+}
+@media(max-width: 385px) {
+  .brand span {display: none}
+  [role=tab] {font-size: .8rem}
+  #inventory td:last-child {grid-area: auto; grid-column: span 2}
+  #inventory .actions {justify-content: flex-start}
+  .controls {grid-template-columns: 1fr}
+}

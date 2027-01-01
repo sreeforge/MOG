@@ -8,9 +8,21 @@ Local-first · Self-hosted · Built for cooperation
 
 MOG aims to give communities, utilities and power-software teams one open, self-hosted platform for the whole grid. The vision is to bring generation, storage, demand and the networks connecting them into a shared workspace — from local microgrids to enterprise-scale deployments.
 
-**Synthetic planning preview.** MOG now runs a transfer study through a browser or a standalone CPU command. It has no equipment interface, operational authority or field validation.
+**Synthetic planning preview.** Run energy and network studies on a local CPU. MOG has no equipment interface, operational authority or field validation.
 
-[Study guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [API contract](docs/openapi.json) · [Roadmap](ROADMAP.md)
+[Transfer guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [Transfer API](docs/openapi.json) · [Planning API](docs/energy-operations.md#planning-api) · [Roadmap](ROADMAP.md)
+
+## Plan supply, storage and demand
+
+With Python 3.10+ in a trusted checkout, start with a solar home, a shared fleet or a compute facility that can lose grid supply. Each command prints an interval table and exits.
+
+~~~sh
+python3 -B -S -m energy
+python3 -B -S -m energy run --example fleet
+python3 -B -S -m energy run --example compute
+~~~
+
+Use the [planning workspace](docs/energy.md) to edit a site, inspect the power balance, compare saved alternatives and carry the evidence to a second reviewer. A separate [offline worker](docs/energy-operations.md#one-offline-worker) can solve a bounded economic schedule with HiGHS or check an illustrative AC network with Power Grid Model. The standard planner and replay use only the Python standard library.
 
 ## Compare single outages
 
@@ -21,6 +33,8 @@ python3 -B -S -m contingency
 ~~~
 
 The same study fits in [one offline Linux container](docs/contingency.md#one-container). Choose a closed-form reference or add a pinned Power Grid Model check. Inspect every input, replay the result, save a human response or prepare a suspended Kubernetes Job. These are invented planning cases with no equipment access.
+
+Follow the [four-bus loop](docs/continuity.md) to distinguish a disconnected load from a branch overload. [Open an evidence case](docs/review.md) to trace a finding to its inputs and record a challenge without changing the result.
 
 ## Combine LF Energy projects
 

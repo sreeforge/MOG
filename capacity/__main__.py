@@ -16,6 +16,7 @@ def main():
     run.add_argument("--reserve-kwh", type=int)
     lab = sub.add_parser("web")
     lab.add_argument("--database", required=True, type=Path)
+    lab.add_argument("--planning", action="store_true", help="include energy planning (full checkout)")
     args = parser.parse_args()
     if args.action == "study":
         req = study.defaults(args.case)
@@ -29,8 +30,14 @@ def main():
             return 2
         return 0
 
+    import sqlite3
     from wsgiref.simple_server import make_server, WSGIRequestHandler
     from .api import Application, LOCAL
+    if args.planning:
+        try:
+            from energy.api import Application
+        except ModuleNotFoundError:
+            parser.error("planning requires a complete MOG source checkout")
 
     class LocalHandler(WSGIRequestHandler):
         def log_message(self, *args):
@@ -44,7 +51,10 @@ def main():
     os.umask(0o077)
     if args.database.is_symlink():
         parser.error("choose a dedicated local database path")
-    app = Application(args.database, LOCAL, {"lab": ("demo", "analyst")})
+    try:
+        app = Application(args.database, LOCAL, {"lab": ("demo", "analyst")})
+    except (ValueError, sqlite3.Error, OSError):
+        parser.error("check the dedicated private directory, database permissions and schema")
     with make_server("127.0.0.1", 8741, local, handler_class=LocalHandler) as server:
         print("Single-user synthetic lab only", LOCAL, flush=True)
         server.serve_forever()

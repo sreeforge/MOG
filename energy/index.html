@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOG · Energy planning</title>
+<link rel="stylesheet" href="/energy.css">
+<script type="module" src="/energy.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="grid" viewBox="0 0 40 40">
+    <path d="M8 37 18 3h4l10 34M14 13h12L20 4ZM10 33l18-11H12l18 11M14 21l11-8M26 21l-11-8M4 13h32L20 7ZM2 22h36l-18-6M8 37l12-6 12 6"/>
+  </symbol>
+  <symbol id="plug" viewBox="0 0 40 40">
+    <path d="M13 3v9m14-9v9M8 12h24v6a12 12 0 0 1-24 0ZM20 30v7"/>
+  </symbol>
+  <symbol id="house" viewBox="0 0 40 40">
+    <path d="m3 19 17-15 17 15M7 16v19h9V24h8v11h9V16"/>
+  </symbol>
+  <symbol id="panel" viewBox="0 0 40 40">
+    <path d="M8 5h24l5 22H3ZM6 16h28M16 5l-2 22M24 5l2 22M20 28v7m-8 0h16"/>
+  </symbol>
+  <symbol id="cell" viewBox="0 0 40 40">
+    <rect x="2" y="9" width="33" height="22" rx="4"/>
+    <path d="M35 16h3v8h-3M8 20h7m-3.5-3.5v7M23 20h6"/>
+  </symbol>
+  <symbol id="engine" viewBox="0 0 40 40">
+    <path d="m2 11 8 4v10l-8 4zm8 4 17-7v24l-17-7m17-13h6l5 5v6l-5 5h-6M6 35h28M17 13v14M22 10v20"/>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+</svg>
+<header>
+  <div class="brand"><strong>MOG</strong><span>Study workspace</span></div>
+  <nav aria-label="Workspace"><a href="/">Transfer study</a><a href="/energy" aria-current="page">Energy planning</a></nav>
+  <button id="leave" hidden>End session</button>
+</header>
+<main>
+  <div class="heading">
+    <div><h1>Energy planning</h1>
+      <p>Synthetic inputs only. No equipment control or market transactions.</p></div>
+    <div class="actions" id="primary" hidden>
+      <input type="file" accept=".json,application/json" id="file" aria-label="Input JSON" hidden>
+      <button id="import">Import JSON</button>
+      <button class="primary" id="run">Run study <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+  <p id="notice" role="status" aria-live="polite" tabindex="-1">Opening session…</p>
+  <button class="primary" id="login" hidden>Open session</button>
+  <div id="workspace" hidden>
+    <div class="fields controls" id="controls">
+      <label>Starting point<select id="template"></select></label>
+      <label>Scenario<select id="mode"><option value="grid">Grid connected</option><option value="islanded">Islanded</option></select></label>
+      <label>Objective<select id="objective"><option value="self-consumption">Self-consumption</option><option value="cost">Least cost</option><option value="peak">Peak reduction</option><option value="arbitrage">Arbitrage</option></select></label>
+      <label>Interval<select id="minutes"><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+    </div>
+    <div role="tablist" aria-label="Planning views" id="tabs">
+      <button role="tab" aria-controls="site" id="tab-site" aria-selected="true">Site &amp; assets</button>
+      <button role="tab" aria-controls="dispatch" id="tab-dispatch" aria-selected="false" tabindex="-1">Dispatch</button>
+      <button role="tab" aria-controls="compare" id="tab-compare" aria-selected="false" tabindex="-1">Compare</button>
+      <button role="tab" aria-controls="evidence" id="tab-evidence" aria-selected="false" tabindex="-1">Evidence</button>
+    </div>
+    <section id="site" role="tabpanel" aria-labelledby="tab-site">
+      <div class="title-row">
+        <h2>Site inventory <span id="count"></span></h2>
+        <button id="add" class="accent"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg>Add resource</button>
+      </div>
+      <div id="topology" aria-label="Site topology"></div>
+      <div id="inventory"></div>
+      <details id="series"><summary>Time series &amp; prices <span id="duration"></span></summary><div id="profiles"></div></details>
+      <details id="limits"><summary>Site limits &amp; assumptions</summary><div id="settings"></div></details>
+      <details id="sources"><summary>Input sources &amp; validity</summary><div id="claims"></div></details>
+    </section>
+    <section id="dispatch" role="tabpanel" aria-labelledby="tab-dispatch" hidden></section>
+    <section id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden></section>
+    <section id="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden></section>
+  </div>
+  <section id="reader" hidden></section>
+  <section id="history" hidden>
+    <div class="title-row"><h2>Recent studies</h2><button class="text" id="refresh">Refresh</button></div>
+    <p class="hint" id="usage"></p>
+    <div id="recent"></div>
+  </section>
+  <noscript>Use the offline Python workflow or enable JavaScript for the planning workspace.</noscript>
+</main>
+<dialog id="editor" aria-labelledby="dialog-title">
+  <form id="edit-form">
+    <div class="title-row"><h2 id="dialog-title"></h2><button type="button" id="cancel">Cancel</button></div>
+    <div id="fields"></div>
+    <p class="warning" id="form-status" role="alert"></p>
+    <div class="actions end"><button class="primary" type="submit" id="apply">Save changes</button></div>
+  </form>
+</dialog>
+</body>
+</html>

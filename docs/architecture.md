@@ -2,7 +2,7 @@
 
 ![Local browser and disconnected paths with proposed enterprise additions](architecture.svg)
 
-## Follow a request
+## Follow a transfer request
 
 1. **Interface.** The browser starts a same-origin session. The local lab assigns one demo identity to every caller. A hosted deployment would need to authenticate both the user and device. Another client such as voice could propose the same typed input after confirming units and scope.
 2. **Access.** The local browser calls the Python application directly. On a hosted path, send both manual and assisted requests through a single authenticated API gateway. The application always checks the acting identity, initiator, tenant, role, session, request budget and write requirements. The server supplies the model and limits which assumptions can change.
@@ -10,7 +10,16 @@
 4. **Evidence.** The web path writes one study, audit event and outbox entry in one SQLite transaction. A storage failure withholds the response. The API recomputes a saved result before returning the report or a CSV series. The browser shows the input snapshot, assumptions and calculation limits.
 5. **Review.** A report is a planning artifact. No API endpoint authorizes field action. A human can run a fresh study independently of any proposed result. The browser study has no electronic approval workflow. The separate Kubernetes handoff uses detached release approvals.
 
-The [OpenAPI document](openapi.json) covers the HTTP interface. Keep the calculation independent of the browser, the gateway and the deployment substrate. Start with one versioned application whose modules have explicit contracts. Split off computation when runtime isolation, a native dependency or load justifies another service. A distributed transaction across small services would currently add failure modes without improving this study.
+The [OpenAPI document](openapi.json) covers the transfer interface. Keep the calculation independent of the browser, the gateway and the deployment substrate. Start with one versioned application whose modules have explicit contracts. Split off computation when runtime isolation, a native dependency or load justifies another service. A distributed transaction across small services would currently add failure modes without improving this study.
+
+## Combine energy planning and evidence
+
+The opt-in [planner](energy.md) adds a second workflow to the same web application. A scenario describes loads, dependent cooling, generators, storage and candidate sites. One explicit meter connects a bus to a site. A frozen market calendar aligns interval starts. An optional feeder maps signed meter exchange and separately declared reactive demand to an invented network. Existing transfer studies keep their own assumptions and units.
+
+* The CLI and the application call [the same planner](../energy/study.py). It enumerates dispatch policies and reports unmet constraints. The loss screen, feeder calculations, forecasts and alternative-site runs answer separate questions. They never feed commands to equipment.
+* A numerical worker takes a frozen input and exits. One engine checks a feeder. Another optimizes storage for fixed service and generation. The [workspace](energy-operations.md) verifies a returned file against an exact saved result without loading numerical packages or launching a job. Only the operator can transfer files.
+* [Evidence](review.md) connects the scenario, calculation, source declarations and cited quantities. Annotations form a separate history. Comparisons recheck both saved heads. Reader access to the planning API is limited to the local tenant's history index and checked brief. Delegated advisors cannot use the planning routes.
+* The SQLite extension is separate from the transfer-only PostgreSQL implementation. The offline container and suspended Job run finite studies. Neither hosts a web service. Self-hosting requires a trusted checkout and dedicated data directory. External authentication, record custody and cluster controls remain operator responsibilities.
 
 ## Additional qualification paths
 
@@ -22,7 +31,7 @@ The [file exchange](exchange.md) reads Hyphae APIS snapshots and complete simula
 
 ## Local contingency studies
 
-The [single-outage command](contingency.md) expands a versioned, invented site into bounded cases. The kW screen and AC calculation share one set of equipment IDs and active demands. Only the screen uses the separate assumed kW caps. The electrical reference reduces parallel series impedances. It never assigns impedances to the Harbor model. The isolated solver image can cross-check the original parallel network with Power Grid Model.
+The [four-bus example](continuity.md) checks loss of connectivity, signed flows, phasor closure and source balance on a loop with a spur. The [single-outage command](contingency.md) expands a versioned, invented site into bounded cases. The kW screen and AC calculation share one set of equipment IDs and active demands. Only the screen uses the separate assumed kW caps. The electrical reference reduces parallel series impedances. It never assigns impedances to the Harbor model. The isolated solver image can cross-check the original parallel network with Power Grid Model.
 
 The command writes only to its output streams. A caller can retain a transcript and replay it without the numerical libraries. A separate local response refers to both the record and the calculated result. Sequence numbers and checksums provide comparison points. An independent system would have to protect records and establish the reviewer, execution environment and time. The optional Job generator requires separate approval, isolation checks and evidence collection by the operator. There is no connection from the agent tools, local browser, or Job output to equipment.
 

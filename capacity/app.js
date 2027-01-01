@@ -10,6 +10,7 @@ function clearResult() {
 }
 function reset() {
   session = pending = null;
+  $("planning").hidden = true;
   $("workspace").hidden = $("logout").hidden = true;
   $("start").hidden = false;
   $("history").replaceChildren();
@@ -102,6 +103,7 @@ async function recent() {
 function start() {
   action(async () => {
     session = await call("session",{});
+    $("planning").hidden = !session.energy;
     select(session.scenarios[0]);
     $("history").parentElement.hidden = session.role === "advisor";
     $("downloads").parentElement.hidden = session.role === "advisor";
