@@ -1,13 +1,16 @@
 """Render a plan or check an exact match on stdin. No credentials in output. No apply."""
 import argparse
+from copy import deepcopy
 import sys
 
+from contingency.deploy import pinned_digest
 from lfe.catalog import PYTHON, decode, encode, require, sha
-from . import compose, kubernetes as kube, settings
+from . import compose, inventory, kubernetes as kube, settings, sizing
 from .topology import Plan
 
 LIMIT = 128 * 1024
 ACTIONS = ("init", "backup", "restore")
+PROFILE = "mog.service-profile/v1"
 
 
 def parser():
@@ -17,6 +20,9 @@ def parser():
         p = kinds.add_parser(name, allow_abbrev=False)
         mode = p.add_mutually_exclusive_group()
         mode.add_argument("--check", action="store_true")
+        if name in ("kubernetes", "compose"):
+            p.add_argument("--profile", action="store_true",
+                           help="emit a private comparison profile after --check of a serving plan")
         if name in ("kubernetes", "database"):
             mode.add_argument("--observe", action="store_true", help="compare a saved List on stdin")
             p.add_argument("--csi-driver")
@@ -81,11 +87,36 @@ def check(expected, raw):
                 operational_authority=False)
 
 
+def profile(opts, doc, expected, checked):
+    """Only the API image may differ. Bind the rest of the checked plan without exporting it."""
+    require(opts.module in ("compose", "kubernetes") and getattr(opts, "action", "serve") == "serve"
+            and checked["matches"] is True and checked["plan_sha256"] == sha(encode(expected)),
+            "checked-service-required")
+    masked = deepcopy(expected)
+    if opts.module == "compose":
+        app = masked["services"]["api"]
+    else:
+        deployment, = [r for r in masked["items"] if r["kind"] == "Deployment"]
+        app, = deployment["spec"]["template"]["spec"]["containers"]
+    manifest = pinned_digest(app.pop("image"))
+    mesh = getattr(opts, "mesh_revision", None) is not None
+    size = sizing.estimate(opts.module, doc["backend"], mesh)
+    return dict(revision=PROFILE, target=opts.module, arch=opts.arch, backend=doc["backend"],
+                mesh=mesh, settings_sha256=sha(encode(doc)), plan_sha256=checked["plan_sha256"],
+                shape_sha256=sha(encode(masked)), sizing_sha256=sha(encode(size)),
+                manifest=manifest, image_checked=checked["image_checked"],
+                code_sha256=checked["application_image"]["code_sha256"] if checked["image_checked"]
+                else inventory.fingerprint(), authenticated=False, operational_authority=False)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     opts = parser().parse_args(argv)
     try:
         settings.unique_flags(argv)
+        report = getattr(opts, "profile", False)
+        require(not report or (opts.check and getattr(opts, "action", "serve") == "serve"),
+                "profile-needs-service-check")
         doc = settings.read(opts.bundle)
         expected = render(opts, doc)
         if getattr(opts, "observe", False):
@@ -117,6 +148,8 @@ def main(argv=None):
             out.update(image_checked=True, application_image=dict(
                 manifest=build["manifest"], archive=build["tar"], code_sha256=build["code_sha256"],
                 arch=opts.arch, backend=doc["backend"], byte_match=build["byte_match"]))
+        if report:
+            out = profile(opts, doc, expected, out)
         sys.stdout.buffer.write(encode(out) + b"\n")
         return 0
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError):

@@ -3,6 +3,7 @@ from lfe.catalog import require
 from lfe.kubernetes import resource
 from . import mesh
 from .image import ENTRY
+from .sizing import EPHEMERAL_LIMIT_MIB, LIMIT, PROXY_LIMIT, PROXY_REQUEST, REQUEST, rollout
 from .topology import (APP, BUNDLE, DATABASE, EDGE, ESCROW, GATEWAY, LABEL, PROBE, RUNTIME,
                        STATE, label, operand, storage_class)
 
@@ -93,10 +94,10 @@ def template(plan, args, revision=None):
     metadata = dict(labels=labels)
     if revision:
         metadata["annotations"] = {"proxy.istio.io/config": '{"holdApplicationUntilProxyStarts":true}',
-                                   "sidecar.istio.io/proxyCPU": "100m",
-                                   "sidecar.istio.io/proxyCPULimit": "500m",
-                                   "sidecar.istio.io/proxyMemory": "128Mi",
-                                   "sidecar.istio.io/proxyMemoryLimit": "256Mi"}
+                                   "sidecar.istio.io/proxyCPU": PROXY_REQUEST.cpu,
+                                   "sidecar.istio.io/proxyCPULimit": PROXY_LIMIT.cpu,
+                                   "sidecar.istio.io/proxyMemory": PROXY_REQUEST.memory,
+                                   "sidecar.istio.io/proxyMemoryLimit": PROXY_LIMIT.memory}
     security = dict(runAsNonRoot=True, runAsUser=65532, runAsGroup=65532,
                     seccompProfile=dict(type="RuntimeDefault"))
     keys = ["settings.json"]
@@ -118,8 +119,10 @@ def template(plan, args, revision=None):
     app = dict(name="mog", image=plan.image, imagePullPolicy="Never", command=ENTRY.copy(), args=args,
                securityContext=dict(security, privileged=False, allowPrivilegeEscalation=False,
                                     readOnlyRootFilesystem=True, capabilities=dict(drop=["ALL"])),
-               resources=dict(requests={"cpu": "250m", "memory": "256Mi", "ephemeral-storage": "32Mi"},
-                              limits={"cpu": "1", "memory": "512Mi", "ephemeral-storage": "128Mi"}),
+               resources=dict(requests={"cpu": REQUEST.cpu, "memory": REQUEST.memory,
+                                        "ephemeral-storage": "32Mi"},
+                              limits={"cpu": LIMIT.cpu, "memory": LIMIT.memory,
+                                      "ephemeral-storage": f"{EPHEMERAL_LIMIT_MIB}Mi"}),
                volumeMounts=mounts)
     if serving:
         volumes.append(dict(name="runtime", emptyDir=dict(medium="Memory", sizeLimit="8Mi")))
@@ -154,13 +157,10 @@ def service(plan, storage=None, revision=None):
                                                        targetPort="tcp-mog", protocol="TCP")])))
     if revision:
         items.extend(mesh.objects(plan))
-    strategy = dict(type="Recreate")
-    if plan.shared:
-        strategy = dict(type="RollingUpdate", rollingUpdate=dict(maxSurge=1, maxUnavailable=0))
     items.append(resource("policy/v1", "PodDisruptionBudget", APP, ns,
                           spec=dict(minAvailable=1, selector=match)))
     items.append(resource("apps/v1", "Deployment", APP, ns, spec=dict(
-        replicas=2 if plan.shared else 1, revisionHistoryLimit=3, strategy=strategy,
+        **rollout(plan.shared), revisionHistoryLimit=3,
         minReadySeconds=15, progressDeadlineSeconds=300, selector=match,
         template=template(plan, plan.args(), revision))))
     return bundle(items)

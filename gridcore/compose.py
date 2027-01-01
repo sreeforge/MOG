@@ -2,6 +2,7 @@
 from contingency.deploy import pinned_digest
 from lfe.catalog import DATABASE, require
 from .image import ENTRY
+from .sizing import LIMIT
 from .topology import BUNDLE, ESCROW, PROBE, RUNTIME, STATE
 
 PGDATA = "/var/lib/postgresql/data"
@@ -20,7 +21,8 @@ def volume(name, target, readonly=False):
 def common(image, arch, user=65532):
     return dict(image=image, pull_policy="never", platform="linux/" + arch, user=f"{user}:{user}",
                 read_only=True, cap_drop=["ALL"], security_opt=["no-new-privileges:true"],
-                restart="unless-stopped", stop_grace_period="45s", cpus=1.0, mem_limit="512m",
+                restart="unless-stopped", stop_grace_period="45s",
+                cpus=LIMIT.cpu_m / 1000, mem_limit=f"{LIMIT.memory_mib}m",
                 pids_limit=96, logging=dict(driver="local", options={"max-size": "5m", "max-file": "3"}))
 
 

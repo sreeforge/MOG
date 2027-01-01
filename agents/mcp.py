@@ -45,44 +45,18 @@ def client_info(data):
     return type(data) is dict and all(type(data.get(k)) is str and data[k] for k in ("name", "version"))
 
 
-class Session:
-    def __init__(self, frame, host, role="planner", provenance=None):
-        require(host in decision.HOSTS, "invalid-host")
-        require(provenance is None or decision.inventory_key(provenance), "invalid-inventory")
-        self.frame, self.host, self.role = frame, host, role
-        self.provenance = provenance
-        self.definitions = {item["name"]: item for item in tools(role)}
+class ToolSession:
+    """Bounded JSON-RPC framing for a fixed, read-only list of tools."""
+
+    def __init__(self, definitions, info, invalid_arguments):
+        self.definitions = {item["name"]: item for item in definitions}
+        self.info = info
+        self.invalid_arguments = invalid_arguments
         self.legacy = "new"
         self.calls = 0
 
     def invoke(self, name, args):
-        require(type(name) is str and name in self.definitions, "unknown-tool")
-        schema = self.definitions[name]["inputSchema"]
-        require(type(args) is dict and set(schema["required"]) <= set(args) <= set(schema["properties"]),
-                "invalid-tool-arguments")
-        frame = self.frame
-        context = frame.context()
-        holds = frame.holds
-        if not holds and self.role in SITES and self.role not in frame.participants:
-            holds.append(self.role + "-opt-out")
-        if name == "mog_context":
-            if holds:
-                return dict(holds=holds, role=self.role, **decision.MODES)
-            return dict(context=context, role=self.role)
-        require(not holds and args["context_sha256"] == context["context_sha256"],
-                "context-mismatch")
-        if name == "mog_suggest":
-            classifier = args.get("classifier", "neighbor")
-            pair, trace = model.infer(frame, classifier)
-            slots = None if pair is None else {s: n for s, n in zip(SITES, pair, strict=True)
-                                               if self.role in (s, "planner")}
-            return dict(slots=slots, trace=trace, model=model.manifest(classifier), **decision.MODES)
-        slots = {k: v for k, v in args.items() if k != "context_sha256"}
-        request = decision.nomination(frame, self.role, slots, via=self.host, provenance=self.provenance)
-        if name == "mog_nominate":
-            return request
-        pair = screen.choices(**slots)
-        return dict(comparison=screen.compare(frame)[screen.PAIRS.index(pair)], **decision.MODES)
+        raise NotImplementedError
 
     def handle(self, message):
         if (type(message) is not dict or message.get("jsonrpc") != "2.0"
@@ -123,7 +97,7 @@ class Session:
             self.legacy = "waiting"
             version = params["protocolVersion"]
             result = dict(protocolVersion=version if version in LEGACY else LEGACY[0],
-                          capabilities={"tools": {}}, serverInfo=INFO.copy())
+                          capabilities={"tools": {}}, serverInfo=self.info.copy())
             return dict(jsonrpc="2.0", id=identifier, result=result)
         elif self.legacy != "ready" and method != "ping":
             return invalid
@@ -149,15 +123,53 @@ class Session:
                 result = dict(isError=False, structuredContent=obj,
                               content=[dict(type="text", text=encode(obj).decode("ascii"))])
             except ValueError:
-                reason = "Call budget exhausted" if self.calls > MAX_CALLS else "Check the context and slots"
+                reason = "Call budget exhausted" if self.calls > MAX_CALLS else self.invalid_arguments
                 result = dict(isError=True, content=[dict(type="text", text=reason)])
         else:
             return error(identifier, -32601, "Method not found")
         if modern:
             if method in ("server/discover", "tools/list"):
                 result.update(cacheScope="private", ttlMs=0)
-            result.update(resultType="complete", _meta={PREFIX + "serverInfo": INFO.copy()})
+            result.update(resultType="complete", _meta={PREFIX + "serverInfo": self.info.copy()})
         return dict(jsonrpc="2.0", id=identifier, result=result)
+
+
+class Session(ToolSession):
+    def __init__(self, frame, host, role="planner", provenance=None):
+        require(host in decision.HOSTS, "invalid-host")
+        require(provenance is None or decision.inventory_key(provenance), "invalid-inventory")
+        self.frame, self.host, self.role = frame, host, role
+        self.provenance = provenance
+        super().__init__(tools(role), INFO, "Check the context and slots")
+
+    def invoke(self, name, args):
+        require(type(name) is str and name in self.definitions, "unknown-tool")
+        schema = self.definitions[name]["inputSchema"]
+        require(type(args) is dict and set(schema["required"]) <= set(args) <= set(schema["properties"]),
+                "invalid-tool-arguments")
+        frame = self.frame
+        context = frame.context()
+        holds = frame.holds
+        if not holds and self.role in SITES and self.role not in frame.participants:
+            holds.append(self.role + "-opt-out")
+        if name == "mog_context":
+            if holds:
+                return dict(holds=holds, role=self.role, **decision.MODES)
+            return dict(context=context, role=self.role)
+        require(not holds and args["context_sha256"] == context["context_sha256"],
+                "context-mismatch")
+        if name == "mog_suggest":
+            classifier = args.get("classifier", "neighbor")
+            pair, trace = model.infer(frame, classifier)
+            slots = None if pair is None else {s: n for s, n in zip(SITES, pair, strict=True)
+                                               if self.role in (s, "planner")}
+            return dict(slots=slots, trace=trace, model=model.manifest(classifier), **decision.MODES)
+        slots = {k: v for k, v in args.items() if k != "context_sha256"}
+        request = decision.nomination(frame, self.role, slots, via=self.host, provenance=self.provenance)
+        if name == "mog_nominate":
+            return request
+        pair = screen.choices(**slots)
+        return dict(comparison=screen.compare(frame)[screen.PAIRS.index(pair)], **decision.MODES)
 
 
 def serve(session, source, output):
