@@ -1,0 +1,399 @@
+{
+  "agv/v1": {
+    "mapping": {},
+    "raw": {
+      "batteryCharge": 78.5,
+      "charging": false
+    },
+    "unit": "%"
+  },
+  "asdu/v1": {
+    "mapping": {
+      "exponent": -1,
+      "object": 300,
+      "station": 2,
+      "type": 11
+    },
+    "raw": "0b01030002002c0100f6ff00",
+    "unit": "V"
+  },
+  "building/v1": {
+    "mapping": {
+      "instance": 5
+    },
+    "raw": {
+      "instance": 5,
+      "present_value": "443fc00000"
+    },
+    "unit": "C"
+  },
+  "charging-16/v1": {
+    "mapping": {
+      "outlet": 1
+    },
+    "raw": {
+      "connectorId": 1,
+      "meterValue": [
+        {
+          "sampledValue": [
+            {
+              "measurand": "Energy.Active.Import.Register",
+              "unit": "kWh",
+              "value": "2.25"
+            }
+          ],
+          "timestamp": "2027-01-15T17:15:00+05:30"
+        }
+      ]
+    },
+    "unit": "Wh"
+  },
+  "charging-201/v1": {
+    "mapping": {
+      "outlet": 1
+    },
+    "raw": {
+      "evseId": 1,
+      "meterValue": [
+        {
+          "sampledValue": [
+            {
+              "measurand": "Power.Active.Import",
+              "unitOfMeasure": {
+                "multiplier": 3,
+                "unit": "W"
+              },
+              "value": 2.25
+            }
+          ],
+          "timestamp": "2027-01-15T17:15:00+05:30"
+        }
+      ]
+    },
+    "unit": "W"
+  },
+  "contact/v1": {
+    "mapping": {
+      "closed_means_active": false
+    },
+    "raw": false,
+    "unit": "state"
+  },
+  "cosem/v1": {
+    "mapping": {
+      "exponent": 1,
+      "obis": [
+        1,
+        0,
+        1,
+        8,
+        0,
+        255
+      ],
+      "tag": 6
+    },
+    "raw": {
+      "data": "0600000100",
+      "obis": [
+        1,
+        0,
+        1,
+        8,
+        0,
+        255
+      ]
+    },
+    "unit": "Wh"
+  },
+  "dnp-analog/v1": {
+    "mapping": {
+      "exponent": -1
+    },
+    "raw": "01f1ffffff",
+    "unit": "W"
+  },
+  "facility/v1": {
+    "mapping": {
+      "id": "Return"
+    },
+    "raw": {
+      "@odata.type": "#Sensor.v1_11_0.Sensor",
+      "Id": "Return",
+      "Reading": -0.25,
+      "ReadingTime": "2027-01-15T17:15:00+05:30",
+      "ReadingType": "Temperature",
+      "ReadingUnits": "C",
+      "Status": {
+        "Health": "OK",
+        "State": "Enabled"
+      }
+    },
+    "unit": "C"
+  },
+  "flight-pack/v1": {
+    "mapping": {
+      "id": 0
+    },
+    "raw": {
+      "battery_remaining": 80,
+      "id": 0
+    },
+    "unit": "%"
+  },
+  "frequency/v1": {
+    "mapping": {
+      "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "frequency_format": "FLOAT",
+      "id": 23,
+      "time_base": 1000000
+    },
+    "raw": {
+      "FRACSEC": 0,
+      "FREQ": 59.875,
+      "IDCODE": 23,
+      "SOC": 1800013500,
+      "STAT": 0,
+      "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "unit": "Hz"
+  },
+  "historian/v1": {
+    "mapping": {
+      "tag": "T"
+    },
+    "raw": {
+      "milli": 10,
+      "tag": "T",
+      "unit": "A"
+    },
+    "unit": "A"
+  },
+  "indication/v1": {
+    "mapping": {
+      "bilateral_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "domain": "East",
+      "point": "Tie"
+    },
+    "raw": {
+      "bilateral_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "domain": "East",
+      "normal": true,
+      "point": "Tie",
+      "source": "TELEMETERED",
+      "time_ms": 1800013500000,
+      "time_valid": true,
+      "unit": "W",
+      "validity": "VALID",
+      "value": -22000
+    },
+    "unit": "W"
+  },
+  "loop/v1": {
+    "mapping": {
+      "high_milli": 50000,
+      "low_milli": -50000
+    },
+    "raw": 8000,
+    "unit": "C"
+  },
+  "register-block/v1": {
+    "mapping": {
+      "count": 3,
+      "exponent": -2,
+      "function": 3,
+      "missing": 32768,
+      "offset": 1,
+      "register": 7,
+      "signed": true
+    },
+    "raw": {
+      "pdu": "03068000fee20004",
+      "register": 7
+    },
+    "unit": "C"
+  },
+  "register/v1": {
+    "mapping": {
+      "exponent": -2,
+      "function": 3,
+      "missing": 32768,
+      "register": 7,
+      "signed": true
+    },
+    "raw": {
+      "pdu": "0302ff9c",
+      "register": 7
+    },
+    "unit": "C"
+  },
+  "robot-battery/v1": {
+    "mapping": {
+      "frame": "camera"
+    },
+    "raw": {
+      "header": {
+        "frame_id": "camera",
+        "stamp": {
+          "nanosec": 0,
+          "sec": 1800013500
+        }
+      },
+      "percentage": 0.67,
+      "power_supply_health": 1,
+      "present": true
+    },
+    "unit": "%"
+  },
+  "robot-temperature/v1": {
+    "mapping": {
+      "frame": "camera"
+    },
+    "raw": {
+      "header": {
+        "frame_id": "camera",
+        "stamp": {
+          "nanosec": 0,
+          "sec": 1800013500
+        }
+      },
+      "temperature": 22.25,
+      "variance": 0
+    },
+    "unit": "C"
+  },
+  "sdo/v1": {
+    "mapping": {
+      "bytes": 2,
+      "exponent": -2,
+      "index": 8193,
+      "signed": false,
+      "sub": 2
+    },
+    "raw": "4b012002d2040000",
+    "unit": "V"
+  },
+  "sep/v1": {
+    "mapping": {},
+    "raw": "<ActivePower xmlns=\"urn:ieee:std:2030.5:ns\"><multiplier>3</multiplier><value>1800</value></ActivePower>",
+    "unit": "W"
+  },
+  "serial-asdu/v1": {
+    "mapping": {
+      "cause_bytes": 1,
+      "exponent": -1,
+      "object": 300,
+      "object_bytes": 2,
+      "station": 2,
+      "station_bytes": 1,
+      "type": 11
+    },
+    "raw": "0b0103022c01f6ff00",
+    "unit": "V"
+  },
+  "serial-group/v1": {
+    "mapping": {
+      "cause_bytes": 1,
+      "exponent": -1,
+      "layout": [
+        50,
+        300,
+        9
+      ],
+      "object": 300,
+      "object_bytes": 2,
+      "station": 2,
+      "station_bytes": 1,
+      "type": 11
+    },
+    "raw": "0b03030232000500802c010d00000900f6ff00",
+    "unit": "V"
+  },
+  "snapshot/v1": {
+    "mapping": {
+      "tag": "KW"
+    },
+    "raw": {
+      "Annotated": false,
+      "Good": true,
+      "Questionable": false,
+      "Substituted": false,
+      "Timestamp": "2027-01-15T17:15:00+05:30",
+      "UnitsAbbreviation": "W",
+      "Value": 91
+    },
+    "unit": "W"
+  },
+  "solar/v1": {
+    "mapping": {
+      "function": 3,
+      "register": 20
+    },
+    "raw": {
+      "pdu": "030404d2ffff",
+      "register": 20
+    },
+    "unit": "W"
+  },
+  "ua/v1": {
+    "mapping": {
+      "type": 11
+    },
+    "raw": {
+      "SourceTimestamp": "2027-01-15T17:15:00+05:30",
+      "UaType": 11,
+      "Value": 12.25
+    },
+    "unit": "Hz"
+  },
+  "ups/v1": {
+    "mapping": {},
+    "raw": {
+      "integer": 67,
+      "oid": "1.3.6.1.2.1.33.1.2.4.0"
+    },
+    "unit": "%"
+  },
+  "usage/v1": {
+    "mapping": {
+      "client": "Client",
+      "duration": "PT15M",
+      "event": "Market7",
+      "resource": "Office"
+    },
+    "raw": {
+      "clientName": "Client",
+      "eventID": "Market7",
+      "payloadDescriptors": [
+        {
+          "payloadType": "USAGE",
+          "readingType": "DIRECT_READ",
+          "units": "KWH"
+        }
+      ],
+      "reportName": "Routine",
+      "resources": [
+        {
+          "intervalPeriod": {
+            "duration": "PT15M",
+            "start": "2027-01-15T17:00:00+05:30"
+          },
+          "intervals": [
+            {
+              "id": 0,
+              "payloads": [
+                {
+                  "type": "USAGE",
+                  "values": [
+                    0.625
+                  ]
+                }
+              ]
+            }
+          ],
+          "resourceName": "Office"
+        }
+      ]
+    },
+    "unit": "Wh"
+  }
+}

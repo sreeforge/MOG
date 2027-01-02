@@ -50,7 +50,15 @@ GROUPS = (
      "computer-room-ac computer-room-air-handler dry-cooler"),
     ("facility", "electronics", "ups pdu rack-pdu static-transfer-switch server compute-board "
      "accelerator service-processor environmental-monitor cooling-controller"),
-    ("robotics", "mobile", "drone quadruped ground-robot crawler underwater-robot"),
+    ("facility", "passive", "data-hall drone-pad heliport runway hangar apron warehouse "
+     "service-bay spare-part work-site loading-bay fuel-tank air-filter"),
+    ("facility", "machine", "generator-set conveyor automated-storage crane"),
+    ("facility", "electronics", "landing-light"),
+    ("facility", "local", "emergency-stop"),
+    ("robotics", "mobile", "drone quadruped ground-robot crawler underwater-robot "
+     "uncrewed-ground-vehicle autonomous-mobile-robot automated-guided-vehicle "
+     "robotic-service-truck helicopter fixed-wing-aircraft"),
+    ("robotics", "machine", "service-manipulator gripper"),
     ("robotics", "local", "flight-controller motion-controller collision-avoidance"),
     ("robotics", "instrument", "camera thermal-camera range-sensor imu navigation-sensor "
      "acoustic-sensor gas-camera"),
