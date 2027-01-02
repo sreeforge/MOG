@@ -87,11 +87,21 @@ outside the US. Keep local protection, pilot and site authority independent.
 
 ## Bring an asset or evidence
 
-Open **Settings → Companies**. Search by company, product, or the name
-or ID of an asset in the current site. Select a row for its products and
-matching inventory. Select an asset there to open its inspector. The
-**Manufacturer** link in the inspector returns to the company. On small
-screens use **All companies** to return to the directory.
+Open **Settings → Companies**. Choose a category or search by company,
+product, asset name, asset ID or photo reference. Press Enter for a single
+match. **At this site** narrows the list to companies with matching asset
+labels or attributed photos in the open record. Counts describe records,
+including any withheld evidence. They cannot indicate connectivity or health.
+If the list is empty, **Clear filters** resets the search, category and site
+filter. Opening a different record clears these choices.
+
+Select **View** for products and matching inventory. Check **Input**,
+**Inventory** and **Device access** before selecting a product. Select an
+asset to open its inspector. The **Manufacturer** link returns to the company.
+**All companies** returns to the directory. **View product** on a featured
+item opens the same product directly. On a phone swipe between items or use
+the two buttons below them. With a keyboard use the left and right arrows
+on a featured item, then press Enter. These shortcuts only open pages.
 
 - **Map file** sets the product name and equipment family. For example,
   **Tesla → Powerwall** fills in a home battery. Choose the reader for the

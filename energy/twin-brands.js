@@ -3,16 +3,13 @@ import {el,text} from "./twin-ui.js";
 
 // [sheet, x, y, width, height] in source pixels. These are directory illustrations,
 // never equipment identity, measured dimensions or inspection evidence.
-const marks=new Map([
-  ["stark-industries",["stark",38,36,771,215]],
-  ["tesla",["wordmarks",78,74,532,79]],
-  ["boom-supersonic",["wordmarks",770,66,512,97]],
-  ["ge-vernova",["wordmarks",50,281,584,87]],
-  ["siemens-energy",["wordmarks",784,249,472,147]],
-  ["schneider-electric",["wordmarks",126,457,455,144]],
-  ["vertiv",["wordmarks",771,485,499,91]],
-  ["skydio",["wordmarks",148,674,408,141]],
-  ["dronedeploy",["wordmarks",724,685,592,106]],
+const marks=new Map([["stark-industries",["stark",38,36,771,215]]]);
+const logos=["tesla","boom-supersonic","ge-vernova","siemens-energy",
+  "schneider-electric","vertiv","skydio","dronedeploy"];
+logos.forEach((id,i)=>marks.set(id,["marks",i%4*336,Math.floor(i/4)*336,336,336]));
+const scenes=new Map([
+  ["megapack",["features",0,0,1345,581]],
+  ["x10",["features",0,588,1345,581]],
 ]);
 const equipment=new Map([
   ["arc-reactor",["reactor",35,0,774,624]],
@@ -49,27 +46,57 @@ export function artwork() {
   // One decoded sheet per group within this Settings session. Release them on
   // record change or logout. The catalogue remains usable without a decoder.
   const sheets=new Map();
-  function paint(container,frame,compact=false) {
+  // Resample small marks at device resolution. Letting CSS shrink a large sheet
+  // alone loses thin strokes on standard-density monitors.
+  const renders=new WeakMap();
+  const sizes=window.ResizeObserver && new ResizeObserver(entries=>{
+    for (const {target} of entries) {
+      if (!target.isConnected) sizes.unobserve(target);
+      else renders.get(target)?.();
+    }
+  });
+  function paint(container,frame) {
     if (!frame || !window.createImageBitmap) return;
     const [sheet,x,y,w,h]=frame;
     if (!sheets.has(sheet)) sheets.set(sheet,bitmap(sheet));
     sheets.get(sheet).then(source=>{
       if (!container.isConnected || !sheets.has(sheet)) return;
+      if (x+w>source.width || y+h>source.height) return;
       const canvas=el("canvas","print");
-      const scale=compact?Math.min(1,285/w):1;
-      canvas.width=Math.round(w*scale);
-      canvas.height=Math.round(h*scale);
       const ctx=canvas.getContext("2d");
-      ctx.imageSmoothingQuality="high";
-      ctx.drawImage(source,x,y,w,h,0,0,canvas.width,canvas.height);
+      if (!ctx) return;
+      function render() {
+        const {width,height}=canvas.getBoundingClientRect();
+        if (!width || !height || !sheets.has(sheet)) return;
+        const scale=Math.min(1,2*devicePixelRatio*(sheet==="features"?
+          Math.max(width/w,height/h):Math.min(width/w,height/h)));
+        const cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+        if (canvas.width===cw && canvas.height===ch) return;
+        canvas.width=cw;canvas.height=ch;
+        ctx.imageSmoothingQuality="high";
+        ctx.drawImage(source,x,y,w,h,0,0,cw,ch);
+      }
+      canvas.width=canvas.height=0;
       container.replaceChildren(canvas);
+      if (sizes) {
+        renders.set(canvas,render);
+        sizes.observe(canvas);
+      } else {
+        canvas.width=w;canvas.height=h;
+        ctx.drawImage(source,x,y,w,h,0,0,w,h);
+      }
     }).catch(()=>{}); // Preserve the monogram and all native text controls.
   }
-  function mark(company,compact=false) {
+  function mark(company,tile=false) {
     const initials=company.name.match(/[\p{L}\p{N}]+/gu)?.slice(0,2).map(s=>Array.from(s)[0]).join("") || "·";
+    const frame=marks.get(company.id);
     const node=el("span","company-mark",text(initials.toUpperCase(),"monogram"));
     node.setAttribute("aria-hidden","true");
-    paint(node,marks.get(company.id),compact);
+    if (tile || frame?.[0]==="marks") node.classList.add("brand-tile");
+    if (frame) {
+      node.classList.add("brand-"+company.id);
+      paint(node,frame);
+    }
     return node;
   }
   function portrait(product) {
@@ -78,9 +105,22 @@ export function artwork() {
     paint(node,equipment.get(product.id));
     return node;
   }
+  function thumbnail(product,fallback) {
+    const node=el("span","thumbnail",fallback);
+    node.setAttribute("aria-hidden","true");
+    paint(node,equipment.get(product.id));
+    return node;
+  }
+  function scene(product) {
+    const node=el("span","scene");
+    node.setAttribute("aria-hidden","true");
+    paint(node,scenes.get(product.id));
+    return node;
+  }
   function destroy() {
+    sizes?.disconnect();
     for (const source of sheets.values()) source.then(bitmap=>bitmap.close(),()=>{});
     sheets.clear();
   }
-  return {mark,portrait,destroy};
+  return {mark,portrait,scene,thumbnail,destroy};
 }

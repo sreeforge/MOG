@@ -26,7 +26,7 @@ Use the [planning workspace](docs/energy.md) to edit a site, inspect the power b
 
 ## Trace a signal to its equipment
 
-Open **Digital twin** in the planning workspace to [walk through a facility](docs/twin.md). Trace a transformer alarm in 3D or Plan, inspect a simulated photograph, review a truck service visit and save the record. Compare standby power failures at a data center or a flight facility. In Settings, [browse companies and products](docs/twin.md#bring-an-asset-or-evidence), map a local file or index an inspection photo. [Check the running application](docs/twin-operations.md#check-the-platform-itself) in Platform. All five sites are synthetic.
+Open **Digital twin** in the planning workspace to [walk through a facility](docs/twin.md). Trace a transformer alarm in 3D or Plan, inspect a simulated photograph, review a truck service visit and save the record. Compare standby power failures at a data center or a flight facility. In Settings, [browse companies and products](docs/twin.md#bring-an-asset-or-evidence), filter by equipment category or site inventory, map a local file or index an inspection photo. [Check the running application](docs/twin-operations.md#check-the-platform-itself) in Platform. All five sites are synthetic.
 
 Open **Hardware** from the planning workspace or run an [offline inspection exercise](docs/hardware.md). Follow an oil temperature alarm through the instrument, transformer and shared inspection dock. Compare a drone with a quadruped, inspect a synthetic frame and review a cooling scenario. A dropped link holds the run for a person.
 

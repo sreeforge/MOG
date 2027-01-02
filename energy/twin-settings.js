@@ -1,5 +1,6 @@
 import {artwork} from "./twin-brands.js";
-import {companies,directoryRows,companyPage,productHeader,capturePage} from "./twin-companies.js";
+import {catalog} from "./twin-catalog.js";
+import {companies,companyPage,productHeader,capturePage} from "./twin-companies.js";
 import {icon} from "./twin-icons.js";
 import {$,el,text,p,button,item,input,field,line,save,read,cta,fillSelect,note,facts,
   checkbox,title,value,select,fileEntry,date} from "./twin-ui.js";
@@ -20,6 +21,10 @@ function separate(u) {
     u.doc.assets.some(a=>a.manufacturer==="Stark Industries");
 }
 
+function hasHistory(u) {
+  return u.record.steps.length>0 || u.facility.site.revision!=="mog.hardware/v1";
+}
+
 function identity(r) {
   return r.listing?[["Manufacturer",r.manufacturer],["Product",r.product]]:[];
 }
@@ -28,7 +33,7 @@ function addition(u,body,view,result) {
   const r=view.receipt, asset=u.asset(r.asset), base=u.record;
   if (r.fictional || separate(u)) return;
   let reason;
-  if(u.record.steps.length || u.facility.site.revision!=="mog.hardware/v1")
+  if(hasHistory(u))
     reason="Exported history is preserved. Use a new site to combine readings.";
   else if(u.doc.lane!==r.lane)
     reason="Keep this source separate. The current inventory uses another data lane.";
@@ -158,7 +163,7 @@ function mapping(u,readers,reader,product) {
       } finally {form.inert=false;permitted.checked=false;validate.disabled=true;}
     });
   };
-  return [form,result,p(concept || separate(u)?"Separate inventory · File access only":
+  return [form,result,p(concept || separate(u) || hasHistory(u)?"Separate inventory · File access only":
     "File access only · Review the asset before adding it to this site.","small muted")];
 }
 
@@ -177,18 +182,24 @@ export function settings(u) {
   const orgTab=button("Companies",()=>go({org:chosen}),"");
   const readerTab=button("Connectors",()=>go({reader:current}),"");
   tabs.append(orgTab,readerTab);
-  const search=input("search");
+  const search=input("search",{spellcheck:false,autocapitalize:"off"});
   const filter=select(["All protocols","Station","Energy","Facility","Robotics"].map(k=>[k,k]),
     "All protocols","Filter connectors");
   const list=el("div","connector-list");
   const protocols=el("div","search",icon("filter"),filter);
-  const nav=el("div","library",el("div","search",icon("find"),search),protocols,list);
+  const finder=el("div","search",icon("find"),search);
+  const back=button("All companies",()=>go({org:chosen}),"link catalog-back","back");
+  const nav=el("div","library");
+  const directory=catalog(rows,art,(org,product)=>go({org,product,selected:true}),library,()=>{
+    terms.companies=search.value="";
+    library();search.focus();
+  });
   const detail=el("section","binding");
   detail.setAttribute("aria-label","Company details");
   const mainHeading=el("h1","","Settings");
   mainHeading.tabIndex=-1;
   const titleRow=el("div","settings-title",mainHeading,tabs);
-  root.replaceChildren(titleRow,nav,detail);
+  root.replaceChildren(titleRow,directory.body,nav,detail);
   let chosen=registry.get(stark), current=order[0], mode, page, visualization, mount, generation=0;
   const terms={companies:"",connectors:""};
   function pause() {
@@ -210,8 +221,7 @@ export function settings(u) {
   }
   function library() {
     if(mode==="companies") {
-      directoryRows(list,rows,chosen,search.value,art,org=>go({org,selected:true}));
-      return;
+      return directory.render(list,search.value,chosen,!page.selected);
     }
     const query=search.value.trim().toLowerCase();
     list.replaceChildren();
@@ -265,11 +275,29 @@ export function settings(u) {
       if (product && !route.reader) backToCompany();
       else go(route.reader?{reader:current}:{org:chosen});
     },"mobile link","previous");
+    const browse=mode==="companies" && !route.selected;
     root.classList.toggle("selected",!!route.selected);
+    root.classList.toggle("browsing",browse);
+    directory.body.hidden=!browse;
+    detail.hidden=nav.hidden=browse;
+    back.hidden=mode!=="companies";
+    // Move the real search field and list. A hidden duplicate would leak stale results to keyboard users.
+    if (browse) {
+      titleRow.append(finder);
+      directory.body.append(list);
+    } else nav.replaceChildren(back,finder,protocols,list);
     detail.classList.toggle("branded",!!org);
     detail.setAttribute("aria-label",reader || product?.family?"Connector form":"Company details");
-    library();
+    const returning=library();
     mount=null;
+    if (browse) {
+      pause();
+      detail.replaceChildren();
+      root.scrollTop=directory.body.scrollTop=0;
+      if (returning) returning.focus();
+      else mainHeading.focus({preventScroll:true});
+      return;
+    }
     const pageBack=el("div","mobile-return",mobile,text("Local files only","muted"));
     if (product) {
       let illustration;
@@ -281,7 +309,8 @@ export function settings(u) {
       const parts=org.role==="provider"?[capturePage(u,product)]:mapping(u,readers,null,product);
       detail.replaceChildren(pageBack,hero,...parts);
     } else if(org) {
-      detail.replaceChildren(pageBack,companyPage(u,org,art,p=>go({org,product:p,selected:true})));
+      const isolated=org.id===stark || separate(u) || hasHistory(u);
+      detail.replaceChildren(pageBack,companyPage(u,org,art,p=>go({org,product:p,selected:true}),isolated));
     } else {
       mount=el("div","connector-art");
       const intro=el("div","hero-copy",el("h2","",pretty(reader)),
@@ -296,6 +325,11 @@ export function settings(u) {
     draw();
   }
   search.oninput=()=>{terms[mode]=search.value;library();list.scrollTop=0;};
+  search.onkeydown=e=>{
+    if(mode!=="companies" || e.isComposing || e.key!=="Enter") return;
+    const matches=list.querySelectorAll(".company-row");
+    if(matches.length===1) {e.preventDefault();matches[0].click();}
+  };
   filter.onchange=library;
   function resume(request) {
     if (request?.manufacturer) {
@@ -322,5 +356,5 @@ export function settings(u) {
       draw();
     }
   }
-  return {resume,pause,path:()=>page?.fragment,destroy(){pause();root.classList.remove("selected");art.destroy();}};
+  return {resume,pause,path:()=>page?.fragment,destroy(){pause();root.classList.remove("selected","browsing");art.destroy();}};
 }

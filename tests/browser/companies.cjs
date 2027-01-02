@@ -20,12 +20,82 @@ module.exports=async function companies({page,click,by,input,locator,done,frames
   await click("Settings");
   await checkPath("#companies");
   await locator(".company-row canvas").nth(8).waitFor();
-  await locator(".company-portrait canvas").waitFor();
-  assert.deepEqual(await locator(".company-row strong").allTextContents(),names);
-  assert.equal(await selected(),names[0]);
+  await locator(".feature .scene canvas").nth(1).waitFor();
+  await frames();
+  const category=()=>input("Company category");
+  const listed=()=>locator(".company-row strong").allTextContents();
+  assert.deepEqual(await listed(),names);
+  assert.equal(await locator(".company-row[aria-pressed=true],.mapping").count(),0);
+  assert.equal(await locator(".catalog h2").innerText(),"Company directory");
+  const tiles=await locator(".listing .brand-tile").evaluateAll(elements=>elements.map(node=>{
+    const rect=node.getBoundingClientRect(), c=node.querySelector("canvas");
+    const pixels=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+    const filled=pixels.filter((value,i)=>i%4===3 && value>127).length;
+    return {size:rect.width,ratio:rect.width/rect.height,filled,cells:c.width*c.height};
+  }));
+  assert.equal(tiles.length,9);
+  assert.equal(new Set(tiles.map(t=>t.filled)).size,9);
+  assert(tiles.every(t=>t.size>54 && Math.abs(t.ratio-1)<.02 && t.filled>t.cells*.025 && t.filled<t.cells*.55));
+  assert.deepEqual(await directory().evaluate(n=>[n.spellcheck,n.autocomplete]),[false,"off"]);
   assert.equal(await locator("#scope").textContent(),"Local files only");
   assert.equal(await locator(".connector-list .company-mark").count(),9);
   await shot("companies",1584,993);
+  assert.deepEqual(requests.filter(([p])=>p.endsWith(".webp")).map(([p])=>p).sort(),
+    ["/twin-features.webp","/twin-marks.webp","/twin-stark.webp"]);
+  // No inferred inventory, profile, or write operation just from opening a company.
+  await click("At this site");
+  assert.equal(await by("At this site").getAttribute("aria-pressed"),"true");
+  assert.deepEqual(await listed(),[]);
+  assert(!await locator(".features").isVisible());
+  await click("Clear filters");
+  await category().selectOption("Grid equipment");
+  assert.deepEqual(await listed(),names.slice(3,6));
+  await directory().fill("Sensformer");
+  assert.deepEqual(await listed(),["Siemens Energy"]);
+  await directory().press("Enter");
+  await checkPath("#companies/siemens-energy");
+  await page.goBack();await checkPath("#companies");
+  assert.equal(await category().inputValue(),"Grid equipment");
+  assert.equal(await directory().inputValue(),"Sensformer");
+  assert(await org("Siemens Energy").evaluate(n=>document.activeElement===n));
+  await directory().fill("");
+  await category().selectOption("Inspection");
+  assert.deepEqual(await listed(),["Skydio","DroneDeploy"]);
+  await category().selectOption("");
+  await by("View product, Tesla Megapack").focus();
+  await page.keyboard.press("ArrowRight");await page.keyboard.press("Enter");
+  await checkPath("#companies/skydio/x10");
+  assert.equal(await input("File reader").inputValue(),"");
+  await click("All companies");
+  await click("View product, Tesla Megapack");
+  await checkPath("#companies/tesla/megapack");
+  assert.equal(await input("Display name").inputValue(),"Megapack");
+  assert(await by("Validate mapping").isDisabled());
+  await click("All companies");
+  await shot("catalog-compact",821,600);
+  assert(await directory().evaluate(input=>{
+    const style=getComputedStyle(input);
+    const ctx=document.createElement("canvas").getContext("2d");
+    ctx.font=style.fontSize+" "+style.fontFamily;
+    return ctx.measureText(input.placeholder).width<=input.clientWidth;
+  }),"full search hint at the desktop breakpoint");
+  await shot("catalog-mobile",390,844);
+  await org("DroneDeploy").focus();await page.keyboard.press("Enter");
+  await click("All companies");await frames();
+  assert(await org("DroneDeploy").evaluate(n=>{
+    const row=n.getBoundingClientRect();
+    return document.activeElement===n && row.top>=0 &&
+      row.bottom<=document.getElementById("rail").getBoundingClientRect().top+1;
+  }),"return to the triggering company above the mobile navigation");
+  await click("Show Skydio X10");await frames();
+  assert.equal(await by("Show Skydio X10").getAttribute("aria-pressed"),"true");
+  await shot("catalog-drone",390,844);
+  await click("View product, Skydio X10");
+  await checkPath("#companies/skydio/x10");
+  await click("Skydio");await click("All companies");
+  await click("Show Tesla Megapack");await frames();
+  assert.equal(await by("Show Tesla Megapack").getAttribute("aria-pressed"),"true");
+  await page.setViewportSize({width:1584,height:993});await frames();
   const ids=new Set();
   for(const name of names) {
     await org(name).click();
@@ -37,6 +107,20 @@ module.exports=async function companies({page,click,by,input,locator,done,frames
     assert.equal(await page.title(),name+" · MOG");
     const products=await locator(".product-row strong").allTextContents();
     assert(products.length);
+    assert.deepEqual(await locator(".access-summary dt").allTextContents(),["Input","Inventory","Device access"]);
+    const expected=name==="DroneDeploy"?["JPEG or PNG","Photo review","None"]:
+      ["JSON file",name==="Stark Industries"?"Separate":"Review required","None"];
+    assert.deepEqual(await locator(".access-summary dd").allTextContents(),expected);
+    await locator(".thumbnail canvas").nth(products.length-1).waitFor();
+    await frames();
+    assert(await locator(".product-row").evaluateAll(rows=>rows.every(row=>{
+      const outer=row.getBoundingClientRect();
+      const image=row.querySelector(".thumbnail canvas");
+      const box=image.getBoundingClientRect();
+      return box.top>=outer.top && box.bottom<=outer.bottom && box.left>=outer.left &&
+        box.right<=row.querySelector(".row-label").getBoundingClientRect().left &&
+        box.width>0 && box.height>0 && image.width>0 && image.height>0;
+    })),name+" thumbnail bounds");
     for(const title of products) {
       await product(title).click();
       await locator(".product-heading .company-mark canvas").waitFor();
@@ -65,7 +149,10 @@ module.exports=async function companies({page,click,by,input,locator,done,frames
     }
   }
   assert.equal(ids.size,17);
-  assert.equal(requests.filter(([p])=>p.endsWith(".webp")).length,7);
+  const graphics=requests.filter(([p])=>p.endsWith(".webp"));
+  assert.equal(graphics.length,8);
+  assert.equal(new Set(graphics.map(([p])=>p)).size,8);
+  assert(graphics.every(([,status])=>status===200));
   assert.equal(requests.filter(([p])=>p.endsWith("/mapping")).length,0);
   await directory().fill("no match");
   assert.equal(await locator(".company-row").count(),0);
@@ -104,6 +191,13 @@ module.exports=async function companies({page,click,by,input,locator,done,frames
   await checkPath("#companies/tesla");
   assert.match(await asset().innerText(),/Asset-01/);
   await shot("company-inventory",1366,820);
+  await click("All companies");
+  await click("At this site");
+  assert.deepEqual(await listed(),["Tesla"]);
+  assert.equal(await locator(".listing small").textContent(),"1 asset");
+  await directory().fill("Asset-01");
+  await checkPath("#companies");
+  await org("Tesla").click();
   await asset().click();
   await locator("#site-name").click();
   const updated=await save("Export analysis");
@@ -123,6 +217,9 @@ module.exports=async function companies({page,click,by,input,locator,done,frames
   await locator("#site-name").click();
   await upload(input("Choose a site"),site);await click("Open local file");await done();
   await click("Settings");
+  assert.equal(await directory().inputValue(),"");
+  assert.equal(await by("At this site").getAttribute("aria-pressed"),"false");
+  await category().selectOption("Site inventory");
   await directory().fill("Local storage");
   const imported=locator(".company-row");
   assert.equal(await imported.count(),1);
@@ -130,11 +227,12 @@ module.exports=async function companies({page,click,by,input,locator,done,frames
   assert.equal(await page.title(),"Companies · MOG");
   assert.equal(await locator(".binding h2").textContent(),local);
   assert.equal(await locator(".binding b, .binding .product-row, .binding canvas, .binding .mapping").count(),0);
+  assert.deepEqual(await locator(".access-summary dd").allTextContents(),["Site record","Read only","None"]);
   await shot("local-name",320,640);
   await asset().click();
   assert.equal(await locator("#inspector .maker-link").textContent(),local);
   await locator("#inspector .maker-link").click();
-  await click("All companies");await directory().fill("");
+  await click("All companies");await directory().fill("");await category().selectOption("");
   assert.equal(await org("DroneDeploy").count(),1);
   await org("DroneDeploy").click();
   assert.deepEqual(await locator(".company-inventory h3").allTextContents(),["Inspection records","Site inventory"]);
@@ -173,5 +271,10 @@ module.exports=async function companies({page,click,by,input,locator,done,frames
   assert.equal(await locator(".mapping").count(),0);
   assert.equal(await directory().inputValue(),"");
   await shot("no-art-list",390,844);
+  assert.equal(await locator(".listing .monogram").count(),9);
+  await directory().fill("megapack");await directory().press("Enter");
+  await checkPath("#companies/tesla");
+  await product("Megapack").click();
+  assert.equal(await input("Display name").inputValue(),"Megapack");
   console.log("checked",names.length,"companies and",ids.size,"products plus local manufacturer");
 };

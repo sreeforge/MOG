@@ -96,8 +96,10 @@ apply this replay model to physical commands.
 
 Read `connectors.catalogue` from `GET directory`, or `catalogue` from
 `python3 -B -S -m hardware.twin readers`. The [registry](../hardware/twin/companies.py)
-supplies stable product IDs, display names, family and role. Clients select
-a single entry by the three fields below.
+supplies stable product IDs, display names, family and role. The optional
+company `category` is for display and filtering. It cannot determine a file
+reader, authorize a connection or change a receipt. Clients select a single
+entry by the three fields below.
 
 ~~~json
 {"revision":"mog.product/v1","company":"tesla","product":"powerwall"}
@@ -276,18 +278,40 @@ graph, replace both archives and license, refresh the lock and pin, regenerate
 the image and release inventory, and rerun browser, failure and restore tests.
 Requalify any modified package. Use **Plan** for constrained clients.
 
-The seven bundled WebP sheets in [companies](../energy/companies/) are
-locally packaged illustrations and identification marks. Names and marks
-identify their respective owners. They imply no endorsement. Do not use
-the artwork to identify a device, infer its dimensions or assess damage.
-It adds less than 1 MiB to the application files. The workspace checks the
-allowlisted images against their SHA-256 values before serving them. Only
-those resources can be requested by the directory. If artwork is missing
-or cannot be decoded, names and file controls remain available. Update the
-[hashes](../hardware/twin/renderer.py), [frame bounds](../energy/twin-brands.js)
-and release index together. The site name, asset list and image contents
-are excluded from directory URLs. Treat browser history, receipts, exported
-records and any local screenshots as sensitive.
+### Company directory
+
+The [directory](../energy/twin-catalog.js) filters the open record in the
+browser. A manufacturer label can match a company page by exact name.
+A provider label can attribute a photo. Neither changes the registry.
+Only public company and product keys belong in browser routes. Searches,
+site names, private inventory labels and photo references stay out of
+directory URLs. Protect browser history, receipts, exports and screenshots.
+
+The eight [local WebP sheets](../energy/companies/) total 918,512 bytes.
+The directory initially requests three sheets. Decoding those three at four
+bytes per pixel takes about 10.3 MiB, or about 30 MiB for all eight, before
+browser, canvas and graphics overhead. This is a size estimate. The browser
+reuses the decoded sheets within a record and releases them on record change
+or sign-out. Names and actions remain usable without image decoding.
+
+Serve only the exact paths in the [allowlist](../hardware/twin/renderer.py).
+The server checks each sheet against its SHA-256 value before serving it.
+Keep the hashes, [frame bounds](../energy/twin-brands.js), modules, styles
+and release index together across upgrades and rollbacks. Retire the old
+`twin-wordmarks.webp` route with the old client. Refresh open workspaces
+after saving their records. No database migration is required.
+
+**Artwork credits.** The Tesla, GE Vernova, Siemens Energy, Schneider
+Electric and Vertiv tiles use monochrome adaptations of the Wikimedia
+Commons files `Tesla_T_symbol.svg`, `GE_Vernova_logo.svg` (monogram),
+`Siemens_Energy_logo_white.svg`, `Schneider_Electric_2007.svg` and
+`Vertiv_logo.svg` (stacked). The other tiles use illustrative marks.
+Names and marks belong to their respective owners. Their use identifies
+catalog entries and implies no endorsement or certification. Product and
+landscape illustrations cannot identify a device, establish dimensions or
+serve as inspection evidence.
+
+### Verification
 
 Use the [browser prerequisites](energy-operations.md#credits-and-tests).
 After configuring an existing Chromium-family browser, Playwright and Python,

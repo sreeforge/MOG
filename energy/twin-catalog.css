@@ -1,0 +1,173 @@
+/* Local product discovery. The same named controls and marks work without image decoding. */
+#settings.browsing {padding-bottom:0; row-gap:0}
+.browsing .settings-title .search {width:30.5%; min-width:20em; min-height:44px; margin-left:auto}
+.catalog {grid-column:1/-1; min-width:0; padding:clamp(14px,2.4vh,28px) 0 1.4rem;
+  overflow:auto; scrollbar-width:thin; scrollbar-color:#3f5c71 transparent; container-type:inline-size}
+.catalog .connector-list {display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0 clamp(20px,2.1cqw,48px); overflow:visible; min-width:0}
+.catalog-header,.catalog-controls,.category {display:flex; align-items:center}
+.catalog-header {justify-content:space-between; gap:1em; padding-bottom:.7em}
+.catalog-header h2 {font-size:clamp(1.68em,2.54cqw,2.18em); font-weight:780; letter-spacing:-.016em}
+.catalog-controls {gap:1.45em; font-weight:615}
+.category {position:relative; color:var(--aqua); cursor:pointer; min-height:44px; gap:.48em}
+.category .icon {width:1.22em; height:1.22em}
+.category select {position:absolute; inset:0; opacity:0; height:100%; cursor:pointer}
+.category:hover span,.site-filter:hover {text-decoration:underline}
+.category:focus-within {outline:2px solid var(--aqua); outline-offset:1px; border-radius:5px}
+.site-filter {min-height:44px; position:relative; gap:.5em; padding-inline:.75em}
+.site-filter:before {content:""; height:1.75em; position:absolute; left:-.75em; border-left:1px solid var(--edge)}
+.site-filter[aria-pressed=true] {color:var(--aqua); border-radius:.63em; background:var(--chosen);
+  box-shadow:inset 0 0 0 1px currentColor}
+.site-filter[aria-pressed=true] .icon {stroke-width:2.4}
+.catalog-empty {grid-column:1/-1; border-top:1px solid var(--edge); padding-block:1em;
+  display:flex; flex-wrap:wrap; align-items:center; gap:.35em 1em}
+.catalog-empty button {min-height:44px}
+.library .catalog-empty p {margin:0}
+.listing {min-width:0; width:100%; justify-content:flex-start; padding:.8em .61em;
+  gap:clamp(.75em,1.45cqw,1.38em)}
+.listing:nth-child(n+4) {border-top:1px solid var(--edge)}
+.listing:hover {background:#0e1c29; border-radius:.8em}
+.listing .row-label {overflow-wrap:anywhere}
+.listing .row-label strong {font-size:clamp(1.1rem,1.66cqw,1.4rem); letter-spacing:-.015em; font-weight:730; line-height:1.18}
+.listing .row-label small {margin-top:.3em; font-size:clamp(.96rem,1.34cqw,1.1rem)}
+.view-action,.product-row .action {color:var(--aqua); font-weight:670; background:#033337;
+  box-shadow:inset 0 0 0 1px #084b50; border-radius:.63em}
+.view-action {font-size:.93em; line-height:1; padding:.56em 1.06em}
+.listing:is(:focus-visible,:hover) .view-action,.product-row:is(:focus-visible,:hover) .action {
+  color:#06151c; background:var(--aqua); text-decoration:none}
+.highlights {margin-bottom:1.48em}
+.features {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.55cqw}
+.feature {position:relative; isolation:isolate; overflow:hidden; justify-content:flex-start;
+  aspect-ratio:2.3; width:100%; min-height:max-content; border:1px solid #576d82; border-radius:1.12em;
+  background:#0b2034; font-size:clamp(.79rem,1.315cqw,1.35rem); color:white}
+.feature:focus-visible {outline-offset:-4px; outline-color:white}
+.feature .scene,.feature:after {position:absolute; inset:0; z-index:-1; pointer-events:none}
+.feature .scene canvas {object-fit:cover}
+.feature:after {content:""; background:linear-gradient(90deg,#040b15a3 0%,#050d1969 31%,transparent 56%)}
+.feature:last-child .scene {background:#2e1e23}
+.feature-copy {padding:1em 2em; color:white; display:flex; flex-direction:column; align-items:flex-start;
+  text-shadow:0 1px 5px #020a1699}
+.feature-brand {display:flex; align-items:center; gap:.52em; font-weight:680; font-size:1.3em}
+.feature-copy strong {font-size:2.41em; font-weight:810; letter-spacing:-.018em; line-height:1.1; margin:.16em 0}
+.feature:last-child strong {font-size:2.74em; margin:.1em 0}
+.feature-description {color:#e0eaf5; font-size:1.11em}
+.feature-action {display:flex; align-items:center; justify-content:center; gap:.75em; font-weight:650;
+  letter-spacing:-.02em; color:#07111d; background:linear-gradient(#fff,#e0e9f3); text-shadow:none;
+  border-radius:.63em; margin-top:1.32em; min-height:2.28em; padding:.38em 1.14em; font-size:.96em}
+.feature-action .icon {width:1.25em; height:1.25em}
+.feature:is(:hover,:focus-visible) .feature-action {background:var(--aqua)}
+.feature-steps {display:none}
+
+/* Only allowlisted company keys get a brand color. Site-provided names remain text. */
+.company-mark.brand-tile {width:var(--tile-size,6.4rem); height:var(--tile-size,6.4rem);
+  flex:none; border-radius:23%; overflow:hidden; padding:0; justify-content:center; container-type:inline-size;
+  border:0; color:var(--logo-ink,white); background-color:var(--shade,#283e51);
+  background-image:linear-gradient(160deg,#ffffff1e,transparent 43%,#0003),
+    linear-gradient(155deg,var(--lit,#4a657c),var(--shade,#283e51) 85%);
+  box-shadow:inset 0 1px 2px #ffffff55,inset 0 -1px 2px #0003,0 3px 9px #01050938}
+.brand-tile .monogram {font-size:33cqw; font-style:normal; letter-spacing:-.04em}
+.brand-tile.brand-stark-industries {--lit:#333e4a; --shade:#17191e;
+  background-image:linear-gradient(118deg,#fff1 4%,#fff2 27%,transparent 64%),
+    repeating-linear-gradient(#fff0 0,#fff0 2px,#fff1 3px),linear-gradient(168deg,#343d49,#111419 76%)}
+.brand-tile.brand-stark-industries canvas {width:86%}
+.brand-tile.brand-tesla {--lit:#ef2031; --shade:#cc0d15}
+.brand-tile.brand-boom-supersonic {--lit:#173d72; --shade:#0e2345}
+.brand-tile.brand-ge-vernova {--lit:#006c58; --shade:#02443e}
+.brand-tile.brand-siemens-energy {--lit:#712bcd; --shade:#51199e}
+.brand-tile.brand-schneider-electric {--lit:#00b745; --shade:#00832d}
+.brand-tile.brand-vertiv {--lit:white; --shade:white; --logo-ink:#111; background-image:linear-gradient(160deg,#fff,#f5f6f8)}
+.brand-tile.brand-skydio {--lit:#075cff; --shade:#0039f1}
+.brand-tile.brand-dronedeploy {--lit:#386afa; --shade:#3340d3}
+.feature-brand .company-mark {--tile-size:2.06em}
+.listing .company-mark {--tile-size:clamp(4.25rem,min(7cqw,10.6vh),7rem)}
+
+@media (min-width:821px) {
+  .browsing .catalog {grid-row:2}
+}
+@media (max-height:850px) and (min-width:821px) {
+  .catalog {padding-top:.9rem}
+  .highlights {margin-bottom:.9em}
+  .catalog-header {padding-bottom:.32em}
+  .listing {padding-block:.62em}
+  .listing .company-mark {--tile-size:clamp(3.6rem,min(6.6cqw,10.4vh),6rem)}
+}
+@media (max-width:1130px) {
+  .catalog .connector-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .listing:nth-child(n+3) {border-top:1px solid var(--edge)}
+  .listing .row-label strong {font-size:1.14rem}
+  .listing .company-mark {--tile-size:4.32rem}
+  .feature {font-size:clamp(.85rem,1.44cqw,1.1rem)}
+  .feature-copy {padding:1.2em}
+  .feature-brand {font-size:1.11em}
+  .feature-copy strong,.feature:last-child strong {font-size:2.08em}
+  .feature-action {margin-top:.96em; font-size:1em}
+  .catalog-header h2 {font-size:1.6rem}
+}
+@media (min-width:821px) and (max-width:990px) {
+  .browsing .settings-title {gap:.75em}
+  .browsing .settings-tabs {gap:1.2em}
+  .browsing .settings-title h1 {font-size:1.64rem}
+  .feature .scene canvas {object-position:73% center}
+  .feature:after {background:linear-gradient(90deg,#040b15cc 0%,#050d197a 39%,transparent 69%)}
+  .listing {gap:.7em; padding-inline:.3em}
+  .listing .company-mark {--tile-size:3.8rem}
+}
+@media (max-width:820px), (max-height:469px) {
+  .browsing .settings-title {flex-wrap:wrap; padding-block:2px 0; row-gap:.3em; border-bottom:0}
+  .browsing .settings-title .search {min-width:0; width:100%; flex-basis:100%; margin:0}
+  .catalog {overflow:visible; padding-top:.9em}
+  .catalog-controls {gap:1.35em}
+  .catalog-header {gap:.1em; flex-wrap:wrap; padding-bottom:.3rem}
+  .highlights {margin-bottom:.84rem}
+  .features {gap:.9em}
+}
+@media (max-width:720px) {
+  .catalog .connector-list {grid-template-columns:minmax(0,1fr)}
+  .listing+.listing {border-top:1px solid var(--edge)}
+  .listing {padding:.34em .34em; gap:1em; width:100%}
+  .listing .row-label strong {font-size:1.17em}
+  .listing .row-label small {margin-top:.17em; font-size:1.01em}
+  .listing .company-mark {--tile-size:clamp(3.66rem,13cqw,4.8rem)}
+  .listing .view-action {font-size:.93rem; padding:.52em .94em}
+  .highlights {margin:0}
+  .features {display:flex; flex-wrap:nowrap; gap:.56em; overflow-x:auto; scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain; scrollbar-width:none; position:relative; padding-right:3.5%}
+  .feature {flex:none; scroll-snap-align:start; font-size:clamp(.81rem,3.27cqw,1.1rem);
+    min-height:11.5em; aspect-ratio:2.33; border-radius:1em}
+  .feature-copy {padding:.95em 1.5em}
+  .feature-brand {font-size:1.16em}
+  .feature-copy strong,.feature:last-child strong {font-size:1.99em; margin:.19em 0 .1em}
+  .feature-description {font-size:1.06em}
+  .feature-action {margin-top:.89em; min-height:2.18em; padding:.32em 1em}
+  .feature-steps {display:flex; justify-content:center; margin:0 auto}
+  .feature-steps button {width:30px; height:30px}
+  .feature-steps button:before {content:""; width:8px; height:8px; border-radius:50%; background:#658197}
+  .feature-steps [aria-pressed=true]:before {background:var(--aqua)}
+  .feature-steps button:hover:before {outline:1px solid var(--fg); outline-offset:2px}
+  .catalog-header {flex-direction:column; align-items:flex-start}
+  .catalog-header h2 {font-size:1.5rem}
+  .catalog-controls {align-self:stretch; justify-content:center; gap:2em}
+  .site-filter {padding:0 .46em}
+  .site-filter:before {left:-1em; height:1.34em}
+}
+@media (max-width:390px) {
+  .feature-copy {padding-inline:1em}
+  .feature:after {background:linear-gradient(90deg,#040b15dc,#040b1559 47%,transparent 69%)}
+  .feature-copy strong,.feature:last-child strong {font-size:1.91em}
+  .catalog-controls {gap:1.35em; font-size:.94rem}
+  .site-filter:before {left:-.67em}
+  .site-filter,.category {gap:.35em}
+  .listing {gap:.7em; padding-inline:.1em}
+  .listing .view-action {padding:.5em .76em}
+  .listing .row-label strong {font-size:1.06em}
+  .listing .row-label small {font-size:.92em}
+  .listing .company-mark {--tile-size:3.26rem}
+}
+@media (forced-colors:active) {
+  .company-mark.brand-tile {forced-color-adjust:none}
+  .listing .view-action,.product-row .action,.feature {border:1px solid ButtonText}
+  .feature .scene {display:none}
+  .feature-steps button:before {border:1px solid ButtonText}
+  .feature-steps [aria-pressed=true]:before {border:5px solid Highlight}
+  .site-filter[aria-pressed=true] {outline:2px solid Highlight}
+}

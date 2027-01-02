@@ -1,6 +1,6 @@
 // Directory navigation is local. Only the built-in listings can create a mapping.
 import {icon} from "./twin-icons.js";
-import {el,text,p,group,line,button,item,field,select,cta,title,fillSelect,assetIcon} from "./twin-ui.js";
+import {el,text,p,group,line,button,item,field,select,cta,title,assetIcon} from "./twin-ui.js";
 import {inspection} from "./twin-evidence.js";
 
 const subjectIcon=product=>product.id==="arc-reactor"?"reactor":!product.family?"camera":
@@ -17,7 +17,7 @@ export function companies(u) {
     if(!a.manufacturer) continue;
     let org=manufacturers.get(a.manufacturer);
     if(!org) {
-      org={name:a.manufacturer,focus:"Site inventory",description:"Equipment at "+u.doc.name,products:[],assets:[]};
+      org={name:a.manufacturer,category:"Site inventory",focus:"Site inventory",description:"Equipment at "+u.doc.name,products:[],assets:[]};
       manufacturers.set(org.name,org);
       rows.push(org);
     }
@@ -29,34 +29,32 @@ export function companies(u) {
   return {rows,manufacturers};
 }
 
-export function directoryRows(list,orgs,selected,query,art,open) {
-  const q=query.trim().toLowerCase();
-  list.replaceChildren();
-  for (const org of orgs) {
-    const terms=[org.name,org.focus,org.description,...org.products.flatMap(p=>[p.name,p.description]),
-      ...org.assets.flatMap(a=>[a.name,a.id,a.product])];
-    if(!terms.some(s=>s?.toLowerCase().includes(q))) continue;
-    const row=item(org.name,org.focus,()=>open(org),null,"company-row");
-    row.prepend(art.mark(org,true));
-    row.querySelector("strong").dir="auto";
-    list.append(fillSelect(row,org===selected));
-  }
-  if (!list.children.length) list.append(p("No matches. Try a company or product name."));
+function accessSummary(org,separate) {
+  const photos=org.role==="provider";
+  const summary=el("dl","access-summary");
+  const facts=[
+    ["Input",!org.id?"Site record":photos?"JPEG or PNG":"JSON file"],
+    ["Inventory",!org.id?"Read only":photos?"Photo review":separate?"Separate":"Review required"],
+    ["Device access","None"],
+  ];
+  for (const [key,value] of facts) summary.append(el("div","",el("dt","",key),el("dd","",value)));
+  return summary;
 }
 
-export function companyPage(u,org,art,openProduct) {
+export function companyPage(u,org,art,openProduct,separate) {
   const titleNode=el("h2","",org.name);
   titleNode.dir="auto";
   const intro=el("div","company-intro",art.mark(org),titleNode,p(org.description));
   const hero=el("div","company-hero",intro,
     org.products.length?art.portrait(org.products[0]):null);
-  const body=el("div","company-page",hero);
+  const body=el("div","company-page",hero,accessSummary(org,separate));
   if (org.products.length) {
     const list=el("section","product-list",el("h3","","Products"));
     for (const row of org.products) {
       const action=org.role==="provider"?"Review photos":"Map file";
       const product=button(el("span","row-label",el("strong","",row.name),el("small","",row.description)),
-        ()=>openProduct(row),"product-row",subjectIcon(row));
+        ()=>openProduct(row),"product-row");
+      product.prepend(art.thumbnail(row,icon(subjectIcon(row))));
       product.append(el("span","action",action,icon("arrow")));
       list.append(product);
     }

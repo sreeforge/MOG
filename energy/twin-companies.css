@@ -8,40 +8,50 @@
   font-size:1.06rem; font-weight:480}
 .settings-tabs [aria-pressed=true] {border-bottom-color:currentColor; color:var(--aqua); font-weight:700}
 #settings :is(.connector-list,.binding) :is(button,h2):focus-visible {outline-offset:-3px}
-.connector-list.companies .item {padding:.5em .65em .5em 0; min-height:clamp(3.84em,7.53vh,4.5em);
+.library:has(.catalog-back:not([hidden])) {padding-top:0}
+.catalog-back {min-height:44px; margin:0 0 .3em; align-self:flex-start; gap:.35em; font-weight:640}
+.catalog-back .icon {width:1.27em}
+.connector-list.companies .item {padding:.32em .8em; min-height:clamp(3.6em,7.5vh,4.5em);
   gap:clamp(8px,1.36vw,1.36em)}
-.company-row .row-label strong {font-size:1.04em; letter-spacing:-.017em}
-.company-row .row-label small {font-size:.9em; margin-top:.18em}
+.library .company-row .brand-tile {--tile-size:clamp(2.5rem,6.1vh,3.32rem)}
+.company-row .row-label strong {font-size:1.09em; letter-spacing:-.017em}
+.company-row .row-label small {font-size:.96em; margin-top:.18em}
 .company-mark,.company-portrait {display:flex; align-items:center; min-width:0; user-select:none; pointer-events:none}
 .company-mark {color:white; justify-content:flex-start; font-weight:840; line-height:1; font-style:italic}
-.company-row .company-mark {flex:0 0 37%; border-right:1px solid #547389; padding:0 4%; height:2.32em;
-  justify-content:center; font-size:1em}
 .monogram {font-size:1.5em; letter-spacing:-.045em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .print {display:block; width:100%; height:100%; object-fit:contain}
 .company-hero,.product-hero {display:grid; grid-template-columns:minmax(0,43%) minmax(0,1fr);
   align-items:center; position:relative; overflow-wrap:anywhere}
-.company-hero {min-height:clamp(15rem,37.8vh,26rem); padding-bottom:1.18rem}
+.company-hero {min-height:clamp(15rem,36.9vh,26rem); padding-bottom:1.18rem}
 .company-hero:not(:has(.company-portrait)) {grid-template-columns:1fr; min-height:13rem}
 .company-intro .company-mark {width:min(100%,19.4rem); height:5.4rem; margin-bottom:2.17rem}
-.company-intro .monogram {font-size:3.65rem; color:var(--aqua)}
+.company-intro .company-mark:not(.brand-tile) .monogram {font-size:3.65rem; color:var(--aqua)}
+.company-intro .brand-tile {margin-bottom:1.15rem}
 .company-intro .print,.product-heading .print {object-position:left}
 .company-intro h2,.product-heading h2 {font-size:2.16rem; font-weight:750; letter-spacing:-.021em}
 .company-intro p {font-size:1.28rem; margin-top:.32em; text-wrap:balance}
 .company-portrait {height:clamp(13rem,34vh,24rem); position:relative; isolation:isolate}
 .company-portrait:before,.arc-art:before {content:""; position:absolute; inset:-5% 0; z-index:-1;
   background:radial-gradient(ellipse at 50% 53%,#00baba62 0,#009ca63d 44%,transparent 69%)}
+.access-summary {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center;
+  padding:1.04em 0; border-top:1px solid #557082; overflow-wrap:anywhere}
+.access-summary div {padding:0 .38em}
+.access-summary div+div {border-left:1px solid var(--edge)}
+.access-summary dt {color:var(--muted)}
+.access-summary dd {margin-top:.24em; font-weight:720; font-size:1.23em; letter-spacing:-.015em}
 .product-list,.company-inventory,.capture-page {border-top:1px solid #557082; padding-top:1.2rem}
 .company-page h3,.capture-page h3 {font-size:1.58rem; font-weight:740}
 .product-row {display:flex; width:100%; min-height:5.47em; gap:1.65em; padding:.8em 0 .8em 1.23em;
   border-bottom:1px solid var(--edge); font-size:1.04em}
 .product-row:last-child {border-bottom:none}
-.product-row>.icon {width:2.94em; height:2.94em}
-.product-row .row-label {border-left:1px solid #547389; padding-left:1.6em; line-height:1.25}
+.product-row .thumbnail {width:4.12em; height:3.8em; flex:none; display:grid; grid-template:100% / 100%; place-items:center; overflow:hidden}
+.thumbnail .print {min-width:0; min-height:0}
+.thumbnail .icon {width:80%; height:80%}
+.product-row .row-label {border-left:1px solid #547389; padding-left:1.6em; line-height:1.25; overflow-wrap:anywhere}
 .product-row strong {font-size:1.1em; letter-spacing:-.015em}
 .product-row small {font-size:.93em; margin-top:.17em}
 .product-row .action,.current-site {display:inline-flex; align-items:center; gap:.6em}
-.product-row .action {color:var(--aqua); font-weight:660}
-.product-row:hover .action {text-decoration:underline}
+.product-row .action {padding:.54em .9em; gap:.4em; flex:none}
 .product-row:hover {background:#081922}
 .company-inventory {overflow-wrap:anywhere; padding-top:1.42rem}
 .company-inventory .muted {margin-top:1.1em; font-size:1.05rem}
@@ -52,6 +62,7 @@
 .product-hero {grid-template-columns:minmax(0,51%) minmax(0,1fr); padding-bottom:.87rem; min-height:11.6rem}
 .product-heading {align-self:start}
 .product-heading .company-mark {width:min(100%,13.8em); height:2.38rem; margin:.38rem 0 .87rem}
+.product-heading .brand-tile {--tile-size:3.44rem; margin-top:.21rem}
 .product-back {font-size:1.09rem; gap:.25em; min-height:44px; margin-top:-.45em}
 .product-back .icon,.mobile-return .icon {width:1em; height:1em}
 .attribution {display:flex; align-items:baseline; gap:.24em 1em; flex-wrap:wrap; margin-top:.52em;
@@ -84,21 +95,28 @@
   .branded .validate .primary {width:38%}
 }
 @media (min-width:821px) and (max-width:1240px) {
-  .connector-list.companies .item {padding-right:.22em; gap:.65em}
-  .company-row .company-mark {flex-basis:32%; padding:0 3%}
+  .connector-list.companies .item {padding-inline:.48em; gap:.65em}
   .company-row .row-label strong {font-size:1em}
   .company-intro h2,.product-heading h2 {font-size:1.81em}
   .company-intro .company-mark {height:4.2rem; margin-bottom:1.6rem}
   .company-intro p {font-size:1.07em}
   .product-row {padding-inline:.2em; gap:.72em}
   .product-row .row-label {padding-left:.75em}
-  .product-row>.icon {width:2.4em; height:2.4em}
+  .product-row .thumbnail {width:2.78em; height:2.78em}
+  .product-row .action {padding:.48em .65em}
+  .access-summary {font-size:.91em}
+  .library .company-row .brand-tile {--tile-size:2.86rem}
 }
 @media (min-width:1071px) and (max-height:850px) {
   #settings {row-gap:11px; padding-bottom:1.5vh}
   .settings-title {padding:6px 0}
-  .connector-list.companies .item {min-height:3.55em; padding-block:.35em}
+  .connector-list.companies .item {min-height:3.55em; padding-block:.25em}
   .company-hero {min-height:34vh}
+  .catalog-back {min-height:37px}
+  .access-summary {font-size:.9em; padding:.8em 0}
+  .product-row .thumbnail {width:3.28em; height:3.1em}
+  .company-intro .brand-tile {--tile-size:5.39rem}
+  .product-heading .brand-tile {--tile-size:2.8rem}
   .company-hero .company-portrait {height:31vh}
   .product-list,.company-inventory {padding-top:.87rem}
   .product-row,.product-list:has(.product-row:nth-of-type(3)) .product-row {min-height:4.4em; padding-block:.44em}
@@ -117,8 +135,9 @@
   .settings-title h1 {gap:.55em}
   .settings-tabs button {min-height:44px; font-size:1rem; padding-inline:.1em; border-bottom-width:3px}
   .connector-list.companies .item {gap:1em; min-height:4.83em}
-  .company-row .company-mark {flex-basis:34%}
   .company-row .row-label small {font-size:.94em}
+  .access-summary {font-size:.9rem; padding:.9rem 0}
+  .access-summary dd {font-size:1.1em}
   .mobile-return {display:flex; align-items:center; justify-content:space-between; gap:.5em}
   .mobile-return .link {min-height:44px; gap:.22em}
   .mobile-return .muted {font-size:.91em}
@@ -131,7 +150,7 @@
   .company-inventory {padding-top:1em}
   .product-row {min-height:5em; padding-left:0; gap:.68em}
   .product-row .row-label {padding-left:.7em}
-  .product-row>.icon {width:2.2em; height:2.2em}
+  .product-row .thumbnail {width:2.2em; height:2.2em}
   .product-row strong {font-size:1rem}
   .product-row .action {font-size:.92em; gap:.3em}
   .product-back {display:none}
@@ -143,13 +162,18 @@
   .company-hero {grid-template-columns:1fr; padding-top:.35rem}
   .company-hero .company-portrait {grid-row:1; height:clamp(10rem,49vw,15.4rem); margin-bottom:1.25em}
   .company-intro .company-mark {max-width:13rem; height:2.65rem; margin-bottom:.9rem}
-  .company-intro .monogram {font-size:2.6em}
+  .company-intro .company-mark:not(.brand-tile) .monogram {font-size:2.6em}
+  .company-intro:has(.brand-tile) {display:grid; grid-template-columns:auto 1fr; gap:.2rem 1rem}
+  .company-intro .brand-tile {--tile-size:4.72rem; grid-row:1/3; margin-bottom:0; align-self:center}
+  .company-intro:has(.brand-tile) h2 {font-size:1.55rem}
+  .company-intro:has(.brand-tile) p {margin:0; font-size:1rem}
+  .product-heading .brand-tile {--tile-size:3.2rem}
   .product-hero {display:block}
   .product-heading .company-mark {width:48%}
   .product-heading h2 {width:55%; font-size:1.63em}
   .product-hero>.company-portrait,.arc-art {position:absolute; top:0; right:0; width:43%; height:6.2rem}
   .attribution {margin:1.45rem 0 0}
-  .product-row .action {font-size:.88em}
+  .product-row .action {font-size:.88em; padding:.6em .65em}
   .branded .mapping {padding-top:1.1em}
 }
 @media (max-width:370px) {
@@ -159,10 +183,12 @@
   .settings-title h1:after {display:none}
   .settings-tabs {gap:.7em}
   .settings-tabs button {font-size:.92rem}
-  .company-row .company-mark {flex-basis:29%; padding-inline:2.5%}
   .connector-list.companies .item {padding-right:.2em; gap:.64em}
+  .access-summary {font-size:.84rem}
   .product-row {gap:.52em}
-  .product-row>.icon {width:1.86em; height:1.86em}
+  .product-row .action {padding:.52em}
+  .product-row .action .icon {display:none}
+  .product-row .thumbnail {width:1.86em; height:1.86em}
   .product-row .row-label {padding-left:.52em}
 }
 @media (forced-colors:active) {

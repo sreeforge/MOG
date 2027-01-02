@@ -59,6 +59,24 @@ class CompanyCatalogue(unittest.TestCase):
         catalogue["companies"][0]["products"][0]["name"] = "Changed"
         self.assertEqual(companies.directory()["companies"][0]["products"][0]["name"], "Arc Reactor")
 
+    def test_directory_categories_are_discovery_metadata_only(self):
+        directory = connectors.directory()["catalogue"]
+        members = {}
+        for org in directory["companies"]:
+            members.setdefault(org["category"], []).append(org["id"])
+        self.assertEqual(members, {
+            "Energy": ["stark-industries", "tesla", "boom-supersonic"],
+            "Grid equipment": ["ge-vernova", "siemens-energy", "schneider-electric"],
+            "Facilities": ["vertiv"], "Inspection": ["skydio", "dronedeploy"],
+        })
+        data = mapping(choice())
+        receipt = connectors.bind(data, ACTOR)["receipt"]
+        self.assertNotIn("category", receipt["listing"])
+        with self.assertRaisesRegex(ValueError, "product-fields"):
+            connectors.bind(dict(data, listing=dict(choice(), category="Energy")), ACTOR)
+        directory["companies"][0]["category"] = "Changed"
+        self.assertEqual(companies.directory()["companies"][0]["category"], "Energy")
+
     def test_equipment_labels_do_not_change_any_file_decoder(self):
         expected = vectors()
         for company, org in companies.COMPANIES.items():
@@ -161,6 +179,33 @@ class CompanyAPI(unittest.TestCase):
     hit = base.Workspace.hit
     login = base.Workspace.login
     sql = base.Workspace.sql
+
+    def test_catalogue_graphics_and_modules_are_bounded_release_files(self):
+        for kind, mime in (("js", "text/javascript"), ("css", "text/css")):
+            path = "twin-catalog." + kind
+            self.assertIn("energy/" + path, inventory.FILES)
+            _, data, headers = self.hit("/" + path)
+            self.assertEqual(headers["Content-Type"].split(";", 1)[0], mime)
+            self.assertNotIn(b"https://", data)
+        for key, size in (("marks", (1344, 672)), ("features", (1345, 1169))):
+            path = "/twin-" + key + ".webp"
+            _, data, _ = self.hit(path)
+            self.assertEqual(sha(data), renderer.ART[key])
+            # VP8L packs dimensions into two 14-bit fields. VP8 stores two 16-bit values.
+            if data[12:16] == b"VP8L":
+                self.assertEqual(data[20], 0x2f)
+                bits = int.from_bytes(data[21:25], "little")
+                actual = ((bits & 16383)+1, ((bits >> 14) & 16383)+1)
+            else:
+                self.assertEqual(data[12:16], b"VP8 ")
+                self.assertEqual(data[23:26], bytes.fromhex("9d012a"))
+                actual = (int.from_bytes(data[26:28], "little"), int.from_bytes(data[28:30], "little"))
+            self.assertEqual(actual, size)
+            self.hit(path, {}, 405)
+            with patch.object(renderer, "_read", return_value=data[:-1]):
+                self.assertEqual(self.hit(path, expected=503)[1], b"")
+        for path in ("/twin-wordmarks.webp", "/twin-marks.svg", "/twin-tesla.webp"):
+            self.hit(path, expected=404)
 
     def test_known_art_only_same_origin_and_release_coverage(self):
         self.assertIn("hardware/twin/companies.py", inventory.FILES)

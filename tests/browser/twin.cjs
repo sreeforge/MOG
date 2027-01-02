@@ -401,6 +401,13 @@ async function exercise(mk) {
       await click("Index local photo");await still(jpg,"image/jpeg");
       await locator("canvas.still").waitFor();await click("Close");
       await click("DroneDeploy Aerial");
+      await click("All companies");
+      await click("At this site");
+      await input("Search companies or products").fill("Report-01");
+      assert.deepEqual(await locator(".listing strong").allTextContents(),["DroneDeploy"]);
+      assert.equal(await locator(".listing small").textContent(),"1 photo");
+      assert.equal(new URL(page.url()).hash,"#companies");
+      await provider();
       await locator(".company-inventory .item").filter({hasText:"Report-01"}).click();
       await exact("Assessment requested");
       await click("Settings");await provider();
