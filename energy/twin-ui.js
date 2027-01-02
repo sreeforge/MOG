@@ -95,13 +95,17 @@ export function fillSelect(node, on) {
   return node;
 }
 export function assetIcon(kind) {
-  if (kind === "drone") return "drone";
+  if (["drone","dock","switchgear","breaker"].includes(kind)) return kind;
+  if (kind === "gas-turbine") return "turbine";
+  if (kind === "coolant-distribution-unit") return "cooling";
+  if (kind.includes("transformer")) return "transformer";
+  if (kind.endsWith("-battery")) return "battery";
   if (kind === "tower") return "tower";
   if (kind.includes("solar")) return "sun";
   if (kind.includes("service") || kind==="server") return kind.includes("truck")?"truck":"server";
   if (/(robot|vehicle|quadruped)/.test(kind)) return "truck";
   if (/(sensor|relay|meter|imager)/.test(kind)) return "waves";
-  if (/(battery|transformer|generator|supply|ups)/.test(kind)) return "power";
+  if (/(battery|generator|supply|ups)/.test(kind)) return "power";
   return "cube";
 }
 export function item(name, copy, action, glyph="assets", cls="") {

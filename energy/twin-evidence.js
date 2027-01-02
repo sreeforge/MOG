@@ -122,9 +122,9 @@ async function preview(file,limits,prior) {
   } finally {bitmap.close();}
 }
 
-function inspection(u,prior) {
+export function inspection(u,prior,product=null,subject=null) {
   const limits=u.directory;
-  const asset=prior?.asset || u.selected;
+  const asset=prior?.asset || subject || u.selected;
   const saved=prior && prior.state!=="review-required";
   const [pick,chooser]=fileEntry("Inspection still","image/png,image/jpeg");
   const photo=group(),summary=p("PNG or JPEG · Up to 6 MiB and 12 megapixels. Review only trusted files.");
@@ -139,6 +139,7 @@ function inspection(u,prior) {
   const [approval,ok]=checkbox(prior?"I reviewed this local image and authorize this note.":"I am authorized to index this image for this asset.");
   ok.required=true;
   const form=el("form","group",p(u.asset(asset).name+" · "+asset+" · Observed export"),
+    (product || prior?.product) ? p("Capture source · "+(product?.name || prior.product)) : null,
     note("The image stays in this browser. This workspace receives a fingerprint and review details. Keep the original separately."),
     prior?facts([["Reference",prior.reference],["Capture",date(prior.captured_at)]]):p("File reference time · "+date(u.doc.now)),
     pick,summary,photo);
@@ -187,6 +188,7 @@ function inspection(u,prior) {
     if(prior) u.act({kind:"assess-image",job:prior.id,confirmed:true,evidence:prior.evidence,
       sha256:ready.sha256,decision:decision.value,...(marker?{marker}:{})});
     else u.act({kind:"index-image",asset,confirmed:true,...ready,reference:ref.value,
+      ...(product?{capture:product.listing}:{}),
       captured_at:capture.valueAsNumber,uncertainty_ms:uncertainty.valueAsNumber});
   };
   u.dialog(saved?"Review visual cue":prior?"Assess inspection":"Local inspection photo",form);
@@ -199,7 +201,9 @@ export function evidence(u,a) {
     box.append(button("Index local photo",()=>inspection(u),"secondary","folder"));
   else box.append(note("This record has reached its inspection index limit.",true));
   for(const entry of records) {
-    const item=group(line(text(entry.reference),text(title(entry.state))),p(date(entry.captured_at)+" · ±"+entry.uncertainty_ms+" ms"),
+    const item=group(line(text(entry.reference),text(title(entry.state))),
+      entry.capture?button(entry.product,()=>u.provider(entry.capture),"link maker-link","camera","next"):null,
+      p(date(entry.captured_at)+" · ±"+entry.uncertainty_ms+" ms"),
       el("code","",entry.sha256));
     if(entry.state==="review-required")
       item.append(cta("Assess local image",()=>inspection(u,entry)));

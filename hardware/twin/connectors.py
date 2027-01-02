@@ -5,7 +5,7 @@ from lfe.catalog import ROOT, decode, encode, require, sha
 from .. import catalog, examples
 from ..site import CODECS
 from ..values import REVISION as HARDWARE, choice, code, digest, fields, flag, hash_value, instant, integer, items, label
-from . import RECORD, model
+from . import RECORD, companies, model
 from .examples import NOW
 
 REVISION = "mog.reader-file/v1"
@@ -39,6 +39,7 @@ def directory():
                                       quality="good", raw=unit["raw"])])
         entries.append(dict(id=name, category=groups[name], sample=template, **reader.describe()))
     return dict(revision=REVISION, readers=entries, families=FAMILIES, max_file_bytes=LIMIT,
+                catalogue=companies.directory(),
                 concept=dict(id=CONCEPT, fictional=True, transport=False, driver=False),
                 operational_authority=False)
 
@@ -46,7 +47,7 @@ def directory():
 def bind(data, actor):
     """One unverified observation source per isolated site. No credentials or discovery."""
     hash_value(actor)
-    fields(data, "option reader id name family reference authorized file", "binding-fields")
+    fields(data, "option reader id name family reference authorized file", "binding-fields", "listing")
     require(flag(data["authorized"]), "file-authorization-required")
     key = code(data["id"], "asset-id")
     name = label(data["name"])
@@ -56,6 +57,15 @@ def bind(data, actor):
     concept = data["option"] == CONCEPT
     require(concept or data["option"] == which, "reader-mismatch")
     require(not concept or family == "unclassified", "concept-family")
+    identity = {}
+    selection = data.get("listing")
+    if "listing" in data or concept:
+        if "listing" not in data:
+            selection = dict(revision=companies.REVISION, company=companies.STARK, product="arc-reactor")
+        manufacturer, product = companies.resolve(selection, "manufacturer")
+        require((selection["company"] == companies.STARK) == concept, "product-scope")
+        require(family == product["family"], "product-family")
+        identity = dict(manufacturer=manufacturer["name"], product=product["name"])
     text = data["file"]
     require(type(text) is str and len(text) <= LIMIT, "reader-file")
     try:
@@ -72,11 +82,12 @@ def bind(data, actor):
     lane = choice(source["lane"], ("observed-export", "simulated"), "reader-source")
     when = instant(source["as_of"])
     uncertainty = integer(source["uncertainty_ms"], 0, 86400000, "clock-uncertainty")
-    doc = examples.empty("Fictional profile review" if concept else "Reader review", "review", lane, when)
+    doc = examples.empty(identity.get("product", "Reader review"), "review", lane, when)
     doc.update(reference=reference, source_sha256=sha(raw), owner="review")
     port = dict(examples.port(which, clock="export"), uncertainty_ms=uncertainty)
     via = "Reader" if key != "Reader" else "Monitor"
     target = examples.asset(key, name, family)
+    target.update(identity)
     adapter = examples.asset(via, "File observation", "external-monitor", "exchange", key, ports=[port])
     for a in (target, adapter):
         a.update(owner="review", stage="unverified", source=reference, commissioned=False)
@@ -89,7 +100,7 @@ def bind(data, actor):
         doc["samples"].append(dict(sample, point="value", op="sample"))
     facility = model.from_hardware(doc)
     if concept:
-        facility["facility"] = "Fictional profile"
+        facility["facility"] = "Separate inventory"
     study = model.Facility(facility)
     reading = study.hardware.signals["value"]
     result = dict(revision="mog.mapping-receipt/v1", option=data["option"], reader=which, asset=key,
@@ -97,6 +108,8 @@ def bind(data, actor):
                   basis=study.head, lane=lane, state=reading["state"], usable_at_file_time=reading["usable"],
                   fictional=concept, operational_authority=False, source_authenticated=False,
                   connected=False, commands=False)
+    if identity:
+        result.update(identity, listing=deepcopy(selection), verified_integration=False)
     return dict(receipt=dict(result, sha256=digest(result)), **study.view())
 
 
@@ -122,7 +135,7 @@ def incorporate(data, actor):
     mapping = bind(data["mapping"], actor)
     receipt = mapping["receipt"]
     require(hash_value(data["expected"]) == receipt["sha256"], "mapping-changed")
-    require(not receipt["fictional"] and base.doc["facility"] != "Fictional profile",
+    require(not receipt["fictional"] and not companies.isolated(base.doc["facility"], site),
             "separate-inventory-required")
     incoming = mapping["record"]["facility"]["site"]
     require(site.lane == incoming["lane"], "different-lanes")
@@ -138,6 +151,8 @@ def incorporate(data, actor):
     else:
         require(previous and previous["kind"] == asset["kind"] and previous["name"] == asset["name"],
                 "asset-mismatch")
+        if "listing" in receipt:
+            require(all(previous.get(k) == asset[k] for k in ("manufacturer", "product")), "identity-mismatch")
 
     doc = deepcopy(base.doc)
     updated = doc["site"]
@@ -165,4 +180,6 @@ def incorporate(data, actor):
                   basis=result.head, site_sha256=result.site.hash, lane=site.lane, state=reading["state"],
                   usable_at_site_time=reading["usable"], source_authenticated=False,
                   connected=False, commands=False, operational_authority=False)
+    if "listing" in receipt:
+        record.update({k: receipt[k] for k in ("listing", "manufacturer", "product", "verified_integration")})
     return dict(receipt=dict(record, sha256=digest(record)), **result.view())

@@ -15,6 +15,30 @@ function assembly(concept) {
     part.rotation.x=Math.PI/2;part.scale.z=scale;part.position.y=y;
     root.add(part);
   }
+  if(concept) {
+    // The emitter is only a visual detail of the Arc Reactor. Static artwork
+    // and WebGL share the same silhouette if a context is unavailable.
+    const light=new T.ShaderMaterial({
+      vertexShader:`varying vec2 coord;
+        void main(){coord=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 coord;
+        void main(){
+          float d=length(coord);
+          vec3 c=mix(vec3(1.),vec3(.24,1.,1.),smoothstep(.32,.92,d));
+          c=mix(c,vec3(.02,.53,.86),smoothstep(.88,1.,d));
+          gl_FragColor=vec4(c,1.);
+        }`
+    });
+    const surface=new T.Mesh(new T.CircleGeometry(1.79,80),light);
+    surface.rotation.x=-Math.PI/2;
+    surface.position.y=1.18;
+    root.add(surface);
+    ring(1.82,.1,1.19,0x01cbe7,.75);
+    ring(1.95,.11,1.26,0x16495b);
+    ring(1.94,.05,1.39,0xa7edf7);
+    ring(1.83,.03,1.35,0x53eeff,.95);
+    p.flare(0,1.56,0,6.2,4.8,0x36cdff);
+  }
   ring(3.56,1.6,-.15,dark,0,.82);
   ring(3.54,1.48,.04,0x354847);
   ring(3.58,.85,1.01,core,.66);
@@ -69,11 +93,12 @@ function assembly(concept) {
 export function coil(mount,concept) {
   mount.classList.remove("illustration");
   const canvas=document.createElement("canvas");
-  mount.replaceChildren(canvas);
+  canvas.setAttribute("aria-hidden","true");
   const device=renderer(canvas);
+  mount.replaceChildren(canvas);
   const scene=new T.Scene(), object=assembly(concept);
   const camera=new T.OrthographicCamera(-6,6,6,-6,1,70);
-  camera.position.set(0,13,19);
+  camera.position.set(0,concept?15:13,19);
   camera.lookAt(0,0,0);
   const sun=new T.DirectionalLight(0xffeee1,2.8);
   sun.position.set(-6,11,4);

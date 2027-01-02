@@ -5,6 +5,7 @@ what a file depicts, device provenance, locations, clocks or operator identity
 in a portable record. No image decoder, path, URL or equipment transport.
 """
 from lfe.catalog import require
+from . import companies
 from ..values import code, digest, fields, hash_value, instant, integer, choice
 
 REVISION = "mog.inspection-note/v1"
@@ -53,6 +54,8 @@ def validate(action):
         instant(action["captured_at"])
         integer(action["uncertainty_ms"], 0, 86_400_000, "clock-uncertainty")
         code(action["reference"], "evidence-reference")
+        if "capture" in action:
+            companies.resolve(action["capture"], "provider")
     else:
         choice(action["decision"], ("refer", "inconclusive"), "image-decision")
 
@@ -74,6 +77,9 @@ def update(site, notes, key, action, actor):
         entry = dict(claim, revision=REVISION, site_sha256=site.hash, id=key, submitted_by=actor,
                      source_verified=False, content_verified_by_server=False, operational_authority=False,
                      dispatched=False, physical_change=False)
+        if "capture" in action:
+            provider, product = companies.resolve(action["capture"], "provider")
+            entry.update(provider=provider["name"], product=product["name"], verified_integration=False)
         notes[key] = dict(entry, evidence=digest(entry), state="review-required")
     else:
         entry = notes.get(action["job"])

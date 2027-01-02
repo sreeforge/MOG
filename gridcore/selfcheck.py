@@ -14,7 +14,7 @@ INDEX_BYTES = 65_536
 def _group(path):
     if path.startswith("energy/vendor/"):
         return "renderer"
-    if path.startswith(("hardware/twin/", "energy/twin", "examples/twin-")):
+    if path.startswith(("hardware/twin/", "energy/twin", "energy/companies/", "examples/twin-")):
         return "facilities"
     if path.startswith(("hardware/", "energy/hardware", "examples/hardware-")):
         return "hardware"

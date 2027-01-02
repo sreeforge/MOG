@@ -1,0 +1,177 @@
+// Part of the offline digital-twin browser suite. Use real workspace records and receipts.
+"use strict";
+const assert=require("node:assert/strict");
+
+module.exports=async function companies({page,click,by,input,locator,done,frames,upload,save,shot,record,base,requests}) {
+  const names=["Stark Industries","Tesla","Boom Supersonic","GE Vernova","Siemens Energy",
+    "Schneider Electric","Vertiv","Skydio","DroneDeploy"];
+  const org=name=>locator(".company-row").filter({hasText:name});
+  const product=name=>locator(".product-row").filter({has:page.getByText(name,{exact:true})});
+  const directory=()=>input("Search companies or products");
+  const selected=()=>locator(".company-row[aria-pressed=true] strong").textContent();
+  const checkPath=async path=>{
+    await page.waitForURL(base+"/twin"+path);
+    assert.equal(new URL(page.url()).hash,path);
+    await frames();
+  };
+  const asset=()=>locator(".company-inventory .item").first();
+  const consent=()=>input("I am authorized to review this file.");
+  const before=await record();
+  await click("Settings");
+  await checkPath("#companies");
+  await locator(".company-row canvas").nth(8).waitFor();
+  await locator(".company-portrait canvas").waitFor();
+  assert.deepEqual(await locator(".company-row strong").allTextContents(),names);
+  assert.equal(await selected(),names[0]);
+  assert.equal(await locator("#scope").textContent(),"Local files only");
+  assert.equal(await locator(".connector-list .company-mark").count(),9);
+  await shot("companies",1584,993);
+  const ids=new Set();
+  for(const name of names) {
+    await org(name).click();
+    await locator(".company-intro .company-mark canvas").waitFor();
+    const fragment="#companies/"+name.toLowerCase().replaceAll(" ","-");
+    await checkPath(fragment);
+    assert.equal(await selected(),name);
+    assert.equal(await locator(".binding h2").textContent(),name);
+    assert.equal(await page.title(),name+" · MOG");
+    const products=await locator(".product-row strong").allTextContents();
+    assert(products.length);
+    for(const title of products) {
+      await product(title).click();
+      await locator(".product-heading .company-mark canvas").waitFor();
+      await locator(".product-hero .company-portrait canvas").waitFor({state:"attached"});
+      const key=new URL(page.url()).hash;
+      assert(key.startsWith(fragment+"/") && !ids.has(key));
+      ids.add(key);
+      assert.equal(await locator(".binding h2").textContent(),title);
+      assert.equal(await locator(".attribution strong").textContent(),name);
+      assert.equal(await page.title(),title+" · MOG");
+      assert(!/demo|fictional|iron man/i.test(await locator("#settings").innerText()));
+      assert.equal(await locator(".binding h2").evaluate(h=>h===document.activeElement),true);
+      if(name==="DroneDeploy") {
+        assert.equal(await locator(".mapping").count(),0);
+        assert.equal(await by("Index local photo").count(),0);
+        assert.equal(await by("Sites and files").count(),1);
+      } else {
+        assert.equal(await input("Display name").inputValue(),title);
+        assert.equal(await input("File reader").inputValue(),"");
+        assert.equal(await input("File reader").locator("option").count(),28);
+        for (const action of ["Use sample","Save template","Validate mapping"])
+          assert(await by(action).isDisabled());
+        assert(await consent().isDisabled() && await input("Local record").isDisabled());
+      }
+      await locator(".product-back").click();await checkPath(fragment);
+    }
+  }
+  assert.equal(ids.size,17);
+  assert.equal(requests.filter(([p])=>p.endsWith(".webp")).length,7);
+  assert.equal(requests.filter(([p])=>p.endsWith("/mapping")).length,0);
+  await directory().fill("no match");
+  assert.equal(await locator(".company-row").count(),0);
+  await directory().fill("PowerWall");
+  assert.equal(await locator(".company-row").count(),1);
+  await directory().press("Tab");await page.keyboard.press("Enter");
+  await checkPath("#companies/tesla");
+  await product("Powerwall").focus();await page.keyboard.press("Enter");
+  await checkPath("#companies/tesla/powerwall");
+  await page.goBack();await checkPath("#companies/tesla");
+  await page.goForward();await checkPath("#companies/tesla/powerwall");
+  await input("File reader").selectOption("register/v1");
+  assert(await consent().isDisabled());
+  await click("Use sample");await consent().check();
+  await input("File reader").selectOption("solar/v1");
+  assert(!await consent().isChecked());
+  assert(await by("Validate mapping").isDisabled());
+  await click("Use sample");await consent().check();
+  await click("Site");
+  assert.deepEqual(await record(),before);
+  await click("Settings");
+  assert(!await consent().isChecked());
+  await consent().check();
+  await click("Validate mapping");await done();
+  const receipt=await save("Save receipt");
+  assert.deepEqual(receipt.listing,{revision:"mog.product/v1",company:"tesla",product:"powerwall"});
+  assert.equal(receipt.verified_integration,false);
+  assert.equal(receipt.connected,false);
+  assert.equal(receipt.reader,"solar/v1");
+  assert(!await consent().isChecked());
+  await click("Review site addition");
+  assert(await by("Add asset").isDisabled());
+  await input("I confirm this file and inventory association.").check();
+  await click("Add asset");await done();
+  await locator("#inspector .maker-link").click();
+  await checkPath("#companies/tesla");
+  assert.match(await asset().innerText(),/Asset-01/);
+  await shot("company-inventory",1366,820);
+  await asset().click();
+  await locator("#site-name").click();
+  const updated=await save("Export analysis");
+  await click("Close");
+  assert.equal(updated.receipt.mapping,receipt.sha256);
+  assert.equal(updated.receipt.manufacturer,"Tesla");
+  const site=updated.record.facility.site;
+  const subject=site.assets.find(a=>a.id==="Asset-01");
+  assert.equal(subject.manufacturer,"Tesla");
+  assert.equal(subject.product,"Powerwall");
+  assert.equal(subject.commissioned,false);
+  // Manufacturer text from an inventory never becomes a route, HTML, a listing or an image URL.
+  const local="Local <b> & "+ "W".repeat(49);
+  subject.manufacturer=local;
+  subject.product="Local storage";
+  site.assets.find(a=>a.id===updated.receipt.via).manufacturer="DroneDeploy";
+  await locator("#site-name").click();
+  await upload(input("Choose a site"),site);await click("Open local file");await done();
+  await click("Settings");
+  await directory().fill("Local storage");
+  const imported=locator(".company-row");
+  assert.equal(await imported.count(),1);
+  await imported.click();await checkPath("#companies");
+  assert.equal(await page.title(),"Companies · MOG");
+  assert.equal(await locator(".binding h2").textContent(),local);
+  assert.equal(await locator(".binding b, .binding .product-row, .binding canvas, .binding .mapping").count(),0);
+  await shot("local-name",320,640);
+  await asset().click();
+  assert.equal(await locator("#inspector .maker-link").textContent(),local);
+  await locator("#inspector .maker-link").click();
+  await click("All companies");await directory().fill("");
+  assert.equal(await org("DroneDeploy").count(),1);
+  await org("DroneDeploy").click();
+  assert.deepEqual(await locator(".company-inventory h3").allTextContents(),["Inspection records","Site inventory"]);
+  assert.equal(await locator(".company-inventory").first().locator(".item").count(),0);
+  await click("All companies");
+  await shot("company-list-phone",390,844);
+  await org("Stark Industries").click();await shot("company-phone",390,844);
+  await product("Arc Reactor").click();await shot("arc-phone",320,640);
+  await click("Stark Industries");await click("All companies");
+  await click("Connectors");await input("Search connectors").fill("SunSpec");
+  assert.equal(await locator(".connector-list button").count(),1);
+  await click("Companies");assert.equal(await directory().inputValue(),"");
+  assert(!requests.some(([p])=>p.includes("Local") || p.includes("WWWW")));
+  // A cold bookmark opens the correct page with a fresh form. Company art
+  // can be unavailable without preventing keyboard or file-based review.
+  await click("Site");await record();
+  await page.goto("about:blank");
+  await page.addInitScript(()=>{window.createImageBitmap=undefined;});
+  await page.goto(base+"/twin#companies/stark-industries/arc-reactor");
+  await locator(".binding h2").waitFor();
+  await done();
+  assert.equal(await page.title(),"Arc Reactor · MOG");
+  assert.equal(await input("File reader").inputValue(),"");
+  assert.equal(await locator(".company-mark canvas, .company-portrait canvas").count(),0);
+  assert.equal(await locator(".product-heading .monogram").textContent(),"SI");
+  assert.equal(await locator(".attribution strong").textContent(),"Stark Industries");
+  await locator(".skip").focus();await page.keyboard.press("Enter");
+  assert(await locator(".binding h2").evaluate(el=>el===document.activeElement));
+  await page.keyboard.press("Tab");
+  assert(await input("Asset ID").evaluate(el=>el===document.activeElement));
+  await page.evaluate(()=>{location.hash="#companies/tesla/wrong";});
+  await checkPath("#companies/tesla");
+  assert.equal(await locator(".mapping").count(),0);
+  await page.evaluate(()=>{location.hash="#companies/no-such-company/thing";});
+  await checkPath("#companies");
+  assert.equal(await locator(".mapping").count(),0);
+  assert.equal(await directory().inputValue(),"");
+  await shot("no-art-list",390,844);
+  console.log("checked",names.length,"companies and",ids.size,"products plus local manufacturer");
+};

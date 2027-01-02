@@ -27,6 +27,9 @@ const errors=new Map([
   ["separate-inventory-required","Keep this source separate. Open the mapped asset to review it."],
   ["existing-state-changed","This reading would affect the base case. Open it in a separate inventory."],
   ["asset-mismatch","Review the ID, name and family before adding a point to this asset."],
+  ["identity-mismatch","The manufacturer or product differs from the asset record."],
+  ["product-version","This product listing has changed. Reload the directory and choose it again."],
+  ["product-family","The listing and equipment family differ. Select the product again."],
   ["site-size","This inventory is full. Keep the new source in a separate inventory."],
   ["survey-size","The survey exceeds 96,000 file bytes or 144,000 bytes with this record. Choose Export positions only on the source site and import that file."],
   ["map-scope","The map refers to a different inventory. Check the site digest."],
@@ -51,7 +54,9 @@ const ui={
   point:id=>ui.doc.points.find(p=>p.id===id),
   api:(name,body,headers)=>request(endpoint+name,body,headers),
   show, select:selectAsset, load, run, act, notify, dialog, close:()=> $("dialog").close(),
-  discard, exportRecord, openSites, locate, map, details:"overview",
+  company:manufacturer=>show("Settings",true,{manufacturer}),
+  provider:listing=>show("Settings",true,{listing,overview:true}),
+  discard, exportRecord, openSites:()=>openSites(), openCapture:openSites, locate, map, details:"overview",
 };
 
 function notify(message="",error=false) {
@@ -101,6 +106,7 @@ function clear() {
                       "selected","reading","job","profile","platform","comparison","receipt","query","minute"]) ui[key]=null;
   $("site-name").removeAttribute("title");
   $("site-name").removeAttribute("aria-label");
+  document.title="MOG · Digital twin";
   $("signed-out").hidden=false;$("login").hidden=false;
   $("reason").textContent="Open a direct analyst session to continue.";
   notify();
@@ -159,10 +165,10 @@ function load(data,modified=false,preserve=false) {
   $("settings").replaceChildren();
   if (!preserve) Object.assign(ui,{job:null,profile:null,reading:null,details:"overview",query:""});
   dirty=modified;
-  $("scope").replaceChildren(icon("cube"),doc.lane==="simulated"?"Simulation only":"Read only");
   $("site-name").replaceChildren(text(doc.name),icon("down"));
   const label=doc.lane==="simulated"?"Synthetic site":doc.lane==="modeled"?"Modeled":"Unverified export";
-  $("site-detail").textContent=f.facility+"  ·  "+label;
+  const kind=f.facility==="Fictional profile"?"Separate inventory":f.facility;
+  $("site-detail").textContent=kind+"  ·  "+label;
   $("site-name").title=doc.name+" · Open sites, files and exports";
   $("workspace").hidden=false;$("signed-out").hidden=true;$("logout").hidden=false;
   map.load(ui,preserve);
@@ -171,10 +177,13 @@ function load(data,modified=false,preserve=false) {
     show("Site",false);
   }
 }
-function show(section,focus=true) {
+function show(section,focus=true,route=null) {
+  const leaving=ui.section==="Settings";
   ui.section=section;
   notify();
   const gear=section==="Settings";
+  document.querySelector(".skip").textContent=gear?"Skip to settings":"Skip map";
+  $("scope").replaceChildren(icon("cube"),gear?"Local files only":ui.doc.lane==="simulated"?"Simulation only":"Read only");
   if (section!=="Power") map.interval(null);
   $("settings").hidden=!gear;$("viewport").hidden=gear;$("inspector").hidden=gear;
   $("workspace").classList.toggle("configuring",gear);
@@ -182,8 +191,12 @@ function show(section,focus=true) {
   [...$("rail").children].forEach((b,i)=>fillSelect(b,sections[i]===section));
   if (gear) {
     if (!settingsView) settingsView=settings(ui);
-    settingsView.resume();
+    settingsView.resume(route);
     return;
+  }
+  if (leaving) {
+    if (location.hash) history.replaceState(null,"",location.pathname);
+    document.title="MOG · Digital twin";
   }
   settingsView?.pause();
   panel(ui);
@@ -210,7 +223,8 @@ function act(action) {
     ui.close();
     const inspection=action.kind==="index-image" || action.kind==="assess-image";
     ui.job=inspection?null:action.job || (last.accepted?key:null);
-    show(inspection?"Site":"Missions");
+    if (inspection && last.accepted && action.kind==="index-image") selectAsset(action.asset);
+    else show(inspection?"Site":"Missions");
     if (!last.accepted) notify("Request refused · "+last.outcome.replaceAll("-"," "),true);
     if (inspection && last.accepted) notify("Inspection note recorded. Export the record and retain the original separately.");
     // A hold has a persistent status and review action in the inspector.
@@ -219,7 +233,7 @@ function act(action) {
 function exportRecord() {
   save("mog-facility.json",ui.record);dirty=false;
 }
-function openSites() {
+function openSites(capture) {
   const list=el("div");
   for (const [key,[name,facility]] of Object.entries(ui.directory.sites)) {
     list.append(item(name,facility,()=>run(async()=>{
@@ -235,6 +249,7 @@ function openSites() {
       if (!discard()) return;
       const next=await ui.api("replay",content);
       ui.close();load(next,true);
+      if (capture && ui.doc.lane==="observed-export") show("Settings",true,{listing:capture});
     }),"secondary","upload"),
     cta("Export record",exportRecord),
     button("Export analysis",()=>save("mog-analysis.json",{record:ui.record,report:ui.report,
@@ -253,11 +268,27 @@ async function start() {
       throw Error("analyst-required");
     }
     ui.directory=await ui.api("directory");
+    const fragment=location.hash;
     load(await ui.api("examples/ridge"));
+    if (isDirectory(fragment)) show("Settings",true,{fragment});
   });
 }
+const isDirectory=fragment=>/^#(?:companies|connectors)(?:\/|$)/.test(fragment);
+document.querySelector(".skip").addEventListener("click",e=>{
+  if (ui.section!=="Settings" || !settingsView) return;
+  e.preventDefault();
+  $("settings").querySelector($("settings").classList.contains("selected")?".binding h2":"input[type=search]").focus();
+});
+window.addEventListener("hashchange",()=>{
+  if (!ui.report) return;
+  if (busy || $("dialog").open) {
+    const current=ui.section==="Settings" && settingsView?.path();
+    history.replaceState(null,"",current || location.pathname);
+  } else if (isDirectory(location.hash)) show("Settings",true,{fragment:location.hash});
+  else if (ui.section==="Settings") show("Site");
+});
 for (const s of sections) $("rail").append(button(s,()=>show(s),"",s.toLowerCase()));
-$("site-name").onclick=openSites;
+$("site-name").onclick=()=>openSites();
 $("coordinates").onclick=locate;
 $("unplaced").onclick=locate;
 $("close-dialog").append(icon("close"));

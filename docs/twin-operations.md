@@ -61,9 +61,9 @@ for facility clocks. Check individual readers for their raw time format.
 
 | Method and suffix | Body and result |
 | --- | --- |
-| GET `directory` or `examples/{key}` | Reader contracts, limits and site keys, or the selected replay. Keys are `ridge`, `warehouse`, `aviation`, `compute` and `station`. |
+| GET `directory` or `examples/{key}` | Reader contracts, company catalogue, limits and site keys, or the selected replay. Keys are `ridge`, `warehouse`, `aviation`, `compute` and `station`. |
 | POST `replay` | Facility, facility record, hardware site or hardware record → record, report and report digest. Importing Hardware preserves its history and grants no mission profiles. |
-| POST `mapping` | `option reader id name family reference authorized file` → separate inventory and receipt. `file` is JSON text. See [examples](../examples/twin-readers.json) and [binding code](../hardware/twin/connectors.py). |
+| POST `mapping` | `option reader id name family reference authorized file` and optional `listing` → separate inventory and receipt. `file` is JSON text. See [examples](../examples/twin-readers.json) and [binding code](../hardware/twin/connectors.py). |
 | POST `incorporate` | `record before mapping expected mode confirmed` → new study and addition receipt. Supply the original mapping request and its receipt digest. Modes are `new-asset` or `additional-point`. |
 | POST `actions` | `record action` with `Idempotency-Key` and `X-MOG-Head` → new view. Check the matching audit outcome even on HTTP 200. |
 | POST `photo` | `record job photo` with exact photo digest → synthetic intensity bytes as base64 plus display palette. No uploaded images. |
@@ -91,6 +91,39 @@ can fork an exported record. There is no central lock or exactly-once delivery
 across branches. After an interrupted response retain the last verified record,
 reconcile audit evidence and check any saved output before continuing. Never
 apply this replay model to physical commands.
+
+### Product attribution
+
+Read `connectors.catalogue` from `GET directory`, or `catalogue` from
+`python3 -B -S -m hardware.twin readers`. The [registry](../hardware/twin/companies.py)
+supplies stable product IDs, display names, family and role. Clients select
+a single entry by the three fields below.
+
+~~~json
+{"revision":"mog.product/v1","company":"tesla","product":"powerwall"}
+~~~
+
+* On `mapping`, supply this object as `listing` for a manufacturer.
+  The request still needs a matching family, a file reader, authorization
+  and an input file. Set `option` to the reader ID except for `stark-industries`
+  and `arc-reactor`, which require `concept` and `unclassified`. Old `concept`
+  requests resolve to this entry. The separate-inventory rule remains in
+  effect after a hardware-only export with that manufacturer label.
+* The service derives the names and binds the selection to the receipt
+  digest. The subject carries the labels and remains unverified. Only the
+  file monitor has a port. To add a reading to a named product, check
+  the existing ID, name, family, manufacturer and product. An unlabelled
+  request cannot replace an inventory label. Existing site and history
+  constraints still apply.
+* On an `index-image` action, optional `capture` uses the same three keys
+  with company `dronedeploy` and product `aerial` or `ground`. The selection
+  is bound to the evidence and replay. The analysis stores a provider label
+  separately from the equipment manufacturer. It never contacts that provider.
+* Prior unlabelled records replay unchanged. Keep the meaning of every
+  published ID and label stable for a revision. Review old records before
+  migrating. Older clients may reject new action fields. Retain the original
+  record, receipt and verifier. A file or operator label cannot authenticate
+  an affiliation, driver, inspection or equipment identity.
 
 ### Safety limits
 
@@ -243,13 +276,26 @@ graph, replace both archives and license, refresh the lock and pin, regenerate
 the image and release inventory, and rerun browser, failure and restore tests.
 Requalify any modified package. Use **Plan** for constrained clients.
 
+The seven bundled WebP sheets in [companies](../energy/companies/) are
+locally packaged illustrations and identification marks. Names and marks
+identify their respective owners. They imply no endorsement. Do not use
+the artwork to identify a device, infer its dimensions or assess damage.
+It adds less than 1 MiB to the application files. The workspace checks the
+allowlisted images against their SHA-256 values before serving them. Only
+those resources can be requested by the directory. If artwork is missing
+or cannot be decoded, names and file controls remain available. Update the
+[hashes](../hardware/twin/renderer.py), [frame bounds](../energy/twin-brands.js)
+and release index together. The site name, asset list and image contents
+are excluded from directory URLs. Treat browser history, receipts, exported
+records and any local screenshots as sensitive.
+
 Use the [browser prerequisites](energy-operations.md#credits-and-tests).
 After configuring an existing Chromium-family browser, Playwright and Python,
 run each flow serially. Set `MOG_SHOTS` to a different protected directory for
 each flow if retaining images. The following uses the in-process test adapter.
 
 ~~~sh
-for flow in exercise fleet survey photos addition mapping resilience fallback
+for flow in exercise fleet survey photos addition mapping companies resilience fallback
 do
   MOG_TWIN_FLOW="$flow" node tests/browser/twin.cjs --gridcore || break
 done

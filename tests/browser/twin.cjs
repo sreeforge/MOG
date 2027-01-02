@@ -124,7 +124,9 @@ async function exercise(mk) {
     assert(!await locator("#dialog").isVisible());
     assert(!await locator("#signed-out").isVisible());
     assert(!await locator("#notice").isVisible());
-    if (suite==="exercise") {
+    if (suite==="companies") {
+      await require("./companies.cjs")({page,click,by,input,locator,done,frames,upload,save,shot,record,base,requests});
+    } else if (suite==="exercise") {
       assert.equal(await locator("#plot").getAttribute("data-mode"),"3d");
       await shot("site");
       await shot("laptop",1366,768);
@@ -292,7 +294,7 @@ async function exercise(mk) {
       assert((await record()).facility.survey.positions["TX-01"]);
     } else if (suite==="photos") {
       assert.equal(await by("Index local photo").count(),0);
-      await click("Settings");
+      await click("Settings");await click("Connectors");
       await locator(".connector-list button").first().click();await click("Use sample");
       const template=await save("Save template");
       // Synthetic vectors exercise the observed-file branch, never a device.
@@ -324,7 +326,20 @@ async function exercise(mk) {
       }
       const png=Buffer.from(raw[0],"base64"), jpg=Buffer.from(raw[1],"base64");
       const fake=Buffer.from(png);fake.writeUInt32BE(20000,16);
+      // Return from the file chooser directly to the selected capture source.
+      const observed=await record();
+      await choose("Pine Creek");
+      await click("Settings");
+      const provider=()=>locator(".company-row").filter({hasText:"DroneDeploy"}).click();
+      await provider();
+      await locator(".product-row").filter({hasText:"DroneDeploy Aerial"}).click();
+      await click("Sites and files");
+      await upload(input("Choose a site"),observed);await click("Open local file");await done();
+      assert.equal(await page.title(),"DroneDeploy Aerial · MOG");
+      assert(await by("Index local photo").isDisabled());
+      await input("Inspected asset").selectOption("Lab-01");
       await click("Index local photo");
+      await exact("Capture source · DroneDeploy Aerial");
       await still(fake);
       await page.getByText(/Up to 6 MiB,|Use up to 6 MiB,/).waitFor();
       assert(await by("Index fingerprint").isDisabled());
@@ -339,6 +354,10 @@ async function exercise(mk) {
       await exact(stamp(captured)+" · ±1000 ms");
       const note=await save("Save inspection note");
       assert.equal(note.note.captured_at,captured);
+      assert.equal(note.note.provider,"DroneDeploy");
+      assert.equal(note.note.product,"DroneDeploy Aerial");
+      assert.equal(note.note.verified_integration,false);
+      assert.deepEqual(note.note.capture,{revision:"mog.product/v1",company:"dronedeploy",product:"aerial"});
       assert.equal(note.note.sha256,createHash("sha256").update(png).digest("hex"));
       assert(!note.note.content_verified_by_server);
       const retained=await record();
@@ -381,9 +400,28 @@ async function exercise(mk) {
       await click("Close");await page.evaluate(()=>window.restoreProbe());
       await click("Index local photo");await still(jpg,"image/jpeg");
       await locator("canvas.still").waitFor();await click("Close");
+      await click("DroneDeploy Aerial");
+      await locator(".company-inventory .item").filter({hasText:"Report-01"}).click();
+      await exact("Assessment requested");
+      await click("Settings");await provider();
+      await locator(".product-row").filter({hasText:"DroneDeploy Ground"}).click();
+      await input("Inspected asset").selectOption("Reader");
+      await click("Index local photo");await still(jpg,"image/jpeg");await locator("canvas.still").waitFor();
+      await input("Inspection reference").fill("Report-02");
+      await input("Capture time (UTC)").fill(new Date(captured).toISOString().slice(0,-1));
+      await input("Clock uncertainty (ms)").fill("50");
+      await input("I am authorized to index this image for this asset.").check();
+      await click("Index fingerprint");await done();
+      await exact("Review required");
+      const ground=await save("Save inspection note");
+      assert.equal(ground.note.product,"DroneDeploy Ground");
+      assert.equal(ground.note.asset,"Reader");
+      assert.equal(ground.note.sha256,createHash("sha256").update(jpg).digest("hex"));
+      assert.equal(await locator("#inspector .maker-link").count(),1);
       assert(!uploads.some(req=>req.includes("Private-image-99") || raw.some(b=>req.includes(b))));
-      assert.equal(uploads.filter(req=>req.includes('"kind":"assess-image"')).length,1);
-      assert.equal((await record()).steps.length,2);
+      const actions=uploads.map(body=>JSON.parse(body).action?.kind).filter(Boolean);
+      assert.deepEqual(actions,["index-image","assess-image","index-image"]);
+      assert.equal((await record()).steps.length,3);
     } else if (suite==="survey") {
       await click("Inspect Data hall");await click("Explore data hall");await shot("hall");
       await click("Inspect MOG workspace");
@@ -468,11 +506,13 @@ async function exercise(mk) {
       await click("3D");await page.waitForSelector('#plot[data-mode="3d"]');
       assert.deepEqual(await record(),before);
       await page.setViewportSize({width:1366,height:820});
-      await click("Settings");
-      await page.getByRole("button",{name:/Iron Man/}).click();
+      await click("Settings");await click("Connectors");
+      await locator(".connector-list").getByRole("button",{name:/Arc Reactor/}).click();
       await locator(".connector-art canvas").evaluate(lose);
       await page.waitForSelector(".connector-art.illustration");
       assert.equal(await locator(".connector-art canvas").count(),0);
+      await locator(".arc-art .company-portrait canvas").waitFor();
+      await input("File reader").selectOption("register/v1");
       await click("Use sample");await input("I am authorized to review this file.").check();
       await click("Validate mapping");await done();await exact("File mapped. No device connected.");
       await click("Site");
@@ -547,7 +587,7 @@ async function exercise(mk) {
       await locator("#site-name").click();
       const baseSite=await save("Export analysis");
       await click("Close");
-      await click("Settings");
+      await click("Settings");await click("Connectors");
       await click("Use sample");
       await input("Asset ID").fill("Lab-21");
       await input("Display name").fill("Battery meter");
@@ -567,7 +607,7 @@ async function exercise(mk) {
       assert.equal(added.mapping,reviewed.sha256);
       assert.equal(added.connected,false);
       assert.equal(added.usable_at_site_time,true);
-      await click("Settings");
+      await click("Settings");await click("Connectors");
       await input("Search connectors").fill("SunSpec");
       await locator(".connector-list button").first().click();await click("Use sample");
       await input("Asset ID").fill("Lab-21");
@@ -600,10 +640,10 @@ async function exercise(mk) {
       assert.equal((await save("Export analysis")).report_sha256,analysis.report_sha256);
       await click("Close");
     } else if (suite==="mapping") {
-      await click("Settings");
-      await page.getByRole("button",{name:/Iron Man/}).click();
-      await exact("Fictional profile. No device integration.");
-      await exact("Fictional profiles stay in a separate inventory. No device connection or writes.");
+      await click("Settings");await click("Connectors");
+      await locator(".connector-list").getByRole("button",{name:/Arc Reactor/}).click();
+      await exact("Manufacturer");await exact("Stark Industries");
+      await exact("Separate inventory · File access only");
       assert(!(await locator(".binding").innerText()).includes("compatible site addition"));
       await shot("connectors");
       await shot("settings-laptop",1366,768);
@@ -627,6 +667,9 @@ async function exercise(mk) {
       await exact("File mapped. No device connected.");
       const receipt=await save("Save receipt");
       assert.equal(receipt.fictional,true);
+      assert.equal(receipt.manufacturer,"Stark Industries");
+      assert.equal(receipt.product,"Arc Reactor");
+      assert.equal(receipt.verified_integration,false);
       assert.equal(await by("Review site addition").count(),0);
       assert.equal(receipt.reader,"register/v1");
       assert.equal(receipt.connected,false);
@@ -641,19 +684,19 @@ async function exercise(mk) {
       await click("Save position");await done();
       await locator("#site-name").click();
       const placed=await save("Export analysis");
-      assert.equal(placed.record.facility.facility,"Fictional profile");
+      assert.equal(placed.record.facility.facility,"Separate inventory");
       assert.equal(placed.report.illustration,null);
       assert.equal(placed.receipt.sha256,receipt.sha256);
       assert.equal(placed.report.spatial.placed,1);
       await click("Close");
-      await click("Settings");await input("Filter connectors").selectOption("Energy");
+      await click("Settings");await click("Connectors");await input("Filter connectors").selectOption("Energy");
       await input("Search connectors").fill("SunSpec");
       await locator(".connector-list button").first().click();await click("Use sample");
       await input("I am authorized to review this file.").check();
       await click("Validate mapping");await done();
       assert.equal((await save("Save receipt")).fictional,false);
       assert.equal(await by("Review site addition").count(),0);
-      await exact("Fictional profiles stay in a separate inventory. No device connection or writes.");
+      await exact("Separate inventory · File access only");
     } else if (cpu) {
       await page.emulateMedia({reducedMotion:"reduce"});
       await exact("3D unavailable · Plan view");
@@ -663,8 +706,10 @@ async function exercise(mk) {
       await input("Vehicle").selectOption("patrol");
       await run("link-loss");await exact("Held");
       await shot("held-mobile",390,844);
-      await click("Settings");await input("Search connectors").fill("arc reactor");
-      await locator(".connector-list button").first().click();await click("Use sample");
+      await click("Settings");await click("Connectors");await input("Search connectors").fill("arc reactor");
+      await locator(".connector-list button").first().click();
+      await locator(".arc-art .company-portrait canvas").waitFor();
+      await input("File reader").selectOption("register/v1");await click("Use sample");
       await input("I am authorized to review this file.").check();await click("Validate mapping");
       await exact("File mapped. No device connected.");
       await click("All connectors");await exact("Connectors");

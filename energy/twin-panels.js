@@ -181,6 +181,12 @@ function asset(u) {
     wrap.append(note(s.health==="unmonitored"?"No telemetry bound. The inventory describes this asset.":title(s.health)));
     details.push(["Owner",a.owner],["Source",a.source]);
   }
+  if (a.manufacturer) {
+    const maker=button(a.manufacturer,()=>u.company(a.manufacturer),"link maker-link",null,"next");
+    maker.dir="auto";
+    details.push(["Manufacturer",maker]);
+  }
+  if (a.product) details.push(["Product",a.product]);
   details.push(["Lifecycle",title(s.stage)],["Zone",title(a.zone)]);
   wrap.append(facts(details));
   const room=u.map.room(a.id);

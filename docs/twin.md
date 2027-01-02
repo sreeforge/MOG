@@ -87,44 +87,71 @@ outside the US. Keep local protection, pilot and site authority independent.
 
 ## Bring an asset or evidence
 
-Open **Settings**, filter the directory and select a file reader. Check the
-protocol, version, units and exact fragment. **Save template** creates a
-`mog.reader-file/v1` JSON example. **Use sample** uses synthetic values.
-Select the equipment family, assign a stable ID, name and evidence reference,
-then confirm permission to review the file. Use a short opaque reference. Keep
-credentials, URLs, personal data and unrelated device fields out of all inputs.
+Open **Settings → Companies**. Search by company, product, or the name
+or ID of an asset in the current site. Select a row for its products and
+matching inventory. Select an asset there to open its inspector. The
+**Manufacturer** link in the inspector returns to the company. On small
+screens use **All companies** to return to the directory.
+
+- **Map file** sets the product name and equipment family. For example,
+  **Tesla → Powerwall** fills in a home battery. Choose the reader for the
+  file you actually have. **Stark Industries → Arc Reactor** uses the same
+  form in a separate inventory. Both pages also open directly after sign-in
+  at `/twin#companies/tesla/powerwall` and
+  `/twin#companies/stark-industries/arc-reactor`.
+- **Review photos** opens a [local inspection](#review-a-still-image).
+  The capture source and the manufacturer of the inspected asset are
+  different roles.
+- Manufacturers supplied only in a site file have local inventory pages.
+  Grouping uses exact labels. Imported names cannot create a listed product.
+  For an unlisted product use **Settings → Connectors**, select the file
+  reader and choose the equipment family yourself.
+
+Check the protocol, version, units and exact fragment. **Save template**
+creates a `mog.reader-file/v1` JSON example. **Use sample** uses synthetic
+values. Assign a stable asset ID, display name and short evidence reference.
+Confirm permission to review the file. Keep credentials, URLs, personal data
+and unrelated device fields out of all inputs.
 
 **Validate mapping** reuses the [Hardware decoders](hardware.md) for a
 single point. It returns a digest of the UTF-8 input, the mapped asset,
 lane, quality and usability **at the file clock**. A successful mapping may
 still be stale, in conflict or unusable. Protocol names refer only to the
-listed fragments. The file never initiates discovery or a session. The
-fictional Iron Man Arc Reactor entry can exercise a selected file reader as
-an unclassified asset in a separate inventory. It has no protocol, driver or
-commissioning path of its own.
+listed fragments. The file never initiates discovery or a session.
+A company name records your attribution. It cannot establish device
+compatibility, verify the origin of a reading or commission equipment.
 
 - **Open mapped asset** creates a separate, unverified inventory. Save the
   receipt and original file under appropriate access controls.
 - Where available, **Review site addition** adds a new asset or an observation
-  to an exact ID, name and family match. Save the original first. Reconfirm
+  to an exact ID, name and family match. For a named product the existing
+  manufacturer and product must also match. Save the original first. Reconfirm
   the association. The server revalidates the file, analyst, receipt and
   current record, creates a separate monitor and recalculates freshness at
   the site clock. A formerly usable observation can expire. Existing points,
   lifecycle gates, control authority and panel results cannot be replaced.
   Save the addition receipt with the new record.
-- Keep different lanes, newer files, fictional examples, prior action
+- Keep different lanes, newer files, Arc Reactor inventories, prior action
   histories and compound studies separate. For multi-point imports start
   with [Hardware](hardware.md#bring-an-inventory-or-study) and reopen
   its site or record. Sensor IDs alone cannot establish a trusted identity.
 
 ### Review a still image
 
-For an `observed-export` asset, select an authorized local JPEG or PNG, enter
+For an `observed-export` asset, open **Index local photo** in its inspector.
+To attribute a photo to DroneDeploy Aerial or Ground, open that product
+under **Companies → DroneDeploy**, select **Inspected asset** and choose
+**Index local photo**. The inventory must contain the asset. If needed,
+**Sites and files** lets you open a local observed record first.
+
+Select an authorized local JPEG or PNG, enter
 capture time, uncertainty and an evidence reference. The browser reads the
 file and derives a fingerprint and preview. It sends the index fields and
 analyst assertions to the workspace. No image bytes, path or filename are
 part of the request. Protect the original separately. Capture plus uncertainty
-must be no later than the site reference time.
+must be no later than the site reference time. The inspection note retains
+any capture attribution. Select the source in the inspector to revisit its
+inspection list.
 
 To assess, reselect the original. The browser checks its SHA-256 digest.
 An optional marker records a cue and pixel coordinates relative to the

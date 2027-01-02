@@ -25,7 +25,7 @@ def intent(action):
     require(type(action) is dict, "exercise")
     kind = choice(action.get("kind"), ACTIONS, "exercise-kind")
     fields(action, "kind " + ACTIONS[kind], "exercise-fields",
-           "marker" if kind in ("review", "assess-image") else "")
+           "marker" if kind in ("review", "assess-image") else "capture" if kind == "index-image" else "")
     if "marker" in action:
         inspection.validate_marker(action["marker"])
     for k in ("profile", "job", "fault", "asset"):

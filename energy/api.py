@@ -107,9 +107,10 @@ class Application(api.Application):
         if path in STATIC:
             need(method == "GET", 405, "method")
             filename, mime = STATIC[path]
-            if path in renderer.PUBLIC:
+            if path in renderer.PUBLIC or path in renderer.ILLUSTRATIONS:
+                load = renderer.module if path in renderer.PUBLIC else renderer.illustration
                 try:
-                    return 200, renderer.module(path), mime, []
+                    return 200, load(path), mime, []
                 except (OSError, ValueError):
                     return 503, b"", mime, []
             return 200, files("energy").joinpath(filename).read_bytes(), mime, []

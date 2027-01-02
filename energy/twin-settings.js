@@ -1,5 +1,7 @@
+import {artwork} from "./twin-brands.js";
+import {companies,directoryRows,companyPage,productHeader,capturePage} from "./twin-companies.js";
 import {icon} from "./twin-icons.js";
-import {$,el,text,p,button,item,input,field,line,group,save,read,cta,fillSelect,note,facts,
+import {$,el,text,p,button,item,input,field,line,save,read,cta,fillSelect,note,facts,
   checkbox,title,value,select,fileEntry,date} from "./twin-ui.js";
 
 const order=["register/v1","dnp-analog/v1","serial-asdu/v1","solar/v1","ua/v1","concept"];
@@ -11,9 +13,20 @@ const pretty = r=>({
   "flight-pack/v1":"MAVLink battery",
 })[r.id] || r.protocol;
 
+const stark="stark-industries";
+
+function separate(u) {
+  return ["Fictional profile","Separate inventory"].includes(u.facility.facility) ||
+    u.doc.assets.some(a=>a.manufacturer==="Stark Industries");
+}
+
+function identity(r) {
+  return r.listing?[["Manufacturer",r.manufacturer],["Product",r.product]]:[];
+}
+
 function addition(u,body,view,result) {
   const r=view.receipt, asset=u.asset(r.asset), base=u.record;
-  if (r.fictional || u.facility.facility==="Fictional profile") return;
+  if (r.fictional || separate(u)) return;
   let reason;
   if(u.record.steps.length || u.facility.site.revision!=="mog.hardware/v1")
     reason="Exported history is preserved. Use a new site to combine readings.";
@@ -23,6 +36,8 @@ function addition(u,body,view,result) {
     reason="The source is later than the site clock. Open it separately.";
   else if(asset && (asset.name!==body.name || asset.kind!==body.family))
     reason="This ID already has another name or family. Review the identity before adding a point.";
+  else if (asset && r.listing && (r.manufacturer!==asset.manufacturer || r.product!==asset.product))
+    reason="The manufacturer or product differs from this asset’s inventory record. Review it separately.";
   if(reason) {result.append(p(reason,"small muted"));return;}
   const mode=asset?"additional-point":"new-asset";
   const review=button("Review site addition",()=>{
@@ -44,7 +59,7 @@ function addition(u,body,view,result) {
     apply.disabled=true;
     accepted.onchange=()=>{apply.disabled=!accepted.checked;};
     u.dialog("Review site addition",facts([["Site",u.doc.name],["Site time",date(u.doc.now)],
-      ["Lane",title(r.lane)],["Asset",r.asset+" · "+body.name],["Equipment",title(body.family)],
+      ["Lane",title(r.lane)],["Asset",r.asset+" · "+body.name],["Equipment",title(body.family)],...identity(r),
       ["Change",asset?"Additional reading":"New unverified asset"],["File",body.reference],
       ["File SHA-256",el("code","",r.file_sha256)]]),
       note("A separate file monitor will be added. Freshness is recalculated at site time. No points or controls will be replaced."),
@@ -54,151 +69,258 @@ function addition(u,body,view,result) {
   result.append(review);
 }
 
+// Every product uses an explicitly selected, existing reader. No brand selects a transport.
+function mapping(u,readers,reader,product) {
+  const {connectors}=u.directory;
+  const concept=product?.listing.company===stark;
+  const id=input("text",{required:true,placeholder:concept?"e.g., AR-01":"e.g., TX-01",
+    maxLength:32,pattern:"[A-Za-z][A-Za-z0-9_\\-]{0,31}"});
+  const name=input("text",{required:true,placeholder:"e.g., Main transformer",value:product?.name || "",maxLength:64});
+  const evidence=input("text",{required:true,placeholder:"e.g., Record-01",maxLength:32,pattern:id.pattern});
+  const family=product?null:select(connectors.families.map(k=>[k,title(k)]),"external-monitor");
+  const options=[...readers.values()].map(r=>[r.id,r.protocol+" · "+r.version+" · "+r.fragment]);
+  if(product) options.unshift(["","Select a file reader"]);
+  const which=select(options,reader?.id || "");
+  which.required=true;
+  which.disabled=!product;
+  const [files,source]=fileEntry("Local record");
+  const [label,permitted]=checkbox("I am authorized to review this file.");
+  permitted.required=true;
+  const result=el("section","mapping-result");
+  result.setAttribute("aria-live","polite");
+  const use=button("Use sample",useSample,"link");
+  const template=button("Save template",()=>save("mog-reader.json",readers.get(which.value).sample),"link","save");
+  const info=el("div","reader-info");
+  const validate=cta("Validate mapping",null);
+  validate.type="submit";
+  validate.disabled=true;
+  const form=el("form","mapping",field("Asset ID",id),field("Display name",name),
+    family && field("Equipment family",family),field("File reader",which),field("Evidence reference",evidence),
+    el("div","entry",text("Local record"),files),line(use,template),info,el("div","validate",label,validate));
+  let example=null;
+  function invalidate() {
+    result.replaceChildren();permitted.checked=false;validate.disabled=true;
+  }
+  function describe() {
+    const selected=readers.get(which.value);
+    template.disabled=use.disabled=source.disabled=!selected;
+    permitted.disabled=!selected || !(example || source.files.length);
+    const hint="UTF-8 JSON up to 32 KiB · No credentials or endpoints.";
+    info.textContent=selected?selected.fragment+" · "+hint:hint;
+  }
+  function useSample() {
+    source.value="";
+    example=readers.get(which.value).sample;
+    files.querySelector("span").textContent="Synthetic record";
+    if(!id.value) id.value=concept?"AR-01":product?"Asset-01":"Lab-01";
+    if(!name.value) name.value=product?.name || "Training monitor";
+    if(!evidence.value) evidence.value="Sample-01";
+    invalidate();describe();
+  }
+  for(const field of [name,id,evidence,family]) if(field) field.oninput=invalidate;
+  permitted.onchange=()=>{validate.disabled=!permitted.checked;};
+  which.onchange=()=>{
+    invalidate();example=null;source.value="";
+    files.querySelector("span").textContent="Choose a local file";
+    describe();
+  };
+  source.addEventListener("change",()=>{example=null;invalidate();describe();});
+  describe();
+  form.onsubmit=e=>{
+    e.preventDefault();
+    u.run(async()=>{
+      result.replaceChildren();
+      if (permitted.disabled || !permitted.checked) throw Error("file-authorization-required");
+      const body={option:concept?connectors.concept.id:which.value,reader:which.value,
+        id:id.value,name:name.value.trim(),family:product?.family || family.value,
+        reference:evidence.value,authorized:true};
+      if(product) body.listing=product.listing;
+      form.inert=true;
+      try {
+        body.file=example?JSON.stringify(example):await read(source,connectors.max_file_bytes);
+        if(!form.isConnected) return;
+        const view=await u.api("mapping",body);
+        const receipt=view.receipt;
+        const signal=view.report.signals[0], point=view.record.facility.site.points[0];
+        const when=view.record.facility.site.now;
+        result.append(note(receipt.usable_at_file_time?"File mapped. No device connected.":
+          "Reading withheld · "+title(receipt.state),!receipt.usable_at_file_time),
+          facts([["Asset",receipt.asset],...identity(receipt),["Lane",title(receipt.lane)],["As of",date(when)],
+            ["Reading",signal.usable?value(signal.latest.milli,point.unit):"Unavailable"],
+            ["Receipt",el("code","",receipt.sha256)]]),
+          line(button("Save receipt",()=>save("mog-mapping.json",receipt),"link","save"),
+            button("Open mapped asset",()=>{
+              if (!u.discard()) return;
+              u.load(view,true);
+            },"link",null,"arrow")));
+        addition(u,body,view,result);
+        result.tabIndex=-1;result.focus();
+      } finally {form.inert=false;permitted.checked=false;validate.disabled=true;}
+    });
+  };
+  return [form,result,p(concept || separate(u)?"Separate inventory · File access only":
+    "File access only · Review the asset before adding it to this site.","small muted")];
+}
+
 export function settings(u) {
   const root=$("settings");
   const {connectors}=u.directory;
   const readers=new Map(connectors.readers.map(x=>[x.id,x]));
   const entries=[...order,...[...readers.keys()].filter(k=>!order.includes(k))];
-  const query=input("search",{placeholder:"Search connectors"});
-  query.setAttribute("aria-label","Search connectors");
-  const category=select(["All protocols","Station","Energy","Facility","Robotics","Concept"].map(k=>[k,k]),
+  const {rows,manufacturers}=companies(u);
+  const registry=new Map(rows.filter(x=>x.id).map(x=>[x.id,x]));
+  const arc=registry.get(stark).products[0];
+  const art=artwork();
+  const tabs=el("div","settings-tabs");
+  tabs.setAttribute("role","group");
+  tabs.setAttribute("aria-label","Settings sections");
+  const orgTab=button("Companies",()=>go({org:chosen}),"");
+  const readerTab=button("Connectors",()=>go({reader:current}),"");
+  tabs.append(orgTab,readerTab);
+  const search=input("search");
+  const filter=select(["All protocols","Station","Energy","Facility","Robotics"].map(k=>[k,k]),
     "All protocols","Filter connectors");
   const list=el("div","connector-list");
+  const protocols=el("div","search",icon("filter"),filter);
+  const nav=el("div","library",el("div","search",icon("find"),search),protocols,list);
   const detail=el("section","binding");
-  detail.setAttribute("aria-label","Connector form");
-  const reset=button("All connectors",()=>{root.classList.remove("selected");query.focus();},"link mobile","back");
-  const nav=el("div","library",el("h2","","Connectors"),p("Choose a profile to map a local file."),
-    el("div","search",icon("find"),query),el("div","search",icon("filter"),category),list);
-  root.replaceChildren(el("div","settings-title",el("h1","","Settings"),text("Offline connectors")),nav,detail);
-  let current="register/v1", visualization=null, generation=0, mount;
+  detail.setAttribute("aria-label","Company details");
+  const mainHeading=el("h1","","Settings");
+  mainHeading.tabIndex=-1;
+  const titleRow=el("div","settings-title",mainHeading,tabs);
+  root.replaceChildren(titleRow,nav,detail);
+  let chosen=registry.get(stark), current=order[0], mode, page, visualization, mount, generation=0;
+  const terms={companies:"",connectors:""};
   function pause() {
     generation++;
     visualization?.destroy();visualization=null;
+    const permission=detail.querySelector(".mapping .check input:checked");
+    if(permission) {
+      permission.checked=false;
+      permission.onchange();
+    }
   }
   function draw() {
     pause();
     const token=generation;
-    if (!mount || root.hidden) return;
+    if (!mount || root.hidden || !mount.clientWidth) return;
     import("./twin-coil.js").then(({coil})=>{
-      if (token===generation) visualization=coil(mount,current==="concept");
+      if(token===generation) visualization=coil(mount,page.product===arc);
     }).catch(()=>{if (token===generation) mount.classList.add("illustration");});
   }
   function library() {
-    const search=query.value.trim().toLowerCase();
+    if(mode==="companies") {
+      directoryRows(list,rows,chosen,search.value,art,org=>go({org,selected:true}));
+      return;
+    }
+    const query=search.value.trim().toLowerCase();
     list.replaceChildren();
     for(const key of entries) {
-      const r=readers.get(key), concept=!r;
-      const name=concept?"Iron Man Arc Reactor":pretty(r);
-      const copy=concept?"Fictional · No driver":r.fragment;
-      const cat=concept?"Concept":r.category;
-      if (category.value!=="All protocols" && cat!==category.value) continue;
-      if (![name,copy,cat,r?.protocol,r?.version,key].join(" ").toLowerCase().includes(search)) continue;
-      const glyph=concept?"cube":key==="register/v1"?"assets":key==="ua/v1"?"server":symbols[cat];
-      const option=item(name,copy,()=>{
-        if (current!==key) {current=key; render();}
-        root.classList.add("selected");detail.scrollTop=0;
-        for(const b of list.children) fillSelect(b,b===option);
-        detail.querySelector("h2").focus({preventScroll:true});
-      },glyph,concept?"concept":"");
+      const r=readers.get(key);
+      const name=r?pretty(r):arc.name, copy=r?r.fragment:registry.get(stark).name;
+      const cat=r?.category;
+      if (filter.value!=="All protocols" && cat!==filter.value) continue;
+      if (![name,copy,cat,r?.protocol,r?.version,key].join(" ").toLowerCase().includes(query)) continue;
+      const glyph=!r?"reactor":key==="register/v1"?"assets":key==="ua/v1"?"server":symbols[cat];
+      const option=item(name,copy,()=>go({reader:key,selected:true}),glyph);
       list.append(fillSelect(option,current===key));
     }
-    if (!list.children.length) list.append(p("No matching readers. Check the protocol or filter."));
+    if(!list.children.length) list.append(p("No matching readers. Check the protocol or filter."));
   }
-  function render() {
-    const concept=current==="concept";
-    const reader=readers.get(current) || readers.get("loop/v1");
-    const heading=el("h2","",concept?"Iron Man Arc Reactor":pretty(reader));
-    heading.tabIndex=-1;
-    const noteText=concept?"Fictional profile. No device integration.":reader.protocol+" · "+reader.version+" · File only";
-    mount=el("div","connector-art");
-    mount.setAttribute("aria-hidden","true");
-    const hero=el("div","connector-hero",el("div","hero-copy",heading,p(noteText)),mount);
-    const id=input("text",{required:true,placeholder:"e.g., TX-01",maxLength:32,pattern:"[A-Za-z][A-Za-z0-9_\\-]{0,31}"});
-    const name=input("text",{required:true,placeholder:concept?"e.g., Arc Reactor (Lab)":"e.g., Main transformer",maxLength:64});
-    const evidence=input("text",{required:true,placeholder:"e.g., LabNote-001",maxLength:32,pattern:id.pattern});
-    const fam=select((concept?["unclassified"]:connectors.families).map(k=>[k,title(k)]),
-      concept?"unclassified":"external-monitor");
-    fam.disabled=concept;
-    const which=select([...readers.values()].map(r=>[r.id,r.protocol+" · "+r.version+" · "+r.fragment]),reader.id);
-    which.disabled=!concept;
-    const [files,source]=fileEntry("Local record");
-    const [label,permitted]=checkbox("I am authorized to review this file.");
-    permitted.required=true;
-    const result=el("section","mapping-result");
-    result.setAttribute("aria-live","polite");
-    const use=button("Use sample",useSample,"link");
-    const template=button("Save template",()=>save("mog-reader.json",readers.get(which.value).sample),"link","save");
-    const info=el("div","reader-info");
-    const validate=cta("Validate mapping",null);
-    validate.type="submit";
-    validate.disabled=true;
-    const form=el("form","mapping",field("Asset ID",id),field("Display name",name),field("Equipment family",fam),
-      field("File reader",which),field("Evidence reference",evidence),
-      el("div","entry",text("Local record"),files),line(use,template),info,
-      el("div","validate",label,validate));
-    let example=null;
-    function invalidate() {
-      result.replaceChildren();permitted.checked=false;validate.disabled=true;
+
+  function writePath(route,replace) {
+    const fragment=route.reader?"#connectors"+(route.reader==="concept" && route.selected?"/arc-reactor":""):
+      route.selected && route.org.id?"#companies/"+route.org.id+(route.product?"/"+route.product.id:""):"#companies";
+    if(location.hash!==fragment) history[replace?"replaceState":"pushState"](null,"",fragment);
+    page.fragment=fragment;
+  }
+
+  function go(route,replace=false) {
+    const reader=route.reader && readers.get(route.reader);
+    const org=route.reader==="concept"?registry.get(stark):route.org;
+    const product=route.reader==="concept"?arc:route.product;
+    const next=route.reader?"connectors":"companies";
+    if(next!==mode) {
+      mode=next;
+      const company=mode==="companies";
+      fillSelect(orgTab,company);fillSelect(readerTab,!company);
+      search.value=terms[mode];
+      search.placeholder=company?"Search companies or products":"Search connectors";
+      search.setAttribute("aria-label",search.placeholder);
+      protocols.hidden=company;
+      list.classList.toggle("companies",company);
+      list.scrollTop=0;
     }
-    function describe() {
-      const selected=readers.get(which.value);
-      info.textContent=selected.fragment+" · UTF-8 JSON up to 32 KiB · No credentials or endpoints.";
+    if(route.reader) current=route.reader;
+    else chosen=org;
+    page={...route,product};
+    writePath(route,replace);
+    const heading=product?.name || org?.name || pretty(reader);
+    // Never include a site-provided company name in browser history or the window title.
+    const label=!route.selected?(route.reader?"Connectors":"Companies"):org && !org.id?"Companies":heading;
+    page.title=label+" · MOG";
+    document.title=page.title;
+    const backToCompany=()=>go({org,selected:true});
+    const mobile=button(route.reader?"All connectors":product?org.name:"All companies",()=>{
+      if (product && !route.reader) backToCompany();
+      else go(route.reader?{reader:current}:{org:chosen});
+    },"mobile link","previous");
+    root.classList.toggle("selected",!!route.selected);
+    detail.classList.toggle("branded",!!org);
+    detail.setAttribute("aria-label",reader || product?.family?"Connector form":"Company details");
+    library();
+    mount=null;
+    const pageBack=el("div","mobile-return",mobile,text("Local files only","muted"));
+    if (product) {
+      let illustration;
+      if(product===arc) {
+        mount=el("div","connector-art");
+        illustration=el("div","arc-art",art.portrait(arc),mount);
+      }
+      const hero=productHeader(org,product,art,backToCompany,illustration);
+      const parts=org.role==="provider"?[capturePage(u,product)]:mapping(u,readers,null,product);
+      detail.replaceChildren(pageBack,hero,...parts);
+    } else if(org) {
+      detail.replaceChildren(pageBack,companyPage(u,org,art,p=>go({org,product:p,selected:true})));
+    } else {
+      mount=el("div","connector-art");
+      const intro=el("div","hero-copy",el("h2","",pretty(reader)),
+        p(reader.protocol+" · "+reader.version+" · File only"));
+      detail.replaceChildren(pageBack,el("div","connector-hero",intro,mount),...mapping(u,readers,reader,null));
     }
-    function useSample() {
-      source.value="";
-      example=readers.get(which.value).sample;
-      files.querySelector("span").textContent="Built-in synthetic record";
-      if(!id.value) id.value="Lab-01";
-      if(!name.value) name.value=concept?"Arc Reactor (Lab)":"Training monitor";
-      if(!evidence.value) evidence.value="Sample-01";
-      invalidate();
-    }
-    for(const field of [name,id,evidence,fam]) field.oninput=invalidate;
-    permitted.onchange=()=>{validate.disabled=!permitted.checked;};
-    which.onchange=()=>{
-      invalidate();example=null;source.value="";
-      files.querySelector("span").textContent="Choose a local file";
-      describe();
-    };
-    source.addEventListener("change",()=>{example=null;invalidate();});
-    describe();
-    form.onsubmit=e=>{
-      e.preventDefault();
-      u.run(async()=>{
-        result.replaceChildren();
-        if (!permitted.checked) throw Error("file-authorization-required");
-        const body={option:current,reader:which.value,id:id.value,name:name.value.trim(),family:fam.value,
-          reference:evidence.value,authorized:true};
-        form.inert=true;
-        try {
-          body.file=example?JSON.stringify(example):await read(source,connectors.max_file_bytes);
-          const view=await u.api("mapping",body);
-          const receipt=view.receipt;
-          const signal=view.report.signals[0], point=view.record.facility.site.points[0];
-          const when=view.record.facility.site.now;
-          result.append(note(receipt.usable_at_file_time?"File mapped. No device connected.":
-            "Reading withheld · "+title(receipt.state),!receipt.usable_at_file_time),
-            facts([["Asset",receipt.asset],["Lane",title(receipt.lane)],["As of",date(when)],
-              ["Reading",signal.usable?value(signal.latest.milli,point.unit):"Unavailable"],
-              ["Receipt",el("code","",receipt.sha256)]]),
-            line(button("Save receipt",()=>save("mog-mapping.json",receipt),"link","save"),
-              button("Open mapped asset",()=>{
-                if (!u.discard()) return;
-                u.load(view,true);
-              },"link",null,"arrow")));
-          addition(u,body,view,result);
-          result.tabIndex=-1;result.focus();
-        } finally {form.inert=false;permitted.checked=false;validate.disabled=true;}
-      });
-    };
-    const separate=concept || u.facility.facility==="Fictional profile";
-    detail.replaceChildren(reset,hero,form,result,p(separate?
-      "Fictional profiles stay in a separate inventory. No device connection or writes.":
-      "Review separately or confirm a compatible site addition. No device connection or writes.","small muted"));
+    root.scrollTop=0;detail.scrollTop=0;
+    const head=detail.querySelector("h2");
+    head.tabIndex=-1;
+    if (route.selected) head.focus({preventScroll:true});
+    else mainHeading.focus({preventScroll:true});
     draw();
   }
-  query.oninput=library;
-  category.onchange=library;
-  library();render();
-  return {pause,resume(){if(!visualization)draw();},destroy(){pause();root.classList.remove("selected");}};
+  search.oninput=()=>{terms[mode]=search.value;library();list.scrollTop=0;};
+  filter.onchange=library;
+  function resume(request) {
+    if (request?.manufacturer) {
+      const org=manufacturers.get(request.manufacturer);
+      go({org:org || chosen,selected:true});
+    } else if(request?.listing) {
+      const org=registry.get(request.listing.company);
+      const product=org?.products.find(p=>p.id===request.listing.product);
+      go({org:org || chosen,product:request.overview?null:product,selected:!!org});
+    } else if (request?.fragment) {
+      const [tab,key,slug,extra]=request.fragment.slice(1).split("/");
+      if (tab==="connectors") {
+        const active=key==="arc-reactor" && slug===undefined;
+        go({reader:active?"concept":order[0],selected:active},true);
+      } else {
+        const org=extra===undefined && registry.get(key);
+        const product=org?org.products.find(p=>p.id===slug):null;
+        go({org:org || registry.get(stark),product,selected:!!org},true);
+      }
+    } else if(!page) go({org:chosen});
+    else {
+      document.title=page.title;
+      writePath(page,false);
+      draw();
+    }
+  }
+  return {resume,pause,path:()=>page?.fragment,destroy(){pause();root.classList.remove("selected");art.destroy();}};
 }
