@@ -119,10 +119,11 @@ Use `init` first for a new SQLite workspace. Omit `--data` entirely on PostgreSQ
 This command listens on 127.0.0.1 port 8443. With the explicit `--inside-container`
 option it requires the settings pin and binds all IPv4 interfaces in the container.
 Restrict the published port and ingress before using that option. Open the
-configured origin at `/` for transfer, `/energy` for planning or `/hardware`
-for [offline hardware studies](hardware.md). The hardware API requires the analyst
-role. Protect exported study and hardware files separately from the workspace
-backup.
+configured origin at `/` for transfer, `/energy` for planning, `/hardware`
+for [offline hardware studies](hardware.md) or `/twin` for [facilities](twin.md).
+The hardware and facility APIs require a direct analyst session. Protect
+exported files separately from the workspace backup. Use the [application
+check](twin-operations.md#check-the-platform-itself) before and after a release.
 
 ### Build from reviewed local bytes
 

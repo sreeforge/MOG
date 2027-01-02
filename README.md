@@ -10,7 +10,7 @@ MOG aims to give communities, utilities and power-software teams one open, self-
 
 **Synthetic planning preview.** Run energy and network studies on a local CPU. Hardware studies use files and simulation. MOG has no live equipment connection, operational authority or field validation.
 
-[Hardware twins](docs/hardware.md) · [Private cloud](docs/private-cloud.md) · [Operator guide](docs/private-operations.md) · [Transfer guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [Transfer API](docs/openapi.json) · [Planning API](docs/energy-operations.md#planning-api) · [Roadmap](ROADMAP.md)
+[Digital twin](docs/twin.md) · [Hardware twins](docs/hardware.md) · [Private cloud](docs/private-cloud.md) · [Operator guide](docs/private-operations.md) · [Transfer guide](docs/transfer.md) · [Architecture](docs/architecture.md) · [Transfer API](docs/openapi.json) · [Planning API](docs/energy-operations.md#planning-api) · [Roadmap](ROADMAP.md)
 
 ## Plan supply, storage and demand
 
@@ -25,6 +25,8 @@ python3 -B -S -m energy run --example compute
 Use the [planning workspace](docs/energy.md) to edit a site, inspect the power balance, compare saved alternatives and carry the evidence to a second reviewer. A separate [offline worker](docs/energy-operations.md#one-offline-worker) can solve a bounded economic schedule with HiGHS or check an illustrative AC network with Power Grid Model. The standard planner and replay use only the Python standard library.
 
 ## Trace a signal to its equipment
+
+Open **Digital twin** in the planning workspace to [walk through a facility](docs/twin.md). Trace a transformer alarm in 3D or Plan, inspect a simulated photograph, review a truck service visit and save the record. Compare standby power failures at a data center or a flight facility. Review local file readers in Settings and [check the running application](docs/twin-operations.md#check-the-platform-itself) in Platform. All five sites are synthetic.
 
 Open **Hardware** from the planning workspace or run an [offline inspection exercise](docs/hardware.md). Follow an oil temperature alarm through the instrument, transformer and shared inspection dock. Compare a drone with a quadruped, inspect a synthetic frame and review a cooling scenario. A dropped link holds the run for a person.
 

@@ -5,6 +5,10 @@ Use invented or carefully redacted examples in a private environment. Every stud
 is a finite snapshot. No code here contacts devices, executes control logic,
 loads firmware, dispatches a vehicle or establishes engineering approval.
 
+Use [Digital twin](twin.md) to place a site in 3D, map a reader file, index an
+inspection image or rehearse missions with facility power dependencies. The
+facility record can export its underlying hardware record for review here.
+
 ## Follow a transformer alarm
 
 With Python 3.10+ and SQLite, run these commands in a trusted checkout on a POSIX host.

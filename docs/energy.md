@@ -26,6 +26,8 @@ or usable AC output. The **Superpower-inspired** example uses a publicly claimed
 including ramp, heat rate, startup, availability, prices and emissions, is illustrative.
 Change the assumptions or leave supported fields unknown.
 
+The same workspace also serves [facility studies](twin.md) at `/twin`.
+
 ## Browser walkthrough
 
 On an isolated, trusted single-user machine, choose a new directory outside the
