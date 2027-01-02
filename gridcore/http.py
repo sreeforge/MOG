@@ -136,6 +136,11 @@ class Handler:
                 env = await asyncio.wait_for(request(h11, conn, reader, actor), timeout=8)
                 if not state.ready():
                     raise Refused(503)
+                if env["PATH_INFO"] == "/v1/energy/twin/platform" and getattr(state, "identity", None):
+                    # Internal WSGI fields only. No request header maps to these names.
+                    snapshot = state.snapshot()
+                    env["mog.startup"] = state.identity[1]
+                    env["mog.service"] = {k: snapshot[k] for k in ("ready", "draining", "check_age_s")}
                 loop = asyncio.get_running_loop()
                 status, headers, body = await loop.run_in_executor(self.executor, call, self.app, env)
                 if status == 503:

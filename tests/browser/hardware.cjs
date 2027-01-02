@@ -1,6 +1,6 @@
 // Exercise real sessions and saved records over the same isolated pipe as energy planning.
 "use strict";
-const {workspace, chromium, options, base, shots, errors, guest} = require("./energy.cjs");
+const {checkNavigation, workspace, chromium, options, base, shots, errors, guest} = require("./energy.cjs");
 const path = require("node:path");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
@@ -28,6 +28,7 @@ async function exercise(makeContext) {
       await document.fonts.ready;
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
     });
+    if(file.startsWith("inventory")) await checkNavigation(p);
     const extents=await p.evaluate(()=>({
       overflow:document.documentElement.scrollWidth-innerWidth,
       height:document.documentElement.scrollHeight,
@@ -78,7 +79,9 @@ async function exercise(makeContext) {
     await capture("inventory");
     await capture("inventory-mobile",390,940);
     await capture("inventory-small",320,1080);
+    await capture("inventory-wide-phone",521,790);
     await capture("inventory-tablet",920,1190);
+    await capture("inventory-compact",961,900);
     await p.setViewportSize({width:1536,height:1184});
     await label("Find an asset").fill("meter");
     assert.equal(await p.locator(".roster button").count(),1);

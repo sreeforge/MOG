@@ -37,7 +37,7 @@ small { font-size: .93rem }
 header, nav, .brand, .heading, .spread, .actions, .strip, .time, footer, figcaption, .status, .warning, .ok, .blocked {
   display: flex; align-items: center; gap: 16px }
 header { background: var(--brand); color: #fff; padding-inline: 3.15vw 2.9vw; min-height: 66px; gap: min(4.3vw,72px) }
-header a { color: inherit; padding: 14px 6px 10px; border-bottom: 4px solid transparent; font-size: 1.1rem; text-decoration: none; font-weight: 500 }
+header a { min-width: min-content; color: inherit; padding: 14px 6px 10px; border-bottom: 4px solid transparent; font-size: 1.1rem; text-decoration: none; font-weight: 500 }
 header a[aria-current] { font-weight: 670; border-color: #15edda }
 header a:hover { background: #124f51 }
 header nav { gap: min(2.8vw,50px); flex: 1 }
@@ -160,6 +160,10 @@ form button { margin-top: 10px }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px }
 form details { margin-top: 8px }
 #dialog-message { margin-top: 12px }
+@media (min-width:961px) and (max-width:1380px) {
+  .brand span { display: none }
+  header nav { gap: 1.5vw }
+}
 @media (max-width:1250px) {
   :root { font-size: 16px }
   header { gap: 3vw }
@@ -202,7 +206,7 @@ form details { margin-top: 8px }
   .brand { gap: 11px; font-size: .92rem }
   header button { font-size: .87rem; min-height: 36px; padding: 6px 9px }
   header nav, .strip nav { justify-content: space-between; gap: 0; width: 100%; flex-wrap: wrap }
-  header a { font-size: .92rem; padding: 11px 1px 8px }
+  header a { font-size: .92rem; padding: 11px 1px 8px; min-height: 44px }
   .heading p { font-size: .98rem; margin-bottom: 5px }
   .heading .actions { width: 100%; gap: 9px }
   .heading button { flex: 1; font-size: .95rem; gap: 6px; padding-inline: 4px }
@@ -239,11 +243,14 @@ form details { margin-top: 8px }
   dialog { padding: 15px }
   .spread { gap: 8px }
 }
+@media (max-width:520px) {
+  header nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 .5rem; align-items: stretch }
+  header nav a { display: flex; align-items: center; justify-content: center; padding: .5rem 0; text-align: center }
+}
 @media (max-width:385px) {
   .brand span { display: none }
   .brand strong { border: 0 }
   .strip button { font-size: .8rem; padding-inline: 1px }
-  header a { font-size: .8rem }
   .heading button { font-size: .86rem }
 }
 

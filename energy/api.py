@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from capacity import api, store
 from capacity.store import Deny, need
 from hardware import service as hardware
+from hardware.twin import renderer, service as twin
 from lfe.catalog import decode, encode
 from markets import clock
 from review import core, lineage
@@ -23,7 +24,7 @@ STATIC = {"/energy": ("index.html", "text/html"), "/energy.js": ("app.js", "text
           "/hardware.js": ("hardware.js", "text/javascript"),
           "/hardware-forms.js": ("hardware-forms.js", "text/javascript"),
           "/hardware-trace.js": ("hardware-trace.js", "text/javascript"),
-          "/hardware-view.js": ("hardware-view.js", "text/javascript")}
+          "/hardware-view.js": ("hardware-view.js", "text/javascript"), **renderer.STATIC}
 PREFIX = "/v1/energy/"
 CASES = PREFIX + "cases"
 CHECK = re.compile(CASES + r"/([a-f0-9]{32})/(economic|ac)-check")
@@ -66,6 +67,8 @@ class Application(api.Application):
 
     @staticmethod
     def body_limit(path):
+        if path in twin.WRITES:
+            return twin.MAX_BYTES
         if path == hardware.COMPARISON:
             return hardware.MAX_PAIR
         if path in hardware.WRITES:
@@ -104,6 +107,11 @@ class Application(api.Application):
         if path in STATIC:
             need(method == "GET", 405, "method")
             filename, mime = STATIC[path]
+            if path in renderer.PUBLIC:
+                try:
+                    return 200, renderer.module(path), mime, []
+                except (OSError, ValueError):
+                    return 503, b"", mime, []
             return 200, files("energy").joinpath(filename).read_bytes(), mime, []
         post = method == "POST"
         # Never wait for client input under the host's shared writer lock.
@@ -138,6 +146,8 @@ class Application(api.Application):
     def planning(self, tx, env, path, method, payload):
         post = method == "POST"
         analyst = tx.role == "analyst"
+        if path.startswith(twin.ROOT):
+            return twin.route(tx, env, path, method, payload)
         if path.startswith(hardware.ROOT):
             return hardware.route(tx, env, path, method, payload)
         history = re.fullmatch(CASES + r"(?:/before/([a-f0-9]{32}))?", path)

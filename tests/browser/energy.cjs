@@ -25,6 +25,28 @@ const reports = [];
 const packets = [];
 const errors = [];
 
+// All four destinations must remain readable and reachable without sideways scrolling.
+async function checkNavigation(page) {
+  const links = page.getByRole("navigation", {name:"Workspace"}).getByRole("link");
+  await page.evaluate(() => document.fonts.ready);
+  const boxes = await links.evaluateAll(nodes => nodes.map(a => {
+    const {left,top,width,height,right,bottom} = a.getBoundingClientRect();
+    const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+    return {path:a.pathname, current:a.getAttribute("aria-current"), top, width, height,
+      inside:left >= 0 && right <= innerWidth + 1 && top >= 0 && bottom <= innerHeight,
+      complete:a.scrollWidth <= a.clientWidth + 1 && a.scrollHeight <= a.clientHeight + 1,
+      reachable:a.contains(hit) && width >= 44 && height >= 44};
+  }));
+  assert.deepEqual(boxes.map(a => a.path), ["/", "/energy", "/hardware", "/twin"]);
+  assert.deepEqual(boxes.filter(a => a.current === "page").map(a => a.path), [new URL(page.url()).pathname]);
+  assert(boxes.every(a => a.inside && a.complete && a.reachable), JSON.stringify(boxes));
+  if (page.viewportSize().width <= 520) {
+    assert.equal(boxes[0].top, boxes[1].top);
+    assert.equal(boxes[2].top, boxes[3].top);
+    assert(boxes[2].top >= boxes[0].top + 44);
+  }
+}
+
 async function run() {
   const browser = await chromium.launch(options);
   try {
@@ -304,11 +326,13 @@ async function exercise(context, browser) {
     assert.equal(await page.locator("vite-error-overlay, nextjs-portal, #webpack-dev-server-client-overlay").count(),0);
     await shot("desktop");
     const initial = page.viewportSize();
-    for (const [width,height] of [[1024,768],[768,1024],[320,640]]) {
+    for (const [width,height] of [[1024,768],[801,810],[768,1024],[521,780],[520,780],[390,844],[320,640]]) {
       await page.setViewportSize({width,height});
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert(await button("Run study").isVisible());
+      await checkNavigation(page);
     }
+    await shot("energy-small");
     await page.setViewportSize(initial);
     assert.equal(await selector("#inventory tbody tr").count(), 4);
     console.log("browser", browser.version(), "landing, session, inventory");
@@ -540,4 +564,4 @@ async function exercise(context, browser) {
   }
 }
 if (require.main === module) run().catch(error => { console.error(error); process.exitCode=1; });
-else module.exports = {workspace, chromium, options, base, shots, errors, guest};
+else module.exports = {checkNavigation, workspace, chromium, options, base, shots, errors, guest};

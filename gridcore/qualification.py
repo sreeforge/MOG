@@ -81,11 +81,12 @@ def denied(connect, app, session, path, cursor):
     require(invoke(other, "one", path, session=other_cookie)[0] == 404, "tenant-case")
     require(invoke(other, "one", PAGE, session=other_cookie)[1]["events"] == [], "tenant-page")
     require(other.stream != cursor["stream"], "tenant-stream")
+    require(invoke(other, "one", "energy/twin/directory", session=session)[0] == 401, "facility-scope")
     for candidate in [application(connect, generation="c" * 32), application(connect, limit=1)]:
         require(invoke(candidate, "one", "session", {})[0] == 503, "wrong-replica")
     reader = login(app, "reader")
     require(invoke(app, "reader", path + "/brief", session=reader)[0] == 200, "brief")
-    for route in [path, PAGE, path + "/export"]:
+    for route in [path, PAGE, path + "/export", "energy/twin/directory"]:
         require(invoke(app, "reader", route, session=reader)[0] == 403, "reader")
     with connect("mog_api") as db:
         for table in ("energy_cases", "energy_revisions", "audit", "workspaces"):
@@ -266,6 +267,36 @@ def restore(connect, session, transfer, case, page):
             raise Withheld("invalid-evidence")
 
 
+def facility_roundtrip(connect, first, second, session):
+    """Same review transaction on two API instances. The operator retains the record."""
+    from hardware.values import digest
+
+    root = "energy/twin/"
+    status, facility, _ = invoke(first, "one", root+"examples/ridge", session=session)
+    require(status == 200 and not facility["report"]["operational_authority"], "facility")
+    record = facility["record"]
+    p = facility["report"]["proposals"][0]
+
+    def submit(app, before):
+        def request(env, reply):
+            return app(dict(env, HTTP_X_MOG_HEAD=before), reply)
+        return invoke(request, "one", root+"actions", dict(record=record, action=dict(
+            kind="simulate", profile=p["profile"], proposal=p["sha256"], confirmed=True, fault="none")),
+            session, key="TwinOffline")
+
+    require(submit(first, "f"*64)[0] == 409, "stale-facility")
+    outcome, saved, _ = submit(first, record["head"])
+    require(outcome == 200 and saved["report"]["jobs"][0]["photo"]["synthetic"]
+            and saved["report"]["audit"][0]["outcome"] == "recorded", "exercise")
+    require(invoke(second, "one", root+"replay", saved["record"], session)[:2] == (200, saved),
+            "replica-replay")
+    audit = "twin-recorded." + digest(saved["report"]["audit"][0])
+    with connect("owner") as db:
+        require(db.execute("SELECT tenant,actor,role,study_id FROM mog_planning.audit WHERE event=%s",
+                           (audit,)).fetchall() == [("a", "one", "analyst", None)], "facility-audit")
+    return saved
+
+
 def exercise(connect, restart):
     session, transfer = prepare(connect)
     first, second = application(connect), application(connect)
@@ -293,7 +324,10 @@ def exercise(connect, restart):
     require(len(before["events"]) == 3 and before["cursor"] == reviewed["acknowledged_head"],
             "review-feed")
     denied(connect, second, session, path, before)
+    retained = facility_roundtrip(connect, first, second, session)
     restart()
+    require(invoke(first, "one", "energy/twin/replay", retained["record"], session)[:2]
+            == (200, retained), "facility-restart")
     require(invoke(first, "one", PAGE, session=session)[:2] == (200, before), "restart")
     for i in range(1, LIMIT):
         code, _, _ = invoke(first, "two", CASES, body, peer, key=lab.KEY + str(i))
@@ -309,6 +343,7 @@ def exercise(connect, restart):
     return dict(status="matched", database_tested=True, server=lab.VERSION, psycopg=lab.DRIVER,
                 reconciled_cases=LIMIT, reconciled_transfers=1, audit_drift_refused=True,
                 instances=2, concurrent_retries=3, committed_cases=LIMIT, revisions=LIMIT + 2,
+                facility_replay=True, facility_audit=True, facility_external_record=True,
                 transfer_upgrade=True, previous_transfer_reader=True, role_drift_refused=True,
                 unprivileged_migration=True, sequence_check=True, sequence_drift_refused=True,
                 commit_rollback=True, uncertain_commit_replayed=True, synchronous_gate=True,

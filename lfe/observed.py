@@ -40,7 +40,7 @@ def worker(actual, expected, *, scheduled):
     """Account for a small set of API defaults, then compare the complete execution contract."""
     require(type(actual) is dict, "missing-pod-spec")
     pod = deepcopy(actual)
-    defaults(pod, dict(serviceAccount=kubernetes.WORKER, dnsPolicy="ClusterFirst",
+    defaults(pod, dict(serviceAccount=expected["serviceAccountName"], dnsPolicy="ClusterFirst",
                        schedulerName="default-scheduler", priority=0, preemptionPolicy="PreemptLowerPriority",
                        hostNetwork=False, hostPID=False, hostIPC=False, shareProcessNamespace=False,
                        hostUsers=True), "unexpected-pod-default")
@@ -61,7 +61,7 @@ def worker(actual, expected, *, scheduled):
         amounts = container["resources"][resource]
         amounts["memory"] = normalize_memory(amounts["memory"])
         amounts["ephemeral-storage"] = normalize_memory(amounts["ephemeral-storage"])
-    for volume in pod["volumes"]:
+    for volume in pod.get("volumes", ()):
         if volume.get("name") == "scratch":
             space = volume["emptyDir"]
             space["sizeLimit"] = normalize_memory(space["sizeLimit"])

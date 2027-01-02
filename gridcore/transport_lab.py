@@ -121,6 +121,38 @@ def hardware(root, author, reader):
     return record
 
 
+def twin(root, author, reader):
+    """Check actual mTLS identity, redaction, application pin and large renderer delivery."""
+    from hardware.twin import renderer
+    from gridcore import inventory
+
+    base = "/v1/energy/twin/"
+    require(hit(root, "author", "/twin")[0] == 200, "facility-page")
+    for path in renderer.PUBLIC:
+        code, raw, _ = hit(root, "author", path)
+        require(code == 200 and raw == renderer.module(path), "renderer-integrity")
+    baseline = inventory.fingerprint()
+    require(hit(root, "viewer", base + "platform", {"baseline": baseline}, reader)[0] == 403,
+            "platform-role")
+    headers = {"mog.startup": "b"*64, "mog.service": "untrusted"}
+    status, receipt, _ = hit(root, "author", base + "platform", {"baseline": baseline}, author, headers)
+    require(status == 200 and not receipt["holds"] and receipt["startup_match"] is True
+            and receipt["baseline_match"] is True and receipt["process"]["ready"] is True
+            and receipt["process"].keys() == {"ready", "draining", "check_age_s"}, "program-receipt")
+    status, state, _ = hit(root, "author", base + "examples/ridge", session=author)
+    require(status == 200 and not state["report"]["verified_integration"], "facility-example")
+    record = state["record"]
+    p = state["report"]["proposals"][0]
+    action = dict(kind="simulate", profile=p["profile"], proposal=p["sha256"], confirmed=True, fault="none")
+    status, value, _ = hit(root, "author", base + "actions", dict(record=record, action=action), author,
+                           {"X-MOG-Head": record["head"]})
+    require(status == 200 and value["report"]["jobs"][0]["photo"]["synthetic"] and
+            value["report"]["operational_authority"] is False, "facility-image")
+    outcome = subprocess.run([*ENTRY, "self-check", "--expect", baseline], capture_output=True, timeout=20)
+    require(outcome.returncode == 0 and
+            decode(outcome.stdout)["exercise_sha256"] == receipt["exercise_sha256"], "offline-pin")
+
+
 def test(root, run):
     cases = "/v1/energy/cases"
     require(hit(root, "author", "/energy")[0] == 200, "static")
@@ -135,6 +167,7 @@ def test(root, run):
     author = session(root, "author")
     reader = session(root, "viewer")
     record = hardware(root, author, reader)
+    twin(root, author, reader)
     request = examples.example("home")
     forged = {"Remote-User": "author", "X-Forwarded-User": "author", "X-Role": "analyst"}
     require(hit(root, "viewer", cases, request, reader, forged)[0] == 403, "forged-identity")

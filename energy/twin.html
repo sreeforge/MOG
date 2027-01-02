@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060e16">
+<title>MOG · Digital twin</title>
+<link rel="stylesheet" href="/twin.css">
+<script type="module" src="/twin.js"></script>
+</head>
+<body>
+<a class="skip" href="#inspector">Skip map</a>
+<header class="mast">
+  <a class="wordmark" href="/" aria-label="MOG transfer study">MOG</a>
+  <nav aria-label="Workspace">
+    <a href="/">Transfer study</a><a href="/energy">Energy planning</a><a href="/hardware">Hardware</a>
+    <a href="/twin" aria-current="page">Digital twin</a>
+  </nav>
+  <span class="boundary" id="scope"></span>
+  <button id="logout" hidden>End session</button>
+</header>
+<div id="notice" role="status" tabindex="-1" hidden></div>
+<section id="signed-out">
+  <h1>Digital twin</h1><p id="reason">Opening local workspace…</p>
+  <button id="login" class="primary" hidden>Open session</button>
+  <noscript>JavaScript is required for this workspace.</noscript>
+</section>
+<main id="workspace" hidden>
+  <nav id="rail" aria-label="Digital twin"></nav>
+  <section id="viewport" aria-label="Facility map">
+    <div id="plot" role="group" tabindex="0" aria-label="Site view" aria-describedby="keyboard"></div>
+    <div class="shade"></div>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="tags"></div>
+    <div id="map-title">
+      <h1><button id="site-name" aria-haspopup="dialog"></button></h1>
+      <span id="site-detail"></span>
+    </div>
+    <div id="map-tools">
+      <div class="switcher" role="group" aria-label="Map display">
+        <button id="model">3D</button><button id="plan">Plan</button>
+      </div>
+      <button id="layers" aria-label="Layers" aria-haspopup="dialog"></button>
+    </div>
+    <div id="map-foot">
+      <button id="north" aria-label="Face north" title="Face north">
+        <span>N</span><svg viewBox="0 0 22 24" aria-hidden="true"><path d="M11 1 21 23 11 18 1 23Z"/></svg>
+      </button>
+      <span id="scale"></span>
+      <button id="coordinates" aria-haspopup="dialog"></button>
+    </div>
+    <div id="zoom" role="group" aria-label="Zoom">
+      <button id="closer" aria-label="Zoom in"></button>
+      <button id="farther" aria-label="Zoom out"></button>
+      <button id="fit" aria-label="Fit site"></button>
+    </div>
+    <button id="campus" hidden>Show campus</button>
+    <button id="unplaced" hidden>Place the first asset</button>
+    <span id="fallback" role="status" hidden></span>
+    <p class="sr" id="keyboard">Use arrow keys to turn the 3D view. Hold Shift and use arrows to pan.
+      Plus and minus zoom. Home fits the site. Use Assets to select any item.</p>
+  </section>
+  <aside tabindex="-1" id="inspector" aria-label="Inspector"></aside>
+  <section id="settings" aria-label="Settings" hidden></section>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-heading">
+  <header><h2 id="dialog-heading"></h2><button id="close-dialog" aria-label="Close"></button></header>
+  <div id="dialog-error" role="alert" tabindex="-1" hidden></div>
+  <div id="dialog-body"></div>
+</dialog>
+</body>
+</html>

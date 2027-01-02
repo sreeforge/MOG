@@ -2,9 +2,15 @@
 from contingency import continuity, model
 from energy import study
 from hardware import training
+from hardware.twin import renderer
 from lfe.catalog import ROOT, encode, require, sha
 
-FILES = tuple(sorted(set(model.FILES) | set(continuity.FILES) | set(study.SOURCES) | set(training.FILES) | {
+FILES = tuple(sorted(set(model.FILES) | set(continuity.FILES) | set(study.SOURCES) | set(training.FILES) | set(renderer.FILES) | {
+    "examples/twin-readers.json", "gridcore/selfcheck.py",
+    "hardware/twin/__init__.py", "hardware/twin/__main__.py", "hardware/twin/connectors.py", "hardware/twin/examples.py",
+    "hardware/twin/imagery.py", "hardware/twin/inspection.py", "hardware/twin/missions.py", "hardware/twin/model.py",
+    "hardware/twin/renderer.py", "hardware/twin/service.py", "hardware/twin/spatial.py",
+    "hardware/twin/supply.py", "hardware/twin/trace.py", "hardware/twin/tiles.py",
     "capacity/api.py", "capacity/store.py", "capacity/index.html", "capacity/style.css",
     "capacity/app.js", "energy/alternatives.py", "energy/api.py", "energy/app.js",
     "energy/editor.js", "energy/evidence.py", "energy/examples.py", "energy/index.html",

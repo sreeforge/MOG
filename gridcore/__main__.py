@@ -19,6 +19,9 @@ def parser():
 
     command("version")
     command("inventory")
+    check = command("self-check")
+    check.add_argument("--expect", required=True)
+    check.add_argument("--file-index", action="store_true")
     info = command("settings")
     info.add_argument("--bundle", required=True, type=Path)
     for name in ("baseline", "reconcile"):
@@ -101,6 +104,10 @@ def execute(opts):
         return dict(revision=doc["revision"], settings_sha256=sha(encode(doc)),
                     stream=changes.stream_id(doc["tenant"], doc["generation"]),
                     backend=doc["backend"], credentials_checked=False, operational_authority=False)
+    if opts.action == "self-check":
+        from . import selfcheck
+
+        return selfcheck.file_index(opts.expect) if opts.file_index else selfcheck.verify(opts.expect)
     if opts.action == "inventory":
         from . import inventory
 

@@ -228,3 +228,37 @@ def snapshot(plan, copy_id):
     return resource("postgresql.cnpg.io/v1", "Backup", label("copy-" + label(copy_id)),
                     plan.db_namespace, spec=dict(cluster=dict(name=DATABASE), target="prefer-standby",
                                                  method="volumeSnapshot", online=False))
+
+
+def self_check(plan, image, code):
+    """Isolated source and simulation check, without workspace storage or service identity."""
+    from contingency.deploy import pinned_digest
+    from hardware.values import digest, hash_value
+
+    pinned_digest(image)
+    hash_value(code)
+    # Outside the mog-* tenant namespace prefix. Rebuilding a runtime for the
+    # same program produces a distinct immutable Job name even on the same CPU.
+    ns, role = label("verify-" + plan.name), "mog-verify"
+    labels = {LABEL: role, "sidecar.istio.io/inject": "false"}
+    identity = resource("v1", "ServiceAccount", role, ns, automountServiceAccountToken=False)
+    boundary = policy(ns, "isolated", podSelector={}, ingress=[], egress=[],
+                      policyTypes=["Ingress", "Egress"])
+    security = dict(runAsNonRoot=True, runAsUser=65532, runAsGroup=65532,
+                    seccompProfile=dict(type="RuntimeDefault"))
+    app = dict(name="verify", image=image, imagePullPolicy="Never", command=ENTRY.copy(),
+               args=["self-check", "--expect", code],
+               securityContext=dict(security, privileged=False, allowPrivilegeEscalation=False,
+                                    readOnlyRootFilesystem=True, capabilities=dict(drop=["ALL"])),
+               resources=dict(requests={"cpu": "100m", "memory": "96Mi", "ephemeral-storage": "8Mi"},
+                              limits={"cpu": "500m", "memory": "192Mi", "ephemeral-storage": "16Mi"}))
+    pod = dict(os=dict(name="linux"), serviceAccountName=role, automountServiceAccountToken=False,
+               enableServiceLinks=False, restartPolicy="Never", terminationGracePeriodSeconds=10,
+               containers=[app], securityContext=dict(security, supplementalGroupsPolicy="Strict"),
+               nodeSelector={"kubernetes.io/os": "linux", "kubernetes.io/arch": plan.arch})
+    job = resource("batch/v1", "Job", role + "-" + digest([image, code])[:16] + "-" + plan.arch, ns,
+                   spec=dict(suspend=True, completions=1, parallelism=1, backoffLimit=0,
+                             activeDeadlineSeconds=120,
+                             template=dict(metadata=dict(labels=labels), spec=pod)))
+    job["metadata"]["labels"] = labels.copy()
+    return bundle([namespace(ns), identity, boundary, job])

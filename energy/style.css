@@ -130,23 +130,27 @@ pre {background: #f3f6f5; white-space: pre-wrap; overflow-wrap: anywhere; paddin
 .actions select {width: auto; max-width: 100%}
 li {margin-block: .28rem}
 tbody tr:hover {background: #f3f8f6}
-@media(max-width: 960px) {
+@media(max-width: 1120px) {
   header {gap: 1.2rem}
   nav {gap: .5rem}
   .brand span {display: none}
+}
+@media(max-width: 960px) {
   .controls {grid-template-columns: repeat(2,minmax(0,1fr))}
   .heading {margin-inline: 0}
   .heading p {font-size: 1rem}
   .metrics {grid-template-columns: repeat(2,minmax(0,1fr))}
   #topology {padding-inline: 1rem}
 }
-@media(max-width: 670px) {
+@media(max-width: 800px) {
   header {flex-wrap: wrap; padding: .95rem 4% 0; gap: .5rem}
   .brand strong {font-size: 1.4rem}
   .brand span {display: inline; font-size: .85rem; padding-left: .6rem; margin-left: .6rem}
   #leave {font-size: .8rem; min-height: 34px; padding-inline: .6rem}
-  nav {order: 3; width: 100%; gap: 1.8rem}
+  nav {order: 3; width: 100%; gap: .5rem; justify-content: space-between}
   nav a {font-size: .94rem; padding: .55rem 0 .7rem}
+}
+@media(max-width: 670px) {
   main {width: 93%}
   .heading {margin-bottom: 1rem}
   .heading button, button, .button {padding-inline: .8rem; font-size: .94rem; min-height: 40px}
@@ -184,6 +188,10 @@ tbody tr:hover {background: #f3f8f6}
   .scroll {scrollbar-width: thin}
   .metrics div strong {font-size: 1.12rem}
   .metrics {gap: .7rem}
+}
+@media(max-width: 520px) {
+  header nav {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .5rem}
+  header nav a {justify-content: center; min-height: 44px; padding: .5rem 0; text-align: center}
 }
 @media(max-width: 385px) {
   .brand span {display: none}

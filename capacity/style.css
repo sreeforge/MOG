@@ -1,7 +1,8 @@
 :root{font:16px/1.55 system-ui,sans-serif;color:#15333a;background:#f3f6f5;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}main,header{padding:1.3rem max(5%,(100% - 67rem)/2)}
 header{background:#0b3036;color:white;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-header a{color:white;margin-left:auto}header strong{font-size:1.3rem;letter-spacing:.08em}header span{color:#badbd5;margin-left:1rem}
+header nav{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;margin-left:auto}
+header a{color:white;text-underline-offset:.26rem}header strong{font-size:1.3rem;letter-spacing:.08em}header span{color:#badbd5;margin-left:1rem}
 .label{color:#8c4813;font-weight:680;margin-top:1rem}
 h1{font-size:clamp(1.9rem,5vw,3.1rem);line-height:1.15;letter-spacing:-.045em;margin:.4rem 0 .8rem}
 h2{font-size:1.23rem;letter-spacing:-.02em;margin-bottom:1rem}
@@ -25,5 +26,6 @@ summary,a{color:#006258;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:a
 #downloads,#history{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.7rem}
 #history button{text-align:left;overflow-wrap:anywhere}#history button[aria-current]{border:2px solid #00675d}
 @media(max-width:920px){form,#numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){header{flex-wrap:wrap}header nav{order:3;width:100%;margin-left:0}header nav:not(:has(a:not([hidden]))){display:none}}
 @media(max-width:560px){form{grid-template-columns:1fr}header span{display:none}#numbers{gap:.8rem}#numbers strong{font-size:1.05rem}}
 @media(max-width:380px){#numbers{grid-template-columns:1fr}}

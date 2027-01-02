@@ -16,7 +16,7 @@ PROFILE = "mog.service-profile/v1"
 def parser():
     root = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     kinds = root.add_subparsers(dest="module", required=True)
-    for name in ("base", "kubernetes", "maintenance", "database", "snapshot", "compose"):
+    for name in ("base", "kubernetes", "maintenance", "database", "snapshot", "compose", "self-check"):
         p = kinds.add_parser(name, allow_abbrev=False)
         mode = p.add_mutually_exclusive_group()
         mode.add_argument("--check", action="store_true")
@@ -32,11 +32,16 @@ def parser():
         p.add_argument("--arch", required=True, choices=tuple(PYTHON))
         if name in ("kubernetes", "maintenance", "compose", "base"):
             p.add_argument("--volume-slot", help="SQLite workspace suffix, independent of credential rotation")
-        if name in ("kubernetes", "maintenance", "compose"):
+        if name == "self-check":
+            p.add_argument("--code", required=True)
+            mode.add_argument("--observe", action="store_true", help="review a saved Job run on stdin")
+            p.add_argument("--observed-at", help="independently supplied UTC review time")
+        if name in ("kubernetes", "maintenance", "compose", "self-check"):
             p.add_argument("--image", required=True)
             p.add_argument("--cache", help="pair with --archive for a serving image comparison")
             p.add_argument("--archive", help="rebuild the MOG image during --check or --observe")
-            p.add_argument("--slot", required=True)
+            if name != "self-check":
+                p.add_argument("--slot", required=True)
         if name in ("kubernetes", "base"):
             p.add_argument("--mesh-revision")
         if name in ("kubernetes", "base", "database"):
@@ -61,6 +66,8 @@ def parser():
 def render(opts, doc=None):
     if doc is None:
         doc = settings.read(opts.bundle)
+    if opts.module == "self-check":
+        return kube.self_check(Plan.infrastructure(doc, opts.arch), opts.image, opts.code)
     if hasattr(opts, "image"):
         plan = Plan.create(doc, opts.image, opts.arch, opts.slot, opts.volume_slot)
     else:
@@ -124,7 +131,11 @@ def main(argv=None):
             from . import observed
 
             records = decode(sys.stdin.buffer.read(MAX_CAPTURE + 1), MAX_CAPTURE)
-            if opts.module == "database":
+            if opts.module == "self-check":
+                from .verification import verify
+
+                out = verify(expected, records, at=opts.observed_at)
+            elif opts.module == "database":
                 from .storage_records import verify
 
                 out = verify(expected, records, driver=opts.csi_driver, at=opts.observed_at,
@@ -136,6 +147,8 @@ def main(argv=None):
                     "unexpected-observation-arguments")
             if opts.module == "database":
                 require(opts.copy_id is None and opts.observed_at is None, "observation-required")
+            if opts.module == "self-check":
+                require(opts.observed_at is None, "observation-required")
             out = check(expected, sys.stdin.buffer.read(LIMIT + 1)) if opts.check else expected
         if getattr(opts, "archive", None) is not None or getattr(opts, "cache", None) is not None:
             from . import image
@@ -145,6 +158,8 @@ def main(argv=None):
             # Use the same settings snapshot as the plan. A valid digest alone does
             # not distinguish the SQLite, database-client and test-only archives.
             build = image.verify(opts.cache, opts.archive, opts.arch, doc["backend"], opts.image)
+            if opts.module == "self-check":
+                require(build["code_sha256"] == opts.code, "baseline-mismatch")
             out.update(image_checked=True, application_image=dict(
                 manifest=build["manifest"], archive=build["tar"], code_sha256=build["code_sha256"],
                 arch=opts.arch, backend=doc["backend"], byte_match=build["byte_match"]))
